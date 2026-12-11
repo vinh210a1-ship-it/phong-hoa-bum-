@@ -1056,3 +1056,32 @@ html.dang-tram, html.dang-tram body { overflow: hidden; }
   .tram-nut .nut.goi, .tram-san.doi-canh canvas, .tb-do.dang .nut-do, .sao-ngat b, .tb-cafe .hoi-cafe, .nixie.nhip, .cong-tac.nhay, .tb-o.nhay, .tram-ngan, .br-luoi i.vua, .hop.lac { animation: none; }
   .tb-lk svg, .nap, .tb-cafe .coc, .tb-cafe .vung-cafe { transition: none; }
 }
+
+/* 20. Rương Hộp Máy trên bàn thầy (js/hop-may.js). Tiền tố hm- */
+.hm-ruong { position: absolute; left: 73%; bottom: 3%; width: min(12%, 104px); z-index: 2; background: none; border: 0; padding: 0; cursor: pointer; color: var(--nga-muc); }
+.hm-ruong svg { width: 100%; display: block; overflow: visible; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .55)); }
+.hm-ruong span { display: block; width: max-content; margin: -2px auto 0; padding: 1px 8px; background: linear-gradient(180deg, #f6ebcf, #e4d0a4); border: 1px solid var(--nga-vien); border-radius: 3px; font: 700 13px var(--f-to); white-space: nowrap; }
+.hm-ruong:hover span, .hm-ruong:focus-visible span { background: var(--dong); }
+.hm-ruong:focus-visible { outline: 2px solid #62e8cf; outline-offset: 3px; border-radius: 6px; }
+.hm-van { opacity: .18; transition: opacity .4s, filter .4s; animation: hm-tho 4.5s ease-in-out infinite; }
+.hm-ruong:hover .hm-van, .hm-ruong:focus-visible .hm-van, .hm-ruong.mo .hm-van { opacity: 1; filter: drop-shadow(0 0 3px #62e8cf) drop-shadow(0 0 6px rgba(98, 232, 207, .7)); animation: none; }
+@keyframes hm-tho { 0%, 100% { opacity: .12; } 50% { opacity: .38; } }
+.hm-nap { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .55s cubic-bezier(.3, 1.6, .5, 1); }
+.hm-ruong:hover .hm-nap { transform: translateY(-1.5px) rotate(-1.5deg); }
+.hm-ruong.mo .hm-nap { transform: translate(-6px, -26px) rotate(-24deg); }
+.hm-tia { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.2); transition: opacity .45s, transform .55s ease-out; pointer-events: none; }
+.hm-ruong.mo .hm-tia { opacity: 1; transform: scaleY(1.6); }
+.hm-man { position: fixed; inset: 0; z-index: 900; background: #0b0f24; opacity: 0; transition: opacity .35s; }
+.hm-man.hien { opacity: 1; }
+.hm-khung { position: absolute; left: 0; right: 0; bottom: 0; top: 56px; width: 100%; height: calc(100% - 56px); border: 0; display: block; }
+.hm-sang { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(circle at 50% 60%, rgba(191, 248, 236, .95), rgba(98, 232, 207, .55) 30%, rgba(11, 15, 36, 0) 70%); animation: hm-sang 1.1s ease-out forwards; }
+@keyframes hm-sang { from { opacity: 1; transform: scale(.6); } to { opacity: 0; transform: scale(1.4); visibility: hidden; } }
+.hm-thanh { position: absolute; left: 0; right: 0; top: 0; height: 56px; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 0 max(12px, env(safe-area-inset-left)); background: linear-gradient(180deg, #4a2c16, #2e1a0c); border-bottom: 2px solid #a97a34; }
+.hm-thanh b { font: 700 20px var(--f-to); color: #f0d39a; }
+.hm-dong { min-height: 44px; }
+@media (max-width: 600px) { .hm-ruong { left: 70%; width: 18%; } .hm-ruong span { font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) {
+  .hm-van { animation: none; }
+  .hm-nap, .hm-tia, .hm-man { transition: none; }
+  .hm-sang { display: none; }
+}
