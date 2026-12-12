@@ -36,10 +36,13 @@ const Phong = (() => {
   const NHO = docLS('phb:gram', {});
   const logToG = (v) => Math.round(Math.pow(10, -1 + v * 0.037) * 10) / 10; // 0..100 -> 0,1..~5000 g
   const gToLog = (g) => Math.max(0, Math.min(100, (Math.log10(Math.max(0.1, g)) + 1) / 0.037));
-  function hoiGram(ten, khu) {
-    if (NHO[khu] && NHO[khu].tuDong) return Promise.resolve(NHO[khu].g);
+  function gramMacDinh(khu) { return NHO[khu] && NHO[khu].tuDong ? NHO[khu].g : 10; }
+  // sua: {g0} sửa lượng một chất đang trong cốc, không đổi lượng mặc định
+  function hoiGram(ten, khu, sua) {
+    if (!sua && NHO[khu] && NHO[khu].tuDong) return Promise.resolve(NHO[khu].g);
     return new Promise((xong) => {
-      const m = $('manGram'), g0 = (NHO[khu] && NHO[khu].g) || 10;
+      const m = $('manGram'), g0 = sua ? sua.g0 : (khu === 'lab' ? gramMacDinh('lab') : (NHO[khu] && NHO[khu].g) || 10);
+      $('gNho').closest('label').hidden = !!sua || khu === 'lab';
       $('gTen').textContent = ten;
       const thanh = $('gThanh'), so = $('gSo');
       thanh.value = gToLog(g0); so.value = g0;
@@ -51,7 +54,7 @@ const Phong = (() => {
       const phim = (e) => { if (e.key === 'Escape') dong(null); if (e.key === 'Enter') $('gOk').click(); };
       $('gOk').onclick = () => {
         const g = Math.max(0.1, Math.min(99999, +so.value || 10));
-        NHO[khu] = { g, tuDong: $('gNho').checked }; ghiLS('phb:gram', NHO); capNutGram();
+        if (!sua) { NHO[khu] = { g, tuDong: khu === 'lab' || $('gNho').checked }; ghiLS('phb:gram', NHO); capNutGram(); }
         su('gram', g); dong(g);
       };
       $('gHuy').onclick = () => dong(null);
@@ -61,7 +64,8 @@ const Phong = (() => {
   function capNutGram() {
     document.querySelectorAll('[data-nut-gram]').forEach((b) => {
       const n = NHO[b.dataset.nutGram];
-      const chu = n && n.tuDong ? `${n.g} g` : 'hỏi', tieuDe = n && n.tuDong ? `Lượng: ${n.g} g mỗi lần (bấm để hỏi lại)` : 'Lượng: hỏi mỗi lần';
+      const lab = b.dataset.nutGram === 'lab';
+      const chu = lab ? `${gramMacDinh('lab')} g` : n && n.tuDong ? `${n.g} g` : 'hỏi', tieuDe = lab ? `Mỗi lần cho ${gramMacDinh('lab')} g (bấm để đổi)` : n && n.tuDong ? `Lượng: ${n.g} g mỗi lần (bấm để hỏi lại)` : 'Lượng: hỏi mỗi lần';
       const nh = b.querySelector('.nhan-nut'); if (nh) nh.textContent = chu; else b.textContent = tieuDe;
       b.title = tieuDe; b.setAttribute('aria-label', tieuDe);
       b.setAttribute('aria-pressed', String(!!(n && n.tuDong)));
@@ -69,6 +73,7 @@ const Phong = (() => {
   }
   document.querySelectorAll('[data-nut-gram]').forEach((b) => (b.onclick = () => {
     const k = b.dataset.nutGram;
+    if (k === 'lab') { hoiGram('Lượng mỗi lần cho vào', 'lab', { g0: gramMacDinh('lab') }).then((g) => { if (g != null) { NHO.lab = { g, tuDong: true }; ghiLS('phb:gram', NHO); capNutGram(); } }); return; }
     if (NHO[k] && NHO[k].tuDong) { NHO[k].tuDong = false; ghiLS('phb:gram', NHO); capNutGram(); P.toast('Sẽ hỏi số gram mỗi lần cho vào.'); }
     else hoiGram('mặc định', k).then((g) => g != null && NHO[k] && (NHO[k].tuDong = true, ghiLS('phb:gram', NHO), capNutGram()));
   }));
@@ -398,6 +403,6 @@ const Phong = (() => {
   veNguyenLieu(); veNoi(); veTui();
   P.ghiBC = ghiBieuCam;
   $('soBC') && ($('soBC').textContent = DA_THAY.size);
-  return { keo, bongKeo, dat, trong, hoiGram, themTui, diToi, get phong() { return phongHienTai; }, noiGS, ghiLog, veNguyenLieu, veTui, moTa, chaiHTML, MANH, hiemHTML, GS2, boDau, chon, get TUI() { return TUI; }, xoaTui(mon) { TUI = TUI.filter((x) => x !== mon); luuTui(); veTui(); }, daThay: () => DA_THAY.size, rutGon: (t) => rutGon(t) };
+  return { keo, bongKeo, dat, trong, hoiGram, gramMacDinh, ghiGram(g) { su('gram', g); }, themTui, diToi, get phong() { return phongHienTai; }, noiGS, ghiLog, veNguyenLieu, veTui, moTa, chaiHTML, MANH, hiemHTML, GS2, boDau, chon, get TUI() { return TUI; }, xoaTui(mon) { TUI = TUI.filter((x) => x !== mon); luuTui(); veTui(); }, daThay: () => DA_THAY.size, rutGon: (t) => rutGon(t) };
 })();
 window.__phb.veKe(); // gắn kéo thả cho kệ hóa chất (sau khi Phong đã có)

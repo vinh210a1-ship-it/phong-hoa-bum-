@@ -1,0 +1,99 @@
+/* LỚP GỌN: phòng lab vừa một màn hình. Điện thoại là bản chính; màn rộng đưa kệ sang phải. */
+body:has(#phong-lab:not([hidden])) { height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); min-height: 560px; padding-block: 8px; overflow-x: hidden; }
+body.co-su-co { padding-bottom: 8px; }
+body:has(#phong-lab:not([hidden])) .app { height: 100%; display: flex; flex-direction: column; gap: 8px; }
+
+/* đầu trang một hàng */
+.app .dau { flex-wrap: nowrap; gap: 8px; }
+.app .chi-so { order: 0; flex: 1 1 auto; flex-basis: auto; flex-wrap: nowrap; overflow: hidden; }
+.chi-so .so:nth-child(n+3) { display: none; }
+.app .nut-dau { position: relative; flex: none; flex-basis: auto; flex-wrap: nowrap; justify-content: flex-end; }
+#nSoTay { display: inline-flex; align-items: center; gap: 6px; }
+.so-tay { position: absolute; right: 0; top: calc(100% + 6px); z-index: 25; display: grid; gap: 4px; padding: 8px; width: 230px; background: #2b1d13; border: 1px solid #c9a25a; border-radius: 8px; box-shadow: 0 14px 34px rgba(0,0,0,.65); }
+.app .so-tay .nut { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; height: auto; min-height: 40px; padding: 6px 10px; }
+.so-tay .chu-muc { font-weight: 600; }
+.so-tay .huy { position: static; margin-left: auto; order: 3; }
+.app .dieu-huong { flex-wrap: nowrap; }
+
+/* thẻ việc đang làm */
+.viec { grid-area: viec; display: flex; align-items: center; gap: 10px; padding: 6px 10px 7px 12px; border-radius: 6px; background: linear-gradient(180deg, #f8edd2, #e9d6ab); color: #3a2614; border: 1px solid #a8803c; min-width: 0; }
+.viec-chu { flex: 1; min-width: 0; line-height: 1.3; }
+.viec small { font: italic 700 13px var(--f-to); color: #a8321e; margin-right: 8px; }
+.viec b { font: 700 17px var(--f-to); }
+.viec span { display: block; font-size: 13px; }
+.app .viec .nut { flex: none; font-size: 13px; }
+
+/* khung phòng lab */
+#phong-lab { flex: 1; min-height: 0; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(200px, 1.15fr) auto minmax(150px, 1fr); grid-template-areas: "viec" "san" "dk" "ke"; }
+#phong-lab .chinh { display: contents; }
+#phong-lab .san { grid-area: san; position: relative; top: auto; height: auto; min-height: 0; }
+#phong-lab #cv { position: absolute; inset: 0; }
+#phong-lab .cua-di, #phong-lab .goc { display: none; }
+#phong-lab .dieu-khien { grid-area: dk; position: relative; flex-wrap: nowrap; }
+#phong-lab .ke, #phong-lab .tu { grid-area: ke; min-height: 0; order: 0; }
+
+/* điều khiển: TRỘN to, còn lại gọn */
+#phong-lab .tron { flex: 1; }
+#nThem { white-space: nowrap; }
+.them-cc { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 12; display: flex; flex-wrap: wrap; gap: 8px; width: min(330px, 100%); padding: 10px; background: #2b1d13; border: 1px solid #c9a25a; border-radius: 8px; box-shadow: 0 -10px 30px rgba(0,0,0,.65); }
+.them-cc .doan { width: 100%; }
+.goi-y { animation: nhun 1s infinite; outline: 2px solid #ffd76a; outline-offset: 2px; }
+
+/* kệ cuộn bên trong, nhóm chất vuốt ngang */
+#phong-lab .ke { display: flex; flex-direction: column; padding: 8px; gap: 8px; overflow: hidden; }
+#phong-lab .tab { flex: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+#phong-lab .tab button { flex: none; }
+#phong-lab .chat { flex: 1; min-height: 0; overflow-y: auto; align-content: start; padding: 6px 3px 3px; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+
+/* tủ cấp cứu chỉ hiện khi có sự cố hoặc tự mở, nằm đúng chỗ kệ */
+#phong-lab .tu { display: none; position: static; overflow-y: auto; padding: 10px; border-radius: 6px; }
+#phong-lab .tu.bao, #phong-lab .tu.mo { display: flex; }
+#phong-lab:has(.tu.bao) .ke, #phong-lab:has(.tu.mo) .ke { visibility: hidden; }
+#phong-lab .cong-cu { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); overflow: visible; }
+#phong-lab .cc { flex: none; min-height: 62px; }
+.dong-tu { margin-left: auto; background: none; border: 1px solid rgba(240,208,138,.5); color: #f6e2b0; border-radius: 5px; padding: 3px 9px; font-size: 12.5px; }
+.tu.bao .dong-tu { display: none; }
+.tu-dau { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tu-dau .tinh-trang { flex: 1; min-width: 150px; order: 3; flex-basis: 100%; }
+
+/* trên sân khấu: thẻ trong cốc bấm được; thầy và lời thoại không che cốc */
+.coc-bar button.the-coc { pointer-events: auto; cursor: pointer; color: #2b1a10; }
+#phong-lab .coc-bar { right: 10px; }
+#phong-lab .thay { width: min(170px, 34%); }
+#phong-lab .loi { top: auto; right: auto; left: 8px; bottom: 8px; max-width: calc(100% - min(170px, 34%) - 20px); font-size: 14px; transform-origin: left bottom; z-index: 5; }
+#phong-lab .loi::after { display: none; }
+#phong-lab .san:has(.loi.hien) .nhac { display: none; }
+
+@media (max-width: 600px) {
+  .app .logo { display: none; }
+  .app .logo + .chi-so { margin-left: 0; }
+  .chu-nut, #nSoTay .chu-nut { display: none; }
+  .an-toan .chu-chip { display: none; }
+  .viec span { font-size: 12.5px; }
+  .viec b { font-size: 15.5px; }
+}
+@media (min-width: 861px) {
+  #phong-lab { grid-template-columns: minmax(0, 1fr) clamp(330px, 32vw, 440px); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "viec viec" "san ke" "dk ke"; }
+  #phong-lab .tab { flex-wrap: wrap; overflow: visible; }
+  #phong-lab .tab button { padding: 3px 9px; font-size: 13px; }
+  #phong-lab .thay { width: min(210px, 30%); }
+  #phong-lab .loi { max-width: min(380px, 55%); font-size: 15.5px; }
+}
+
+/* tủ cấp cứu: lời gợi ý nằm trên dụng cụ để luôn thấy */
+#phong-lab .tu .tu-dau { order: 0; } #phong-lab .tu .phan-hoi { order: 1; min-height: 0; flex: none; } #phong-lab .tu .cong-cu { order: 2; }
+#phong-lab .tu { gap: 7px; }
+#phong-lab .tu-dau h2 { font-size: 16px; }
+@media (max-width: 600px) {
+  #phong-lab .cong-cu { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+  #phong-lab .cc { min-height: 58px; font-size: 10.5px; }
+  #phong-lab .cc svg { width: 28px; height: 28px; }
+}
+.them-cc .doan .nhan-doan { display: inline !important; width: 100%; }
+@media (max-width: 860px) {
+  /* đang có sự cố: nhường chỗ cho tủ để thấy đủ 9 dụng cụ */
+  #phong-lab:has(.tu.bao) .viec, #phong-lab:has(.tu.bao) .dieu-khien { display: none; }
+  #phong-lab:has(.tu.bao) { grid-template-rows: minmax(200px, 1fr) auto; grid-template-areas: "san" "ke"; }
+  #phong-lab:has(.tu.bao) .ke { display: none; }
+  #phong-lab .tu.bao h2 { display: none; }
+}

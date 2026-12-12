@@ -26,13 +26,34 @@ const GiaoSu = (() => {
   };
   const BIEN_HINH = ['coBap', 'khongLo', 'tiHon', 'tangHinh', 'bay', 'tocAfro', 'tocCauVong', 'phatSang', 'meoTai', 'rauDai', 'dongBang', 'nhayMua', 'thongMinh', 'giongChuot'];
 
-  function svg(p) {
+
+  /* đợt 6: đổi chất liệu (không đổi hình): mực nâu nét mảnh, da và áo chuyển sắc, nét gạch bóng kiểu bản khắc */
+  function chatLieu(s, p) {
+    s = s.replace(/#2b1a4a/g, '#35200f')
+      .replace(/(stroke="#35200f"[^>]*?stroke-width=")([\d.]+)(")/g, (m, a, w, b) => a + (+w >= 20 ? +w - 2.5 : +(w * 0.62).toFixed(2)) + b)
+      .replace(/(stroke="#fff" stroke-width="20")/g, 'stroke="#eadfc6" stroke-width="20"');
+    s = s.replace(/fill="#b06b3b"/g, `fill="url(#${p}da)"`)
+      .replace(/(L112 320 L36 320 Z" fill=")#fff/, `$1url(#${p}vai)`).replace(/(L128 320 L204 320 Z" fill=")#fff/, `$1url(#${p}vai)`);
+    s = s.replace(/<rect x="(86|124)" y="74" width="30" height="22" rx="9"[^>]*\/>/g, (m, x) =>
+      `<rect x="${x}" y="74" width="30" height="22" rx="9" fill="url(#${p}kinh)" stroke="#35200f" stroke-width="5.4"/><rect x="${x}" y="74" width="30" height="22" rx="9" fill="none" stroke="#c99a45" stroke-width="2.8"/><path d="M${+x + 6} 90 L${+x + 15} 78 M${+x + 12} 92 L${+x + 17} 86" stroke="#fff8e6" stroke-width="2" stroke-linecap="round" opacity=".8"/>`);
+    const dau = s.indexOf('>', s.indexOf('<svg')) + 1;
+    const dn = `<defs>
+  <radialGradient id="${p}da" cx=".38" cy=".34" r=".78"><stop offset="0" stop-color="#d79a66"/><stop offset=".55" stop-color="#b06b3b"/><stop offset="1" stop-color="#6f3a1c"/></radialGradient>
+  <linearGradient id="${p}vai" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a8977c"/><stop offset=".28" stop-color="#eee3ca"/><stop offset=".62" stop-color="#fbf3de"/><stop offset="1" stop-color="#c4ae8a"/></linearGradient>
+  <linearGradient id="${p}kinh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6ecec"/><stop offset=".5" stop-color="#7fa9b4"/><stop offset="1" stop-color="#3f6470"/></linearGradient>
+  <pattern id="${p}gach" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V5" stroke="#4a2e16" stroke-width="1" opacity=".5"/></pattern>
+</defs>`;
+    return s.slice(0, dau) + dn + s.slice(dau);
+  }
+  function svg(p) { return chatLieu(svgGoc(p), p); }
+
+  function svgGoc(p) {
     const v = (k, s) => `data-v="${k}" style="display:none"`;
     return `<svg class="gs" viewBox="0 0 240 320" role="img" aria-label="Giáo sư Mr. Vinh Messi">
 <defs>
   <linearGradient id="${p}cv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2a4a"/><stop offset=".2" stop-color="#ff8a1f"/><stop offset=".4" stop-color="#ffd23f"/><stop offset=".6" stop-color="#8be33d"/><stop offset=".8" stop-color="#2ec4f1"/><stop offset="1" stop-color="#7b5cff"/></linearGradient>
   <radialGradient id="${p}sang"><stop offset="0" stop-color="#fff6a0" stop-opacity=".95"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
-  <pattern id="${p}soc" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#fff"/><rect width="7" height="10" fill="#8fd3ff"/></pattern>
+  <pattern id="${p}soc" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#efe6d0"/><rect width="7" height="10" fill="#7fa3b8"/></pattern>
 </defs>
 <g class="gs-sang"><circle cx="120" cy="170" r="150" fill="url(#${p}sang)"/></g>
 <g class="gs-canh"><path d="M64 214 Q14 170 22 132 Q44 160 70 196 Z M176 214 Q226 170 218 132 Q196 160 170 196 Z" fill="#fff" stroke="${MUC}" stroke-width="3"/></g>
@@ -48,11 +69,12 @@ const GiaoSu = (() => {
     <path d="M60 214 Q84 204 100 210 L112 320 L36 320 Z" fill="#fff" stroke="${MUC}" stroke-width="3.5"/>
     <path d="M180 214 Q156 204 140 210 L128 320 L204 320 Z" fill="#fff" stroke="${MUC}" stroke-width="3.5"/>
     <path d="M100 210 L92 246 L108 260 M140 210 L148 246 L132 260" fill="none" stroke="${MUC}" stroke-width="3"/>
-    <rect x="146" y="262" width="44" height="18" rx="3" fill="#ffd23f" stroke="${MUC}" stroke-width="2.5"/>
-    <text x="168" y="274" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="7.6" fill="${MUC}">MR. VINH MESSI</text>
+    <rect x="137" y="262" width="44" height="18" rx="3" fill="#d9b25e" stroke="${MUC}" stroke-width="2.5"/>
+    <text x="159" y="274" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-weight="700" font-size="7.8" textLength="39" lengthAdjust="spacingAndGlyphs" fill="${MUC}">MR. VINH MESSI</text>
     <path d="M56 270 H86 V296 H56 Z" fill="none" stroke="${MUC}" stroke-width="2.5"/>
     <path d="M62 270 V258 M70 270 V254 M78 270 V260" stroke="#ff4f8b" stroke-width="3.5" stroke-linecap="round"/><path d="M70 270 V254" stroke="#2ec4f1" stroke-width="3.5" stroke-linecap="round"/>
   </g>
+  <g class="ao-bong" pointer-events="none"><path d="M60 214 Q72 210 80 211 Q62 250 66 320 L36 320 Z M180 214 Q172 211 166 211 Q186 250 184 320 L204 320 Z M100 212 L92 246 L108 260 L103 232 Z M140 212 L148 246 L132 260 L137 232 Z" fill="url(#${p}gach)"/></g>
   <!-- tay thường: buông xuống -->
   <g class="tay-xuong">
     <path d="M62 218 Q40 250 46 300" fill="none" stroke="${MUC}" stroke-width="26" stroke-linecap="round"/><path d="M62 218 Q40 250 46 300" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/>
@@ -90,7 +112,7 @@ const GiaoSu = (() => {
     <ellipse class="do-mat2" cx="120" cy="124" rx="49" ry="56" fill="#ff2010" opacity=".42" style="display:none"/>
     <ellipse class="tai-xanh" cx="120" cy="110" rx="46" ry="36" fill="#7fd0ff" opacity=".25" style="display:none"/>
     <!-- tóc -->
-    <path class="toc-thuong" d="M70 104 Q64 62 96 50 Q104 30 132 36 Q160 34 170 64 Q176 82 170 104 Q166 84 156 78 Q146 70 126 76 Q138 62 130 56 Q118 70 96 74 Q80 80 70 104 Z" fill="${TOC}" stroke="${MUC}" stroke-width="3"/>
+    <g class="toc-thuong"><path d="M70 104 Q64 62 96 50 Q104 30 132 36 Q160 34 170 64 Q176 82 170 104 Q166 84 156 78 Q146 70 126 76 Q138 62 130 56 Q118 70 96 74 Q80 80 70 104 Z" fill="${TOC}" stroke="${MUC}" stroke-width="3"/><path d="M84 66 Q100 50 122 46 M92 70 Q112 60 124 50 M134 44 Q154 48 163 68 M142 54 Q158 62 166 84 M74 90 Q76 76 86 68" stroke="#6a4a3c" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>
     <g class="toc-afro" style="display:none"><path d="M60 112 Q22 96 36 60 Q30 22 70 18 Q92 -6 124 8 Q160 -4 178 22 Q214 30 204 66 Q222 96 180 112 Q170 76 120 72 Q72 76 60 112 Z" class="toc-afro-to" fill="${TOC}" stroke="${MUC}" stroke-width="3"/></g>
     <!-- kính bảo hộ trên trán -->
     <path d="M72 88 Q120 78 168 88" stroke="${MUC}" stroke-width="5" fill="none"/>

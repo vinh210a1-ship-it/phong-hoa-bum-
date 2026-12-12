@@ -100,11 +100,19 @@
   }
   function veCoc() {
     const bar = $('cocBar');
-    if (!G.coc.length) { bar.innerHTML = ''; $('nhac').textContent = Canh.st.lua ? 'Lửa đang cháy. Chọn chất ở kệ dưới.' : 'Chọn chất ở kệ dưới'; return; }
+    if (!G.coc.length) { bar.innerHTML = ''; $('nhac').textContent = Canh.st.lua ? 'Lửa đang cháy. Bấm tủ gỗ để chọn chất.' : 'Bấm tủ gỗ để chọn chất'; return; }
     const tong = G.gram.reduce((a, b) => a + b, 0);
-    bar.innerHTML = '<span class="nhan">Trong cốc</span>' + G.coc.map((id, i) => `<span class="the-coc">${CHAT_THEO_ID[id].ct}<small class="gam"> ${G.gram[i]} g</small></span>`).join('<span class="mui">→</span>') + `<span class="the-coc tong">${Math.round(tong * 10) / 10} g</span>`;
+    bar.innerHTML = '<span class="nhan">Trong cốc</span>' + G.coc.map((id, i) => `<button class="the-coc" data-i="${i}" title="Đổi số gram">${CHAT_THEO_ID[id].ct}<small class="gam"> ${G.gram[i]} g ✎</small></button>`).join('<span class="mui">→</span>') + `<span class="the-coc tong">${Math.round(tong * 10) / 10} g</span>`;
     $('nhac').textContent = G.coc.length >= 4 ? 'Cốc đầy. TRỘN!' : 'Thêm chất hoặc TRỘN!';
   }
+
+  $('cocBar').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-i]'); if (!b || G.dangChay || G.suCo) return;
+    const i = +b.dataset.i, id = G.coc[i];
+    const g = await Phong.hoiGram(CHAT_THEO_ID[id].ten, 'lab', { g0: G.gram[i] });
+    if (g == null || G.coc[i] !== id || G.dangChay) return;
+    G.gram[i] = g; Phong.ghiGram(g); veCoc();
+  });
 
   /* ---------- tìm phản ứng ---------- */
   function khop(pu, coc, lua) {
@@ -137,8 +145,7 @@
     if (G.coc.length >= 4) { toast('Cốc đầy rồi. Bấm TRỘN hoặc đổ bỏ.'); return; }
     let g = 10;
     if (typeof Phong !== 'undefined') {
-      g = await Phong.hoiGram(CHAT_THEO_ID[id].ten, 'lab'); if (g == null) return;
-      if (G.suCo || G.dangChay || G.coc.length >= 4) return;
+      g = Phong.gramMacDinh('lab'); Phong.ghiGram(g); // không hỏi nữa: chạm vào nhãn chất trong cốc để đổi
     }
     if (Canh.st.binhVo || G.canDon) { Canh.lamMoi(); G.canDon = false; G.coc = []; G.gram = []; }
     G.coc.push(id); G.gram.push(g); veCoc();
@@ -429,7 +436,6 @@
   $('nVao').onclick = () => {
     AmThanh.khoiDong(); $('manDau').hidden = true;
     setTimeout(() => noi(G.khamPha.size ? 'Lại là em à. Hôm nay đừng làm cháy gì nhé. Làm ơn.' : 'Chào em. Đây là phòng lab của tôi. Đừng. Làm. Nổ. Gì. Cả. Rõ chưa?', { vui: true }), 400);
-    if (!G.khamPha.size) setTimeout(() => { toast('Thử nhé: tab Nhà bếp chọn Nước, rồi tab Kim loại chọn Na.', 5200); document.querySelector('.lo[data-id="nuoc"]')?.classList.add('goi-y'); }, 3800);
   };
 
   /* ---------- khởi động ---------- */
