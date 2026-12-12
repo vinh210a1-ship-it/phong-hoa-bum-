@@ -403,6 +403,8 @@ const Phong = (() => {
   veNguyenLieu(); veNoi(); veTui();
   P.ghiBC = ghiBieuCam;
   $('soBC') && ($('soBC').textContent = DA_THAY.size);
-  return { keo, bongKeo, dat, trong, hoiGram, gramMacDinh, ghiGram(g) { su('gram', g); }, themTui, diToi, get phong() { return phongHienTai; }, noiGS, ghiLog, veNguyenLieu, veTui, moTa, chaiHTML, MANH, hiemHTML, GS2, boDau, chon, get TUI() { return TUI; }, xoaTui(mon) { TUI = TUI.filter((x) => x !== mon); luuTui(); veTui(); }, daThay: () => DA_THAY.size, rutGon: (t) => rutGon(t) };
+  // Admin: đánh dấu mọi công thức là đã biết (Sổ công thức hiện hết). Gọi từ tram.js.
+  function moHetCongThuc() { let n = 0; CONG_THUC.forEach((c) => { if (c.thuoc && !DA_LAM.has(c.thuoc)) { DA_LAM.add(c.thuoc); n++; } }); ghiLS('phb:cong-thuc', [...DA_LAM]); return n; }
+  return { moHetCongThuc, keo, bongKeo, dat, trong, hoiGram, gramMacDinh, ghiGram(g) { su('gram', g); }, themTui, diToi, get phong() { return phongHienTai; }, noiGS, ghiLog, veNguyenLieu, veTui, moTa, chaiHTML, MANH, hiemHTML, GS2, boDau, chon, get TUI() { return TUI; }, xoaTui(mon) { TUI = TUI.filter((x) => x !== mon); luuTui(); veTui(); }, daThay: () => DA_THAY.size, rutGon: (t) => rutGon(t) };
 })();
 window.__phb.veKe(); // gắn kéo thả cho kệ hóa chất (sau khi Phong đã có)
