@@ -114,6 +114,8 @@ window.Tram = (() => {
         <button class="nut" data-ad="tram">${ic('nam')}Vào Trạm thử nghiệm</button>
         <button class="nut" data-ad="bom">${ic('tui')}Bỏ 1 bom vào túi</button>
         <button class="nut" data-ad="nl">${ic('noi')}Mở nguyên liệu chế bom</button>
+        <button class="nut" data-ad="het">${ic('noi')}Mở toàn bộ thuốc</button>
+        <button class="nut" data-ad="tuiHet">${ic('tui')}Bỏ mỗi loại thuốc 1 lọ vào túi</button>
         <button class="nut" data-ad="tat">${ic('khoa')}Tắt admin</button>
       </div><p class="ad-dong"><button class="nut nho" id="adDong">Đóng</button></p>`;
     $('adDong').onclick = dongAD;
@@ -122,12 +124,27 @@ window.Tram = (() => {
       if (k === 'tram') { dongAD(); mo({ admin: true }); }
       else if (k === 'bom') { if (typeof Phong !== 'undefined') { Phong.themTui({ loai: 'thuoc', thuoc: 'bomSaHoang', g: 1 }); toast('Đã bỏ 1 Bom Bùm Sa Hoàng vào túi đồ.', 3000); veO(); } }
       else if (k === 'nl') { const n = moNguyenLieuBom(true); toast(n ? `Đã mở ${n} nguyên liệu. Vào Xưởng nấu chuỗi bom.` : 'Nguyên liệu chế bom đã mở hết rồi.', 3500); }
+      else if (k === 'het') { const n = moHetThuoc(); toast(n.nl || n.ct ? `Đã mở ${n.nl} nguyên liệu và ${n.ct} công thức. Vào Xưởng nấu được mọi thuốc.` : 'Mọi nguyên liệu và công thức đã mở rồi.', 4000); }
+      else if (k === 'tuiHet') { const n = boHetThuocVaoTui(); toast(`Đã bỏ ${n} lọ thuốc vào túi đồ.`, 3000); veO(); }
       else if (k === 'tat') { admin = false; ghiLS('phb:admin', ''); capNhat(); dongAD(); toast('Đã tắt chế độ admin.', 2500); }
     }));
     setTimeout(() => { const b = h.querySelector('[data-ad]'); if (b) b.focus(); }, 30);
   }
   // Admin (tatCa): mở mọi thứ chuỗi bom MỚI cần (nguyên liệu thô + món tự chế cũ như Bột sét), để nấu thẳng 5 món mới.
   // Người chơi (tatCa=false, lần đầu vào Trạm): chỉ mở 3 món thô dành cho Trạm.
+  // Admin: mở mọi nguyên liệu (thô mở dần + bán thành phẩm, tinh chất) và mọi công thức, để nấu được tất cả thuốc. Không đổi định dạng lưu.
+  function moHetThuoc() {
+    let nl = 0, ct = 0;
+    if (window.CheTao) NGUYEN_LIEU.forEach((x) => { if ((x.mo || x.che) && !window.CheTao.coNL(x.id) && window.CheTao.moNL(x.id, 'che')) nl++; });
+    if (typeof Phong !== 'undefined' && Phong.moHetCongThuc) { ct = Phong.moHetCongThuc(); Phong.veNguyenLieu(); }
+    return { nl, ct };
+  }
+  // Admin: bỏ vào túi mỗi loại thuốc một lọ (trừ bom, đã có nút riêng).
+  function boHetThuocVaoTui() {
+    if (typeof Phong === 'undefined') return 0;
+    let n = 0; Object.keys(THUOC).forEach((id) => { if (THUOC[id].bom) return; Phong.themTui({ loai: 'thuoc', thuoc: id, g: 20 }); n++; });
+    return n;
+  }
   function moNguyenLieuBom(tatCa) {
     if (!window.CheTao) return 0;
     const ct = {}; CONG_THUC.forEach((c) => { const k = c.vat || c.thuoc; if (!ct[k]) ct[k] = c; });

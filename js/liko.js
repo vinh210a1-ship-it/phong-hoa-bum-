@@ -20,7 +20,21 @@ const Liko = (() => {
   };
   let dem = 0;
   const tatCa = [];
-  function svg(p) {
+  /* đợt 6: cùng chất liệu với thầy: mực nâu nét mảnh, da và áo chuyển sắc, màu trầm lại */
+  function chatLieu(s, p) {
+    s = s.replace(/#2b1a4a/g, '#35200f')
+      .replace(/(stroke="#35200f"[^>]*?stroke-width=")([\d.]+)(")/g, (m, a, w, b) => a + +(w * 0.62).toFixed(2) + b)
+      .replace(/fill="#ffe3cf"/g, `fill="url(#${p}da)"`)
+      .replace(/fill="#ff2a4a"/g, `fill="url(#${p}ao)"`)
+      .replace('font-family="Baloo 2, sans-serif" font-weight="800" font-size="30"', 'font-family="Cormorant Garamond, Georgia, serif" font-weight="700" font-size="33"');
+    const dau = s.indexOf('>', s.indexOf('<svg')) + 1;
+    return s.slice(0, dau) + `<defs>
+  <radialGradient id="${p}da" cx=".38" cy=".34" r=".8"><stop offset="0" stop-color="#fdeadb"/><stop offset=".62" stop-color="#f2cdae"/><stop offset="1" stop-color="#c48f6c"/></radialGradient>
+  <linearGradient id="${p}ao" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e1c14"/><stop offset=".35" stop-color="#b23a28"/><stop offset=".65" stop-color="#bd4430"/><stop offset="1" stop-color="#75201a"/></linearGradient>
+</defs>` + s.slice(dau);
+  }
+  function svg(p) { return chatLieu(svgGoc(p), p); }
+  function svgGoc(p) {
     const v = (k) => `data-v="${k}" style="display:none"`;
     return `<svg class="gs liko" viewBox="0 0 200 240" role="img" aria-label="Liko Ronaldo">
 <defs><radialGradient id="${p}sang"><stop offset="0" stop-color="#fff6a0" stop-opacity=".95"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
