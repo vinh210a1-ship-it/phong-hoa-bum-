@@ -53,7 +53,7 @@ window.BanDo = (() => {
     vong.innerHTML = VUNG.map((v, i) => {
       const g = (i + 1) * 30, [cx, cy] = diem(470, 80, 57, g);
       return `<g class="bd-mv" data-v="${v.id}" style="--m:${v.mau}"><path d="${oQuat(470, 80, 46, 68, g - 13.5, g + 13.5)}"/><circle class="bd-cham" cx="${f1(cx)}" cy="${f1(cy)}" r="3"/></g>`;
-    }).join('') + '<title>Bản đồ Sphaera Chemica</title>';
+    }).join('') + '<title>Phòng Hóa Bùm - bản thử 3</title>';
     svg.insertBefore(vong, dh || null);
     vong.addEventListener('click', () => moBanDo());
     vong.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); moBanDo(); } });
