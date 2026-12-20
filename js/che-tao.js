@@ -59,6 +59,7 @@ window.CheTao = (() => {
     if (m.dap) return `Dập đúng ${m.dap} sự cố bằng tủ cấp cứu (đã dập ${Math.min(D.dap, m.dap)}/${m.dap}).`;
     if (m.diem) return `Đổi ở Chợ bằng ${m.diem} Điểm lab.`;
     if (m.tram) return 'Mở khi vào Trạm thử nghiệm (ghép đủ 12 mảnh bản đồ Sphaera Chemica).';
+    if (m.ngauBien) return 'Chất lạ: chỉ có từ Máy Ngẫu Biến (rương Hộp Máy trên bàn thầy). Chỉ dùng cho thuốc phụ, không chặn truyện.';
     if (m.nv) {
       const ds = NHIEM_VU.filter((v) => (v.thuong.nl || []).includes(n.id));
       return ds.map((v) => (v.an && !NV.has(v.id) ? `Phần thưởng một nhiệm vụ ẩn của ${v.ai === 'liko' ? 'Liko' : 'thầy'}. Gợi ý: ${v.goiY}` : `Phần thưởng nhiệm vụ "${v.ten}" (${v.ai === 'liko' ? 'Liko' : 'thầy Vinh'}).`)).join(' ') || 'Phần thưởng nhiệm vụ.';
@@ -281,7 +282,10 @@ window.CheTao = (() => {
   let locCay = 'tat', chiChua = false;
   function nhomCua(id) { if (THUOC[id]) return 'thuoc'; const n = NLM[id]; if (!n) return 'nl'; return n.tang === 3 ? 'tinh' : n.tang === 2 ? 'ban' : 'nl'; }
   function moCay() {
-    const ids = [...NGUYEN_LIEU.map((n) => n.id), ...Object.keys(THUOC).filter((k) => CT_CUA[k])];
+    // Gói 4: chất lạ và thuốc phụ của Máy Ngẫu Biến chỉ vào cây khi đã có chất lạ đầu tiên (hoặc admin)
+    const coLa = NGUYEN_LIEU.some((n) => n.la && coNL(n.id)) || !!(window.Tram && window.Tram.laAdmin());
+    const anLa = (id) => !coLa && ((NLM[id] && NLM[id].la) || (THUOC[id] && THUOC[id].bonus));
+    const ids = [...NGUYEN_LIEU.map((n) => n.id), ...Object.keys(THUOC).filter((k) => CT_CUA[k])].filter((id) => !anLa(id));
     const daCo = (id) => (THUOC[id] ? D.che.has(id) || id === 'thatBai' && D.thatBai > 0 : coNL(id));
     const the = (id) => {
       const h = hiem(id), c = CT_CUA[id], n = NLM[id], t = THUOC[id], co = daCo(id);
@@ -464,6 +468,6 @@ window.CheTao = (() => {
     Phong.veNguyenLieu(); Phong.veTui();
   }
 
-  return { coNL, moNL, su, kiemMo, kiemNV, duaLiko, hoiLiko, dangNoiLiko, moNhiemVu, moCay, moCho, moCo, batDau, noiLiko, get LK() { return LK; }, tienDo, D, NV, MO };
+  return { coNL, moNL, cachMo, su, kiemMo, kiemNV, duaLiko, hoiLiko, dangNoiLiko, moNhiemVu, moCay, moCho, moCo, batDau, noiLiko, get LK() { return LK; }, tienDo, D, NV, MO };
 })();
 window.CheTao.batDau();

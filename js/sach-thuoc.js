@@ -16,7 +16,10 @@ window.SachThuoc = (() => {
 
   /* ---------- danh sách trang ---------- */
   const CT = {}; CONG_THUC.forEach((c) => { if (c.thuoc && !CT[c.thuoc]) CT[c.thuoc] = c; });
-  const DS = Object.keys(THUOC).filter((k) => k !== 'thatBai' && CT[k]).sort((a, b) => (THUOC[a].hiem || 1) - (THUOC[b].hiem || 1));
+  const DS = Object.keys(THUOC).filter((k) => k !== 'thatBai' && CT[k] && !THUOC[k].bonus).sort((a, b) => (THUOC[a].hiem || 1) - (THUOC[b].hiem || 1));
+  // Gói 4: thuốc phụ (bonus: true, cần chất lạ của Máy Ngẫu Biến) nằm ở Phụ lục, không tính vào số trang chính và cửa ải
+  const PHU = Object.keys(THUOC).filter((k) => THUOC[k].bonus && CT[k]).sort((a, b) => (THUOC[a].hiem || 1) - (THUOC[b].hiem || 1));
+  const soTrang = (id) => (THUOC[id] && THUOC[id].bonus ? `Phụ lục ${PHU.indexOf(id) + 1}/${PHU.length}` : `Trang ${DS.indexOf(id) + 1}/${DS.length}`);
   const BAC = [...new Set(DS.map((id) => THUOC[id].hiem || 1))];
   const NL = Object.fromEntries(NGUYEN_LIEU.map((n) => [n.id, n]));
   let GOI = docLS('phb:goi-y', {});
@@ -25,6 +28,8 @@ window.SachThuoc = (() => {
   const admin = () => !!(window.Tram && window.Tram.laAdmin());
   const daCo = (id) => (typeof Phong !== 'undefined' && Phong.daLam(id)) || !!(window.CheTao && window.CheTao.D.che.has(id));
   const demBac = (b) => DS.filter((id) => (THUOC[id].hiem || 1) === b && daCo(id)).length;
+  // Phụ lục chỉ hiện khi đã có chất lạ đầu tiên (hoặc admin): người không quay Máy Ngẫu Biến thấy sách y như cũ
+  const hienPhu = () => admin() || PHU.some(daCo) || NGUYEN_LIEU.some((n) => n.la && window.CheTao && window.CheTao.coNL(n.id));
   const tongCo = () => DS.filter(daCo).length;
   const badge = (h) => `<span class="hiem h${h}">${DO_HIEM[h].ten}</span>`;
   const nhanTT = (t) => (t.nhan === 'that' ? '<span class="nhan-ct">CÓ THẬT</span>' : '<span class="nhan-kt">KHÔNG CÓ THẬT</span>');
@@ -130,15 +135,16 @@ window.SachThuoc = (() => {
     }).join('');
     const daTim = MON_LA.filter((m) => LA.has(m.id));
     const le = `<section class="st-le"><h3>Ghi chú bên lề <small>${daTim.length}/${MON_LA.length} món lạ</small></h3><p>Món không có trong sách, chỉ gặp khi ghép bừa ở bàn ghép nhanh.</p><div class="st-la">${daTim.map((m) => `<span class="st-la-o" style="--m:${m.mau}"><i></i>${esc(m.ten)}</span>`).join('')}${'<span class="st-la-o an"><i></i>?</span>'.repeat(MON_LA.length - daTim.length)}</div></section>`;
+    const phuLuc = PHU.length && hienPhu() ? `<section class="st-chuong st-phu-luc" style="--h:#8b5cf6"><h3>Phụ lục <small>${PHU.filter(daCo).length}/${PHU.length} · thuốc từ chất lạ của Máy Ngẫu Biến, không tính vào sách chính</small></h3><div class="st-luoi">${PHU.map((x, i) => oHTML(x, 'P' + (i + 1))).join('')}</div></section>` : '';
     const trai = $('stTrai'), cuon = trai.scrollTop;
-    trai.innerHTML = chuong + le; trai.scrollTop = cuon;
+    trai.innerHTML = chuong + phuLuc + le; trai.scrollTop = cuon;
     $('stTrang').innerHTML = trangHTML(dangChon);
     if (moChon) lop.querySelector('.st-sach').classList.add('co-chon');
     if (moChon) { const o = trai.querySelector(`[data-st="${dangChon}"]`); if (o) o.scrollIntoView({ block: 'nearest' }); }
   }
   function trangHTML(id) {
     const t = THUOC[id], so = DS.indexOf(id) + 1, co = daCo(id) || admin(), kh = khoa(id), l = lamTu(id), h = t.hiem || 1;
-    const dau = `<button class="nut nho st-ve" data-ve-sach type="button">‹ Về mục lục</button><div class="st-hinh" style="--h:${DO_HIEM[h].mau}">${chaiSVG(id, { an: !co })}</div><small class="st-trang-so">Trang ${so}/${DS.length}${co ? '' : ' · cháy dở'}</small>`;
+    const dau = `<button class="nut nho st-ve" data-ve-sach type="button">‹ Về mục lục</button><div class="st-hinh" style="--h:${DO_HIEM[h].mau}">${chaiSVG(id, { an: !co })}</div><small class="st-trang-so">${soTrang(id)}${co ? '' : ' · cháy dở'}</small>`;
     const cd = CAU_DO[id] ? `<p class="st-cau-do">${co ? 'Câu đố đã giải: ' : ''}«${esc(CAU_DO[id])}»</p>` : '';
     const nlHTML = l.nl.map((x) => `<span class="the-coc${x.lo ? '' : ' st-an'}">${x.lo ? esc(x.ten) + (window.CheTao && !window.CheTao.coNL(x.id) ? ' <i class="ic" data-ic="khoa" aria-label="chưa mở"></i>' : '') : '???'}</span>`).join(' + ');
     if (co) {
@@ -151,7 +157,8 @@ ${h >= 5 && window.HieuUng ? `<button class="nut nho st-xem-lai" data-hu="${id}"
     const niem = kh ? `<div class="st-niem nho"><span class="st-sap" aria-hidden="true"></span><div><b>Chương còn niêm phong</b><small>Cần thêm ${kh.con} thuốc bậc ${DO_HIEM[kh.bac].ten}. Biết công thức trước cũng được, nhưng chỉ chế được khi mở niêm phong.</small></div></div>` : '';
     const k = l.nac + 1;
     const nut = k <= 3 ? `<button class="nut st-mua" data-mua="${id}" type="button" ${P.G.diem < giaNac(id, k) ? 'aria-disabled="true"' : ''}>Gợi ý nấc ${k}: ${MO_TA_NAC[k]} · ${giaNac(id, k)} Điểm lab</button><small class="st-diem">Bạn đang có ${P.G.diem} Điểm lab.</small>` : '<small class="st-diem">Đã mở hết gợi ý. Giờ thì chế thôi!</small>';
-    return `${dau}<h3 class="st-ten-lon">???</h3><p>${badge(h)} <span class="nhan-kt">KHÔNG CÓ THẬT</span></p>${cd}${niem}
+    const phuChu = t.bonus ? '<p class="st-phu-chu">Thuốc phụ: cần chất lạ chỉ có từ Máy Ngẫu Biến (rương Hộp Máy trên bàn thầy). Không bắt buộc cho truyện.</p>' : '';
+    return `${dau}<h3 class="st-ten-lon">???</h3><p>${badge(h)} <span class="nhan-kt">KHÔNG CÓ THẬT</span></p>${cd}${phuChu}${niem}
 <div class="st-goi"><b>Gợi ý đã mở (${l.nac}/3)</b><p>Làm từ: ${nlHTML}</p>${l.cach ? `<p>Cách làm: ${l.cach}</p>` : ''}${nut}</div>`;
   }
 
@@ -168,11 +175,11 @@ ${h >= 5 && window.HieuUng ? `<button class="nut nho st-xem-lai" data-hu="${id}"
   function theKhamPha(id, g) {
     const t = THUOC[id]; if (!t) return;
     const so = DS.indexOf(id) + 1, h = t.hiem || 1;
-    const moChuong = admin() ? [] : Object.entries(CUA_AI).filter(([, c]) => c.bac === h && demBac(h) === c.so).map(([b]) => +b);
+    const moChuong = admin() || t.bonus ? [] : Object.entries(CUA_AI).filter(([, c]) => c.bac === h && demBac(h) === c.so).map(([b]) => +b);
     if (kp) kp.remove();
     kp = document.createElement('div'); kp.className = 'st-kp' + (h >= 5 ? ' cao' : ''); kp.style.setProperty('--h', DO_HIEM[h].mau); kp.style.setProperty('--m', t.mau);
     kp.setAttribute('role', 'dialog'); kp.setAttribute('aria-modal', 'true'); kp.setAttribute('aria-label', 'Trang mới phục hồi: ' + t.ten);
-    kp.innerHTML = `<div class="st-kp-the"><div class="st-kp-tia" aria-hidden="true"></div><small class="st-kp-moc">TRANG ${so} ĐÃ PHỤC HỒI</small>
+    kp.innerHTML = `<div class="st-kp-the"><div class="st-kp-tia" aria-hidden="true"></div><small class="st-kp-moc">${t.bonus ? `PHỤ LỤC ${PHU.indexOf(id) + 1}` : `TRANG ${so}`} ĐÃ PHỤC HỒI</small>
 <div class="st-kp-chai">${chaiSVG(id)}</div><b class="st-kp-ten">${esc(t.ten)}</b><p>${badge(h)} ${nhanTT(t)}</p>
 ${CAU_DO[id] ? `<p class="st-cau-do">Câu đố đã giải: «${esc(CAU_DO[id])}»</p>` : ''}
 ${moChuong.map((b) => `<p class="st-kp-mo">Mở niêm phong chương bậc <b>${DO_HIEM[b].ten}</b>!</p>`).join('')}
@@ -203,5 +210,5 @@ ${moChuong.map((b) => `<p class="st-kp-mo">Mở niêm phong chương bậc <b>${
   }
   demNut();
 
-  return { mo, dong, khoa, khamPha, chaiSVG, lamTu, ghiLa, cua, DS, daCo, get dangMo() { return !!lop && !lop.hidden; } };
+  return { mo, dong, khoa, khamPha, chaiSVG, lamTu, ghiLa, cua, DS, PHU, hienPhu, daCo, get dangMo() { return !!lop && !lop.hidden; } };
 })();

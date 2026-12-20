@@ -142,10 +142,10 @@ const Phong = (() => {
   function theNL(n) { return `<button class="lo nl" data-nl="${n.id}" style="--h:${DO_HIEM[n.hiem || 1].mau}"><span class="nl-hinh h-${n.hinh}" style="--m:${n.mau}"></span><span class="tn"><b>${n.ten}</b></span><span class="${n.that ? 'nhan-ct' : 'nhan-kt'} nho">${n.that ? 'CÓ THẬT' : 'HƯ CẤU'}</span>${hiemHTML(n.hiem || 1)}</button>`; }
   function veNguyenLieu() {
     const box = $('xNL');
-    const nhom = [['Nguyên liệu', (n) => n.tang === 1 || !n.tang], ['Bán thành phẩm (tự chế)', (n) => n.tang === 2], ['Tinh chất (tự chế)', (n) => n.tang === 3]];
+    const nhom = [['Nguyên liệu', (n) => (n.tang === 1 || !n.tang) && !n.la], ['Bán thành phẩm (tự chế)', (n) => n.tang === 2], ['Tinh chất (tự chế)', (n) => n.tang === 3], ['Chất lạ (Máy Ngẫu Biến)', (n) => !!n.la]];
     const coTat = NGUYEN_LIEU.filter(coNL);
     box.innerHTML = nhom.map(([ten, f]) => { const ds = coTat.filter(f).sort((a, b) => (a.hiem || 1) - (b.hiem || 1)); return ds.length ? `<h3 class="nhom-nl">${ten} <small>${ds.length}</small></h3>` + ds.map(theNL).join('') : ''; }).join('')
-      + `<p class="nhom-nl khoa-nl"><i class="ic" data-ic="khoa" aria-hidden="true"></i> Còn ${NGUYEN_LIEU.length - coTat.length} món chưa mở <button class="lien" data-mo-cay>Xem cây chế tạo</button></p>`;
+      + `<p class="nhom-nl khoa-nl"><i class="ic" data-ic="khoa" aria-hidden="true"></i> Còn ${NGUYEN_LIEU.filter((n) => !n.la).length - coTat.filter((n) => !n.la).length} món chưa mở <button class="lien" data-mo-cay>Xem cây chế tạo</button></p>`;
     const nCay = box.querySelector('[data-mo-cay]'); if (nCay) nCay.onclick = () => window.CheTao && window.CheTao.moCay();
     box.querySelectorAll('.nl').forEach((b) => {
       b.onclick = () => { if (b.dataset.vuaKeo) return; choVaoNoi(b.dataset.nl); };

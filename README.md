@@ -28,7 +28,8 @@ Bản chơi thử do Claude trên claude.ai làm theo yêu cầu của vinh (29/
 - Sự cố: dùng đúng dụng cụ thì dập; dùng sai thì bùng to hơn (nước vào kim loại cháy, nước vào chảo dầu, CO₂ vào magie...). Chậm thì thanh "thiệt hại" đầy, phòng tan hoang, dọn làm lại.
 - Mỗi phản ứng có thẻ: phương trình, "Trong game", "Ngoài đời" (nhãn A/B/G + nguồn), "Game phóng đại ở đâu", mức nguy hiểm 1–5 (Claude tự chấm).
 - Đoán trước (tùy chọn, +20 điểm), quay chậm, tắt đèn phòng (luminol), sổ khám phá có gợi ý miễn phí, sổ sưu tập câu mắng.
-- Không có gacha, không năng lượng, không đếm ngược, không bán gì. Tiến độ lưu trong trình duyệt (localStorage).
+- Không năng lượng, không đếm ngược, không bán gì. Tiến độ lưu trong trình duyệt (localStorage).
+- Gói 4 (20/12/2026): **Máy Ngẫu Biến** trong rương Hộp Máy (phòng thầy) là chỗ gacha duy nhất: quay bằng bánh răng đồng kiếm khi chơi (khám phá phản ứng, chế món mới, làm nhiệm vụ, ghép bản đồ), 5 bậc Đồng / Bạc / Vàng / Huyền bí / Động cơ, bảng tỉ lệ công khai, bảo đảm 10 và 50 lượt. Ra nguyên liệu (mở sớm), 8 chất lạ cho 9 thuốc phụ (Phụ lục Sách Thuốc), mảnh bản vẽ và 10 động cơ (bộ phận của con tàu Sphaera, ráp tàu ở gói sau). Không tiền thật, không quảng cáo.
 
 ## Kỹ thuật
 Canvas 2D + Web Audio tự tổng hợp tiếng (không file âm thanh, không thư viện). Phông Baloo 2 + Be Vietnam Pro (Google Fonts).

@@ -6,26 +6,28 @@
 import fs from 'fs'; import vm from 'vm'; import path from 'path'; import url from 'url';
 const goc = path.join(path.dirname(url.fileURLToPath(import.meta.url)), '..', 'js');
 const ctx = { window: {}, console }; vm.createContext(ctx);
-vm.runInContext(['du-lieu.js', 'du-lieu-2.js', 'du-lieu-3.js', 'du-lieu-4.js', 'du-lieu-5.js', 'du-lieu-6.js', 'du-lieu-7.js'].map((f) => fs.readFileSync(path.join(goc, f), 'utf8')).join('\n;\n')
+vm.runInContext(['du-lieu.js', 'du-lieu-2.js', 'du-lieu-3.js', 'du-lieu-4.js', 'du-lieu-5.js', 'du-lieu-6.js', 'du-lieu-7.js', 'du-lieu-8.js'].map((f) => fs.readFileSync(path.join(goc, f), 'utf8')).join('\n;\n')
   + '\n;globalThis.__d={NGUYEN_LIEU,CONG_THUC,THUOC,DO_HIEM,CUA_AI,CAU_DO,MON_LA,GIA_GOI_Y};', ctx);
 const { NGUYEN_LIEU, CONG_THUC, THUOC, DO_HIEM, CUA_AI, CAU_DO, MON_LA, GIA_GOI_Y } = ctx.__d;
 const loi = [];
 const NL = new Map(NGUYEN_LIEU.map((n) => [n.id, n]));
 const nhanh = CONG_THUC.filter((c) => c.can.length === 2 && !c.lua);
-const sach = Object.keys(THUOC).filter((k) => k !== 'thatBai' && CONG_THUC.some((c) => c.thuoc === k));
+const coCT = (k) => k !== 'thatBai' && CONG_THUC.some((c) => c.thuoc === k);
+const sach = Object.keys(THUOC).filter((k) => coCT(k) && !THUOC[k].bonus); // gói 4: thuốc phụ nằm ở Phụ lục
+const phuLuc = Object.keys(THUOC).filter((k) => coCT(k) && THUOC[k].bonus);
 console.log(`Ghép nhanh: ${nhanh.length} công thức (${nhanh.filter((c) => c.thuoc).length} thuốc, ${nhanh.filter((c) => c.vat).length} bán thành phẩm/tinh chất). Nồi: ${CONG_THUC.length - nhanh.length}.`);
-console.log(`Sách Thuốc: ${sach.length} trang; theo bậc 1..8: ${[1, 2, 3, 4, 5, 6, 7, 8].map((h) => sach.filter((k) => (THUOC[k].hiem || 1) === h).length).join(' / ')}`);
+console.log(`Sách Thuốc: ${sach.length} trang + ${phuLuc.length} trang Phụ lục; theo bậc 1..8: ${[1, 2, 3, 4, 5, 6, 7, 8].map((h) => sach.filter((k) => (THUOC[k].hiem || 1) === h).length).join(' / ')}`);
 // cặp ghép nhanh không được trùng bộ với công thức khác (kể cả có lửa), nếu không bàn ghép sẽ ra món mơ hồ
 const bo = (c) => [...c.can].sort().join('+');
 for (const c of nhanh) { const trung = CONG_THUC.filter((d) => d !== c && bo(d) === bo(c)); if (trung.length) loi.push('cặp ghép nhanh trùng công thức khác: ' + bo(c)); }
 // câu đố
-for (const k of sach) {
+for (const k of [...sach, ...phuLuc]) {
   const cd = CAU_DO[k]; if (!cd) { loi.push('thiếu câu đố: ' + k); continue; }
   if (cd.length > 110) loi.push(`câu đố dài quá một dòng (${cd.length} ký tự): ${k}`);
   const c = CONG_THUC.find((x) => x.thuoc === k);
   for (const id of c.can) { const ten = NL.get(id).ten.toLowerCase(); if (ten.length > 5 && cd.toLowerCase().includes(ten)) loi.push(`câu đố ${k} lộ nguyên văn tên "${ten}"`); }
 }
-for (const k of Object.keys(CAU_DO)) if (!sach.includes(k)) loi.push('câu đố cho thuốc không có trong sách: ' + k);
+for (const k of Object.keys(CAU_DO)) if (!sach.includes(k) && !phuLuc.includes(k)) loi.push('câu đố cho thuốc không có trong sách: ' + k);
 // cửa ải
 for (const [b, c] of Object.entries(CUA_AI)) {
   if (!DO_HIEM[b] || !DO_HIEM[c.bac]) loi.push('cửa ải bậc lạ ' + b);

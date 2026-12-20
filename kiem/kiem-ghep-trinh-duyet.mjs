@@ -49,7 +49,8 @@ const tatCaMo = async (p) => p.evaluate(() => NGUYEN_LIEU.filter((n) => n.mo || 
   const p = await moTrang({ 'phb:gram': { xuong: { g: 10, tuDong: true } } });
   const r = await p.evaluate(async () => {
     SachThuoc.mo(); await new Promise((x) => setTimeout(x, 100));
-    const o = { trang: document.querySelectorAll('.st-o').length, co: document.querySelectorAll('.st-o.co').length, niem: document.querySelectorAll('.st-chuong.niem').length, tong: SachThuoc.DS.length };
+    // Gói 4: Phụ lục (thuốc phụ từ chất lạ) chỉ hiện khi đã có chất lạ, nên người mới không thấy
+    const o = { trang: document.querySelectorAll('.st-chuong:not(.st-phu-luc) .st-o').length, co: document.querySelectorAll('.st-o.co').length, niem: document.querySelectorAll('.st-chuong.niem').length, tong: SachThuoc.DS.length, phuLuc: document.querySelectorAll('.st-phu-luc').length };
     SachThuoc.dong();
     const tui0 = Phong.TUI.length;
     await GhepNhanh.ghep('b-vaysang', 'x-khoi'); // Ma Trơi, bậc 5
@@ -63,6 +64,7 @@ const tatCaMo = async (p) => p.evaluate(() => NGUYEN_LIEU.filter((n) => n.mo || 
     return o;
   });
   kiem(r.trang === r.tong && r.co === 0, '2: Sách người mới phải toàn trang chưa biết');
+  kiem(r.phuLuc === 0, '2: người mới chưa có chất lạ mà đã thấy Phụ lục');
   kiem(r.niem === 4, '2: phải có 4 chương niêm phong (bậc 5–8), đang có ' + r.niem);
   kiem(r.niemGhep, '2: ghép thuốc bậc còn niêm phong vẫn ra thuốc');
   kiem(r.diemSau === 1000 - 20 * 3 && r.goiY === 1 && r.lo === 1, '2: mua gợi ý nấc 1 sai (điểm, nấc hoặc số nguyên liệu lộ)');
@@ -95,7 +97,8 @@ const tatCaMo = async (p) => p.evaluate(() => NGUYEN_LIEU.filter((n) => n.mo || 
     o.monLa = JSON.parse(localStorage.getItem('phb:mon-la')).length;
     o.tuiSauMonLa = Phong.TUI.length === tui1;
     SachThuoc.mo(); await new Promise((x) => setTimeout(x, 50));
-    o.sachCo = document.querySelectorAll('.st-o.co').length; o.sachTong = SachThuoc.DS.length; o.niem = document.querySelectorAll('.st-niem').length;
+    o.sachCo = document.querySelectorAll('.st-chuong:not(.st-phu-luc) .st-o.co').length; o.sachTong = SachThuoc.DS.length; o.niem = document.querySelectorAll('.st-niem').length;
+    o.phuCo = document.querySelectorAll('.st-phu-luc .st-o.co').length; o.phuTong = (SachThuoc.PHU || []).length;
     SachThuoc.dong();
     // 4. nồi
     GhepNhanh.datCheDo('noi');
@@ -123,7 +126,8 @@ const tatCaMo = async (p) => p.evaluate(() => NGUYEN_LIEU.filter((n) => n.mo || 
   kiem(r.saiCap, '3: cặp sai không hiện khói hoặc lỡ ra thuốc');
   kiem(r.monLa === 8 && r.tuiSauMonLa, '3: món lạ chưa đủ 8 hoặc lỡ vào túi');
   kiem(r.sachCo === r.sachTong && r.niem === 0, '3: admin chưa thấy đủ sách');
-  console.log(`3. Admin: ghép nhanh ${r.nhanh} công thức, món lạ ${r.monLa}, Sách ${r.sachCo}/${r.sachTong}, niêm phong ${r.niem}`);
+  kiem(r.phuCo === r.phuTong, '3: admin chưa thấy đủ Phụ lục (' + r.phuCo + '/' + r.phuTong + ')');
+  console.log(`3. Admin: ghép nhanh ${r.nhanh} công thức, món lạ ${r.monLa}, Sách ${r.sachCo}/${r.sachTong}, Phụ lục ${r.phuCo}/${r.phuTong}, niêm phong ${r.niem}`);
   console.log(`4. Nồi: ${r.noiTong} công thức`);
   await p.close();
 }

@@ -50,7 +50,7 @@
 }
 
 /* ================= SÁCH THUỐC ================= */
-.st-lop { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); background: rgba(6, 3, 1, .86); }
+.st-lop { position: fixed; inset: 0; z-index: 25; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); background: rgba(6, 3, 1, .86); }
 .st-sach { width: min(1180px, 100%); height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 8px; border: 3px solid #140a04;
   background: linear-gradient(180deg, #4a2c16, #2a170b); box-shadow: 0 20px 60px rgba(0, 0, 0, .7), inset 0 0 0 2px #7a5228; color: var(--nga-muc); }
 .st-dau { display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 18px; border-radius: 4px; background: linear-gradient(180deg, #e0c07a, #b88f45 55%, #8f6a2c); border: 2px solid #2a1608; color: #2a1608; }
