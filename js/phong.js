@@ -152,8 +152,20 @@ const Phong = (() => {
       keo(b, {
         chiChuot: true,
         batDau: (e) => bongKeo(`<span class="nl-hinh h-${NL[b.dataset.nl].hinh}" style="--m:${NL[b.dataset.nl].mau}"></span>`, e.clientX, e.clientY),
-        di: (x, y, g) => { dat(g, x, y); $('sanXuong').classList.toggle('nhan-do', trong($('sanXuong'), x, y)); },
-        tha: (x, y, g) => { g.remove(); $('sanXuong').classList.remove('nhan-do'); if (trong($('sanXuong'), x, y)) choVaoNoi(b.dataset.nl); }
+        di: (x, y, g) => {
+          dat(g, x, y);
+          // Gói 2: kéo lên một lọ khác = ghép nhanh; kéo vào nồi như cũ
+          const dich = window.GhepNhanh && document.elementFromPoint(x, y)?.closest('#xNL .nl');
+          box.querySelectorAll('.nl.gn-dich').forEach((e) => e !== dich && e.classList.remove('gn-dich'));
+          if (dich && dich !== b) dich.classList.add('gn-dich');
+          $('sanXuong').classList.toggle('nhan-do', !dich && trong($('sanXuong'), x, y));
+        },
+        tha: (x, y, g) => {
+          g.remove(); $('sanXuong').classList.remove('nhan-do'); box.querySelectorAll('.gn-dich').forEach((e) => e.classList.remove('gn-dich'));
+          const dich = window.GhepNhanh && document.elementFromPoint(x, y)?.closest('#xNL .nl');
+          if (dich && dich !== b) { window.GhepNhanh.ghep(b.dataset.nl, dich.dataset.nl); return; }
+          if (trong($('sanXuong'), x, y)) choVaoNoi(b.dataset.nl);
+        }
       });
     });
   }
@@ -320,14 +332,28 @@ const Phong = (() => {
     const ids = X.noi.map((m) => m.id), tong = X.noi.reduce((s, m) => s + m.g, 0);
     const bo = new Set(ids);
     let ct = CONG_THUC.filter((c) => c.can.length === bo.size && c.can.every((k) => bo.has(k)) && (!c.lua || X.lua)).sort((a, b) => b.can.length - a.can.length)[0];
-    if (ct && ct.vat) { await lamVat(ct.vat); return; }
+    // Gói 2: thuốc bậc cao còn niêm phong (cửa ải theo bậc) thì giữ nguyên nồi, báo còn thiếu gì
+    const niem = ct && ct.thuoc && window.SachThuoc ? window.SachThuoc.khoa(ct.thuoc) : null;
+    if (niem) { X.ban = false; noiNho(niem.loi, 'nghiNgo'); P.toast(niem.loi + ' Mở Sách Thuốc để xem tiến độ.', 5000); return; }
+    if (ct && ct.vat) {
+      matNoi.lay(NL[ct.vat]);
+      const s = $('xNoiSvg'); s.classList.add('phut'); AmThanh.phut(); AmThanh.leng(10);
+      await new Promise((r) => setTimeout(r, 900)); s.classList.remove('phut');
+      raVat(ct.vat);
+      X.noi = []; X.khuay = 0; veNoi(); X.ban = false; return;
+    }
     const thuoc = ct ? ct.thuoc : 'thatBai';
     matNoi.lay(THUOC[thuoc]);
     const thieuLua = !ct && CONG_THUC.some((c) => c.can.length === bo.size && c.can.every((k) => bo.has(k)) && c.lua && !X.lua);
     const s = $('xNoiSvg'); s.classList.add('phut'); AmThanh.phut(); AmThanh.leng(8);
     await new Promise((r) => setTimeout(r, 900));
     s.classList.remove('phut');
-    const g = Math.round(tong * 10) / 10;
+    raThuoc(thuoc, Math.round(tong * 10) / 10, { thieuLua });
+    X.noi = []; X.khuay = 0; veNoi(); X.ban = false;
+  };
+  // Ra một thuốc (dùng chung cho nồi và bàn ghép nhanh): bỏ vào túi, ghi công thức đã làm, báo kết quả.
+  // o.nhanh: làm ở bàn ghép nhanh (không nói câu nồi). Trả true nếu là lần đầu chế thuốc này.
+  function raThuoc(thuoc, g, o = {}) {
     themTui({ loai: 'thuoc', thuoc, g });
     const t = THUOC[thuoc];
     const moi = !DA_LAM.has(thuoc); DA_LAM.add(thuoc); ghiLS('phb:cong-thuc', [...DA_LAM]);
@@ -335,32 +361,33 @@ const Phong = (() => {
     if (thuoc === 'muaNguoc') window.Vinh?.moKhoa();
     if (t.bom) noiNho(TRAM.xuong, 'soHai');
     else if ((t.hiem || 0) >= 5) noiNho(`Bậc ${DO_HIEM[t.hiem].ten}?! Đưa tôi xem nào... à không, đưa tôi UỐNG nào!`, 'meMan');
-    $('xKetQua').innerHTML = `<div class="kq" style="--h:${DO_HIEM[t.hiem || 1].mau}">${chaiHTML(t.mau)}<div><span class="mac">${moi && thuoc !== 'thatBai' ? 'CÔNG THỨC MỚI!' : 'Xong!'}</span><b>${t.ten}</b> ${hiemHTML(t.hiem)}${t.nhan === 'that' ? '<span class="nhan-ct">CÓ THẬT</span>' : '<span class="nhan-kt">KHÔNG CÓ THẬT</span>'}<small>${g} g · độ mạnh ${MANH(g).ten}. Đã cho vào túi đồ. ${thuoc === 'thatBai' ? (thieuLua ? 'Gợi ý: công thức này cần bật lửa dưới nồi.' : 'Không khớp công thức nào. Xem Sổ công thức.') : thuoc === 'muaNguoc' ? 'Bấm Vịnh Mưa Ngược để dịch chuyển cả phòng!' : t.bom ? 'Mang ra Trạm thử nghiệm (nút trong túi đồ)!' : 'Mang sang phòng giáo sư để đưa thầy thử!'}</small></div></div>`;
+    $('xKetQua').innerHTML = `<div class="kq" style="--h:${DO_HIEM[t.hiem || 1].mau}">${chaiHTML(t.mau)}<div><span class="mac">${moi && thuoc !== 'thatBai' ? 'CÔNG THỨC MỚI!' : 'Xong!'}</span><b>${t.ten}</b> ${hiemHTML(t.hiem)}${t.nhan === 'that' ? '<span class="nhan-ct">CÓ THẬT</span>' : '<span class="nhan-kt">KHÔNG CÓ THẬT</span>'}<small>${g} g · độ mạnh ${MANH(g).ten}. Đã cho vào túi đồ. ${thuoc === 'thatBai' ? (o.thieuLua ? 'Gợi ý: công thức này cần bật lửa dưới nồi.' : 'Không khớp công thức nào. Xem Sổ công thức.') : thuoc === 'muaNguoc' ? 'Bấm Vịnh Mưa Ngược để dịch chuyển cả phòng!' : t.bom ? 'Mang ra Trạm thử nghiệm (nút trong túi đồ)!' : 'Mang sang phòng giáo sư để đưa thầy thử!'}</small></div></div>`;
     $('xKetQua').hidden = false;
     if (t.hiem >= 4) $('xKetQua').firstElementChild.classList.add('xpHiem');
     if (t.that) setTimeout(() => P.toast(t.that, 7000), 400);
-    X.noi = []; X.khuay = 0; veNoi(); X.ban = false;
-  };
-  async function lamVat(id) {
+    if (moi && thuoc !== 'thatBai' && window.SachThuoc) window.SachThuoc.khamPha(thuoc, g);
+    return moi;
+  }
+  // Ra một bán thành phẩm hoặc tinh chất (dùng chung cho nồi và bàn ghép nhanh). Trả true nếu là món mới.
+  function raVat(id) {
     const n = NL[id];
-    matNoi.lay(n);
-    const s = $('xNoiSvg'); s.classList.add('phut'); AmThanh.phut(); AmThanh.leng(10);
-    await new Promise((r) => setTimeout(r, 900)); s.classList.remove('phut');
     const moi = window.CheTao ? window.CheTao.moNL(id, 'che') : true;
     su('che', id);
     $('xKetQua').innerHTML = `<div class="kq" style="--h:${DO_HIEM[n.hiem].mau}"><span class="nl-hinh h-${n.hinh}" style="--m:${n.mau}"></span><div><span class="mac">${moi ? 'CHẾ ĐƯỢC NGUYÊN LIỆU MỚI!' : 'Chế lại xong!'}</span><b>${n.ten}</b> ${hiemHTML(n.hiem)}<span class="nhan-kt">KHÔNG CÓ THẬT</span><small>${n.tang === 3 ? 'Tinh chất' : 'Bán thành phẩm'}: từ giờ dùng mãi trong xưởng, nằm ở mục "${n.tang === 3 ? 'Tinh chất' : 'Bán thành phẩm'}" bên dưới.</small></div></div>`;
     $('xKetQua').hidden = false;
     if (moi) noiNho(n.hiem >= 6 ? `${n.ten}! Bậc ${DO_HIEM[n.hiem].ten}! Tôi run tay luôn đây này!` : n.hiem >= 4 ? `Ồ, ${n.ten}. Bậc ${DO_HIEM[n.hiem].ten}. Khá lắm!` : `Được ${n.ten} rồi. Tiếp tục nào!`, n.hiem >= 6 ? 'ngacNhien' : 'vui');
-    X.noi = []; X.khuay = 0; veNoi(); veNguyenLieu(); X.ban = false;
+    veNguyenLieu();
+    return moi;
   }
   function moSoCongThuc() {
     const h = $('hopThe');
     const nl = (id) => `<span class="the-coc">${NL[id].ten}${NL[id].that ? '' : ' <i>(hư cấu)</i>'}</span>`;
     h.innerHTML = `<h2>Sổ hướng dẫn tạo đồ</h2>
       <div class="canh-bao" style="margin-top:6px"><b>Đọc trước:</b> thuốc có nhãn KHÔNG CÓ THẬT chỉ tồn tại trong game, nguyên liệu như "Hạt tiêu cơ bắp" là đồ bịa. Ba món CÓ THẬT là đồ bếp quen thuộc; ngoài đời vẫn cần người lớn và cẩn thận nhiệt. Số gram trong game chỉ để chơi.</div>
-      <div class="muc"><h3>Cách làm chung trong xưởng</h3><p>1. Bật lửa dưới nồi nếu công thức cần. 2. Kéo từng nguyên liệu vào nồi (hoặc bấm vào nó), cho bao nhiêu gram tùy thích: càng nhiều gram thuốc càng mạnh, tác dụng càng lâu. 3. Cho đúng đủ các nguyên liệu, không thừa không thiếu. 4. Kéo cái muôi vòng quanh nồi 3 vòng (hoặc bấm Khuấy 3 lần). 5. Bấm "Múc ra chai". 6. Sang phòng Mr. Vinh Messi, kéo chai vào thầy hoặc bấm "Đưa thầy".</p></div>
+      <div class="muc"><h3>Cách làm chung trong xưởng</h3><p><b>Ghép nhanh:</b> món chỉ cần 2 nguyên liệu và không cần lửa thì mở Tủ nguyên liệu, kéo lọ này thả lên lọ kia (trên điện thoại: chạm lọ này rồi chạm lọ kia). Ghép sai không mất gì.</p><p><b>Nồi</b> (món cần lửa hoặc 3–4 nguyên liệu): 1. Bật lửa dưới nồi nếu công thức cần. 2. Kéo từng nguyên liệu vào nồi (hoặc bấm vào nó), cho bao nhiêu gram tùy thích: càng nhiều gram thuốc càng mạnh, tác dụng càng lâu. 3. Cho đúng đủ các nguyên liệu, không thừa không thiếu. 4. Kéo cái muôi vòng quanh nồi 3 vòng (hoặc bấm Khuấy 3 lần). 5. Bấm "Múc ra chai". 6. Sang phòng Mr. Vinh Messi, kéo chai vào thầy hoặc bấm "Đưa thầy".</p></div>
       <p style="margin:8px 0 0"><b>Muốn xem cả cây (bán thành phẩm, tinh chất, thuốc bậc cao, nhiệm vụ mở khóa)</b>: bấm "Cây chế tạo" ở thanh trên.</p>
-      <div class="ds-ct">${CONG_THUC.filter((c) => c.thuoc && (THUOC[c.thuoc].hiem || 1) <= 4).map((c) => { const t = THUOC[c.thuoc]; return `<div class="ct-o ${DA_LAM.has(c.thuoc) ? 'da' : ''}">${chaiHTML(t.mau)}<div><b>${t.ten}</b> ${t.nhan === 'that' ? '<span class="nhan-ct">CÓ THẬT</span>' : '<span class="nhan-kt">KHÔNG CÓ THẬT</span>'}${DA_LAM.has(c.thuoc) ? ' <span class="da-lam">✓ đã làm</span>' : ''}<div class="ct-nl">${c.can.map(nl).join(' + ')}${c.lua ? ' <span class="the-coc lua">+ lửa</span>' : ''}</div>${t.that ? `<small>${t.that}</small>` : ''}</div></div>`; }).join('')}</div>
+      <p style="margin:8px 0 0"><b>Dưới đây là công thức nhập môn và những thuốc em đã chế.</b> Các thuốc khác nằm trong <b>Sách Thuốc</b> dưới dạng câu đố; ghép thử hoặc đổi Điểm lab lấy gợi ý.</p>
+      <div class="ds-ct">${CONG_THUC.filter((c) => c.thuoc && ((THUOC[c.thuoc].hiem || 1) <= 2 || DA_LAM.has(c.thuoc) || (window.Tram && window.Tram.laAdmin()))).map((c) => { const t = THUOC[c.thuoc]; return `<div class="ct-o ${DA_LAM.has(c.thuoc) ? 'da' : ''}">${chaiHTML(t.mau)}<div><b>${t.ten}</b> ${t.nhan === 'that' ? '<span class="nhan-ct">CÓ THẬT</span>' : '<span class="nhan-kt">KHÔNG CÓ THẬT</span>'}${DA_LAM.has(c.thuoc) ? ' <span class="da-lam">✓ đã làm</span>' : ''}<div class="ct-nl">${c.can.map(nl).join(' + ')}${c.lua ? ' <span class="the-coc lua">+ lửa</span>' : ''}</div>${t.that ? `<small>${t.that}</small>` : ''}</div></div>`; }).join('')}</div>
       <div class="hang-nut"><button class="tron" id="nDong" style="font-size:20px">Đóng</button></div>`;
     $('manThe').hidden = false; $('nDong').onclick = () => ($('manThe').hidden = true); $('nDong').focus();
   }
@@ -517,6 +544,6 @@ const Phong = (() => {
   $('soBC') && ($('soBC').textContent = DA_THAY.size);
   // Admin: đánh dấu mọi công thức là đã biết (Sổ công thức hiện hết). Gọi từ tram.js.
   function moHetCongThuc() { let n = 0; CONG_THUC.forEach((c) => { if (c.thuoc && !DA_LAM.has(c.thuoc)) { DA_LAM.add(c.thuoc); n++; } }); ghiLS('phb:cong-thuc', [...DA_LAM]); return n; }
-  return { moHetCongThuc, keo, bongKeo, dat, trong, hoiGram, gramMacDinh, ghiGram(g) { su('gram', g); }, themTui, diToi, get phong() { return phongHienTai; }, noiGS, ghiLog, veNguyenLieu, veTui, moTa, chaiHTML, MANH, hiemHTML, GS2, boDau, chon, get TUI() { return TUI; }, xoaTui(mon) { TUI = TUI.filter((x) => x !== mon); luuTui(); veTui(); }, daThay: () => DA_THAY.size, rutGon: (t) => rutGon(t) };
+  return { raThuoc, raVat, daLam: (id) => DA_LAM.has(id), NL, moHetCongThuc, keo, bongKeo, dat, trong, hoiGram, gramMacDinh, ghiGram(g) { su('gram', g); }, themTui, diToi, get phong() { return phongHienTai; }, noiGS, ghiLog, veNguyenLieu, veTui, moTa, chaiHTML, MANH, hiemHTML, GS2, boDau, chon, get TUI() { return TUI; }, xoaTui(mon) { TUI = TUI.filter((x) => x !== mon); luuTui(); veTui(); }, daThay: () => DA_THAY.size, rutGon: (t) => rutGon(t) };
 })();
 window.__phb.veKe(); // gắn kéo thả cho kệ hóa chất (sau khi Phong đã có)

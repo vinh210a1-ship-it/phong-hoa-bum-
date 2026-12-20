@@ -285,6 +285,9 @@ window.CheTao = (() => {
     const daCo = (id) => (THUOC[id] ? D.che.has(id) || id === 'thatBai' && D.thatBai > 0 : coNL(id));
     const the = (id) => {
       const h = hiem(id), c = CT_CUA[id], n = NLM[id], t = THUOC[id], co = daCo(id);
+      // Gói 2: thuốc chưa chế thì công thức ẩn như trong Sách Thuốc (chỉ hiện phần gợi ý đã mở)
+      const an = t && !co && window.SachThuoc ? window.SachThuoc.lamTu(id) : null;
+      if (an && an.nac < 3) return `<div class="cay-the chua-co" data-nhom="thuoc" style="--h:${mauHiem(h)}"><div class="cay-dau"><b>${esc(ten(id))}</b>${badge(h)} ${nhan(id)}</div><p><b>Làm từ:</b> ${an.nl.map((x) => (x.lo ? `<span class="cay-nl ${coNL(x.id) ? '' : 'chua'}" style="--h:${mauHiem(hiem(x.id))}">${esc(x.ten)}</span>` : '<span class="cay-nl chua">???</span>')).join(' + ')}</p><p class="cay-phu">Chưa có · <button class="lien" data-sach="${id}">câu đố trong Sách Thuốc</button></p></div>`;
       const lam = c ? `<p><b>Làm từ:</b> ${c.can.map((x) => `<span class="cay-nl ${coNL(x) ? '' : 'chua'}" style="--h:${mauHiem(hiem(x))}">${esc(ten(x))}</span>`).join(' + ')} ${c.lua ? '· cần lửa' : '· không cần lửa'}</p>` : '';
       const mo = !c && n ? `<p><b>Cách có:</b> ${esc(cachMo(n))}</p>` : '';
       const dung = (DUNG[id] || []).length ? `<p><b>Dùng để làm:</b> ${DUNG[id].map((x) => esc(ten(x))).join(', ')}</p>` : '';
@@ -301,6 +304,7 @@ window.CheTao = (() => {
     const loc = () => h.querySelectorAll('.cay-the').forEach((el) => { el.hidden = (locCay !== 'tat' && el.dataset.nhom !== locCay) || (chiChua && el.classList.contains('co')); });
     h.querySelectorAll('[data-loc]').forEach((b) => (b.onclick = () => { locCay = b.dataset.loc; h.querySelectorAll('[data-loc]').forEach((x) => x.setAttribute('aria-pressed', x === b)); loc(); }));
     $('chiChua').onchange = (e) => { chiChua = e.target.checked; loc(); };
+    h.querySelectorAll('[data-sach]').forEach((b) => (b.onclick = () => { $('manThe').hidden = true; window.SachThuoc.mo(b.dataset.sach); }));
     loc();
   }
 
