@@ -163,6 +163,7 @@ const Phong = (() => {
     const n = NL[id];
     const g = await hoiGram(n.ten, 'xuong'); if (g == null) return;
     X.noi.push({ id, g }); X.khuay = 0;
+    matNoi.them(n.mau);
     AmThanh.tom(); $('xNoiSvg').classList.remove('toe'); void $('xNoiSvg').offsetWidth; $('xNoiSvg').classList.add('toe');
     veNoi();
     if (g >= 3000) noiNho('Hơn 3 ký?! Cái nồi này không phải nồi lẩu đâu!', 'ngacNhien');
@@ -173,7 +174,110 @@ const Phong = (() => {
     for (const m of X.noi) { const c = parseInt(NL[m.id].mau.slice(1), 16); const k = Math.log10(m.g + 1.5); r += ((c >> 16) & 255) * k; gg += ((c >> 8) & 255) * k; b += (c & 255) * k; w += k; }
     return `rgb(${Math.round(r / w)},${Math.round(gg / w)},${Math.round(b / w)})`;
   }
+  // Mặt nồi dùng cùng hệ tọa độ với SVG để dòng nước khớp với mép đồng.
+  const matNoi = (() => {
+    const svg = $('xNoiSvg'), muoi = $('xMuoi');
+    $('xLong').insertAdjacentHTML('afterend', `
+      <defs>
+        <radialGradient id="xpLua" cy=".9" r=".6">
+          <stop stop-color="#ffca50" stop-opacity=".8"/><stop offset=".42" stop-color="#f0521d" stop-opacity=".48"/><stop offset="1" stop-color="#f04414" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <path id="xpHong" d="M34 154 Q150 194 266 154 Q244 234 150 238 Q56 232 34 154Z" fill="url(#xpLua)"/>
+      <g transform="translate(150 173)" fill="#1b1b22" stroke="url(#dongX)">
+        <circle r="21" stroke-width="3"/><circle r="17" stroke-width=".9"/>
+        <path d="M0 -14 Q3 -2 13 0 Q3 2 0 14 Q-3 2 -13 0 Q-3 -2 0 -14Z" fill="#d69c56" stroke-width="1"/>
+        <circle id="xpNgoc" r="4" stroke="#ffdf99"/>
+      </g>
+      <path d="M55 174 Q64 214 143 233 M245 174 Q236 214 157 233" stroke="#f0bb6080" stroke-width="1" fill="none"/>
+      <foreignObject x="26" y="-24" width="248" height="151" pointer-events="none" aria-hidden="true">
+        <canvas xmlns="http://www.w3.org/1999/xhtml" id="xpNuoc" width="744" height="453" style="display:block;width:248px;height:151px"></canvas>
+      </foreignObject>`);
+    const c = $('xpNuoc').getContext('2d'), tau = Math.PI*2, slow = matchMedia('(prefers-reduced-motion: reduce)');
+    const sin = Math.sin, cos = Math.cos;
+    let frame=0, last=0, goc=0, toc=0, them=-10, ket=-10, thanhPham=null, gocMuoi=0, quay=0;
+    function draw(ms) {
+      frame=0;
+      if (phongHienTai !== 'xuong') return;
+      const t=ms/1000, dt=Math.min(.1,t-last);
+      if (dt < .032) { start(); return; }
+      last=t;
+      if (!slow.matches && (X.lua || Math.abs(toc)>.012 || t-them<2 || t-ket<1.8 || quay>0)) start();
+      c.setTransform(3,0,0,3,372,366); c.clearRect(-124,-122,248,151);
+      toc*=Math.exp(-dt*1.65); goc+=toc*dt;
+      const doXoay = Math.min(1,Math.abs(toc)/5), co = X.noi.length>0;
+      c.save(); c.beginPath(); c.ellipse(0,0,114,20,0,0,tau); c.clip();
+      c.scale(1,20/114);
+      const shade=c.createRadialGradient(-5,8,2,0,0,115);
+      shade.addColorStop(0,'rgba(8,10,20,'+(.14+.53*doXoay)+')'); shade.addColorStop(.36,'#eafffc28');
+      shade.addColorStop(.73,'#120d271c'); shade.addColorStop(.96,'#0d111881');shade.addColorStop(1,'#fedfad9c');
+      c.fillStyle=shade; c.fillRect(-115,-115,230,230);
+      c.lineCap='round';
+      for(let i=0;i<20;i++){
+        const a=goc+i*2.4, r=15+(i*31)%91;
+        c.strokeStyle=co && i%2===0 ? NL[X.noi[i%X.noi.length].id].mau : '#fff6d3';
+        c.globalAlpha=co ? .3+.32*doXoay : .17; c.lineWidth=i%2?1.1:4;
+        c.beginPath();
+        for(let j=0;j<18;j++){
+          const p=a+j*.043, s=r-j*doXoay*.81;
+          c.lineTo(s*cos(p),s*sin(p));
+        }
+        c.stroke();
+      }
+      const f=t-them;
+      if(co && f<1.35){
+        c.globalAlpha=.92*(1-f/1.35);c.strokeStyle='#fffbd6';c.lineWidth=3;
+        c.beginPath();c.arc(0,0,9+104*f,0,tau);c.stroke();
+        c.fillStyle=NL[X.noi[X.noi.length-1].id].mau;c.beginPath();c.arc(0,0,11+30*f,0,tau);c.fill();
+      }
+      c.restore();
+      if(co) for(let i=0;i<(X.lua?25:8);i++){
+        const a=i*3.83+goc*.74, r=24+((i*47)%76), x=r*cos(a), y=r*sin(a)*.17;
+        const age=(t*(X.lua ? .94 : .41)+i*.37)%1, b=(X.lua?3.8:1.95)*sin(age*Math.PI);
+        c.fillStyle='#3d303444';c.strokeStyle='#ffffecac';c.lineWidth=.58;
+        c.beginPath();c.arc(x,y-b*.42,b,0,tau);c.fill();c.stroke();
+        c.fillStyle='#fffde9';c.beginPath();c.arc(x-.22*b,y-.76*b,b*.27,0,tau);c.fill();
+      }
+      if(X.lua && co){
+        for(let i=0;i<6;i++){
+          const f=(t*.46+i*.62)%1;
+          c.strokeStyle='rgba(243,255,231,'+(.28*sin(f*Math.PI))+')';c.lineWidth=1+f*4;
+          c.beginPath();
+          for(let j=0;j<22;j++){
+            const h=76*f+j;
+            c.lineTo(-77+29*i+sin(i+h*.09-t*2)*(h*.12),-h);
+          }
+          c.stroke();
+        }
+      }
+      if(quay>0 && !muoi.classList.contains('dang')){
+        const d=Math.min(quay,dt*11);quay-=d;gocMuoi+=d;
+        if(!quay || slow.matches) muoi.style.translate='';
+        else muoi.style.translate=((cos(gocMuoi)-1)*57*svg.clientWidth/300)+'px '+(sin(gocMuoi)*12*svg.clientWidth/300)+'px';
+      }
+      const k=(t-ket)/1.55;
+      if(thanhPham && k<1){
+        c.globalAlpha=sin(Math.PI*k);
+        for(let i=1;i<=18;i++){
+          const a=i*2.4+k*3, x=cos(a)*(80-55*k), y=-k*(60+(i*19)%50)+8*sin(a);
+          c.fillStyle=i%2?thanhPham.mau:'#fff1be';
+          c.beginPath();c.moveTo(x,y-4);c.lineTo(x+1.8,y);c.lineTo(x,y+4);c.lineTo(x-1.8,y);c.fill();
+        }
+        c.globalAlpha=1;
+      }
+    }
+    function start(){if(!frame)frame=requestAnimationFrame(draw)}
+    return {start,
+      them(mau){them=performance.now()/1000;svg.style.setProperty('--toe',mau);start()},
+      khuay(d){toc=d;start()},
+      bam(){quay=Math.min(tau*2,quay+tau);toc=9;start()},
+      lay(t){if(t.hiem>=4){thanhPham=t;ket=performance.now()/1000;toc=12;start()}}
+    };
+  })();
   function veNoi() {
+    $('xpNgoc').setAttribute('fill', mauNoi());
+    $('xNoiSvg').classList.toggle('xpNong', X.lua);
+    matNoi.start();
     $('xLong').setAttribute('fill', mauNoi());
     $('xLua').style.display = X.lua ? '' : 'none';
     $('xNoiSvg').classList.toggle('soi', X.lua && X.noi.length > 0);
@@ -186,7 +290,10 @@ const Phong = (() => {
   $('xLuaNut').onclick = () => { X.lua = !X.lua; if (X.lua) AmThanh.vu(); veNoi(); };
   $('xDo').onclick = () => { if (X.ban) return; X.noi = []; X.khuay = 0; veNoi(); P.toast('Đã đổ nồi.'); };
   function khuay1() { if (!X.noi.length) { P.toast('Nồi trống, khuấy không khí à?'); return; } X.khuay++; AmThanh.xeo(0.3); $('xNoiSvg').style.setProperty('--xoay', (X.khuay * 120) + 'deg'); veNoi(); if (X.khuay === 3) P.toast('Đủ 3 vòng! Bấm "Múc ra chai".'); }
-  $('xKhuayNut').onclick = khuay1;
+  $('xKhuayNut').onclick = () => {
+    if (X.ban) return;
+    khuay1(); if (X.noi.length) matNoi.bam();
+  };
   // kéo muôi quanh nồi để khuấy
   (() => {
     const m = $('xMuoi'); let gocCu = null, tich = 0;
@@ -194,11 +301,12 @@ const Phong = (() => {
       khongCuon: true,
       batDau: () => { gocCu = null; tich = 0; m.classList.add('dang'); return null; },
       di: (x, y) => {
-        const r = $('xNoiSvg').getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height * 0.42;
+        const r = $('xNoiSvg').getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height * 98/270;
+        m.style.translate='';
         const s = $('sanXuong').getBoundingClientRect();
         m.style.left = (x - s.left) + 'px'; m.style.top = (y - s.top) + 'px';
         const g = Math.atan2(y - cy, x - cx);
-        if (gocCu != null) { let d = g - gocCu; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; tich += Math.abs(d); if (tich >= Math.PI * 2) { tich -= Math.PI * 2; khuay1(); } }
+        if (gocCu != null) { let d = g - gocCu; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; matNoi.khuay(Math.min(10,Math.max(-10,d*50))); tich += Math.abs(d); if (tich >= Math.PI * 2) { tich -= Math.PI * 2; khuay1(); } }
         gocCu = g; $('xNoiSvg').style.setProperty('--xoay', (g * 57.3) + 'deg');
       },
       tha: () => { m.classList.remove('dang'); m.style.left = ''; m.style.top = ''; }
@@ -214,6 +322,7 @@ const Phong = (() => {
     let ct = CONG_THUC.filter((c) => c.can.length === bo.size && c.can.every((k) => bo.has(k)) && (!c.lua || X.lua)).sort((a, b) => b.can.length - a.can.length)[0];
     if (ct && ct.vat) { await lamVat(ct.vat); return; }
     const thuoc = ct ? ct.thuoc : 'thatBai';
+    matNoi.lay(THUOC[thuoc]);
     const thieuLua = !ct && CONG_THUC.some((c) => c.can.length === bo.size && c.can.every((k) => bo.has(k)) && c.lua && !X.lua);
     const s = $('xNoiSvg'); s.classList.add('phut'); AmThanh.phut(); AmThanh.leng(8);
     await new Promise((r) => setTimeout(r, 900));
@@ -223,15 +332,18 @@ const Phong = (() => {
     const t = THUOC[thuoc];
     const moi = !DA_LAM.has(thuoc); DA_LAM.add(thuoc); ghiLS('phb:cong-thuc', [...DA_LAM]);
     su('che', thuoc);
+    if (thuoc === 'muaNguoc') window.Vinh?.moKhoa();
     if (t.bom) noiNho(TRAM.xuong, 'soHai');
     else if ((t.hiem || 0) >= 5) noiNho(`Bậc ${DO_HIEM[t.hiem].ten}?! Đưa tôi xem nào... à không, đưa tôi UỐNG nào!`, 'meMan');
-    $('xKetQua').innerHTML = `<div class="kq" style="--h:${DO_HIEM[t.hiem || 1].mau}">${chaiHTML(t.mau)}<div><span class="mac">${moi && thuoc !== 'thatBai' ? 'CÔNG THỨC MỚI!' : 'Xong!'}</span><b>${t.ten}</b> ${hiemHTML(t.hiem)}${t.nhan === 'that' ? '<span class="nhan-ct">CÓ THẬT</span>' : '<span class="nhan-kt">KHÔNG CÓ THẬT</span>'}<small>${g} g · độ mạnh ${MANH(g).ten}. Đã cho vào túi đồ. ${thuoc === 'thatBai' ? (thieuLua ? 'Gợi ý: công thức này cần bật lửa dưới nồi.' : 'Không khớp công thức nào. Xem Sổ công thức.') : t.bom ? 'Mang ra Trạm thử nghiệm (nút trong túi đồ)!' : 'Mang sang phòng giáo sư để đưa thầy thử!'}</small></div></div>`;
+    $('xKetQua').innerHTML = `<div class="kq" style="--h:${DO_HIEM[t.hiem || 1].mau}">${chaiHTML(t.mau)}<div><span class="mac">${moi && thuoc !== 'thatBai' ? 'CÔNG THỨC MỚI!' : 'Xong!'}</span><b>${t.ten}</b> ${hiemHTML(t.hiem)}${t.nhan === 'that' ? '<span class="nhan-ct">CÓ THẬT</span>' : '<span class="nhan-kt">KHÔNG CÓ THẬT</span>'}<small>${g} g · độ mạnh ${MANH(g).ten}. Đã cho vào túi đồ. ${thuoc === 'thatBai' ? (thieuLua ? 'Gợi ý: công thức này cần bật lửa dưới nồi.' : 'Không khớp công thức nào. Xem Sổ công thức.') : thuoc === 'muaNguoc' ? 'Bấm Vịnh Mưa Ngược để dịch chuyển cả phòng!' : t.bom ? 'Mang ra Trạm thử nghiệm (nút trong túi đồ)!' : 'Mang sang phòng giáo sư để đưa thầy thử!'}</small></div></div>`;
     $('xKetQua').hidden = false;
+    if (t.hiem >= 4) $('xKetQua').firstElementChild.classList.add('xpHiem');
     if (t.that) setTimeout(() => P.toast(t.that, 7000), 400);
     X.noi = []; X.khuay = 0; veNoi(); X.ban = false;
   };
   async function lamVat(id) {
     const n = NL[id];
+    matNoi.lay(n);
     const s = $('xNoiSvg'); s.classList.add('phut'); AmThanh.phut(); AmThanh.leng(10);
     await new Promise((r) => setTimeout(r, 900)); s.classList.remove('phut');
     const moi = window.CheTao ? window.CheTao.moNL(id, 'che') : true;

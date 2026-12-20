@@ -95,3 +95,20 @@ const TRAM_PX = {
   geiger: { ten: 'Máy Geiger', chu: 'Hạt bay vào ống làm khí bị ion hóa, sinh một xung điện: một tiếng "tách". Không có nguồn nào máy vẫn kêu: phóng xạ nền từ tia vũ trụ, khí radon, kali-40 trong thức ăn.', nguon: ['os21-6'] },
   banRa: { ten: 'Đồng hồ bán rã', chu: 'Chu kỳ bán rã: thời gian để một nửa số nguyên tử trong mẫu phân rã. Ở đây là mô phỏng: mỗi lần bấm, mỗi nguyên tử có 50% khả năng phân rã.', nguon: ['os21-3'] }
 };
+
+// Dịch chuyển cả phòng khi cất được lọ đầu tiên.
+THUOC.muaNguoc = {ten:"Thuốc Mưa Ngược", mau:"#53efd9", hiem:4, bh:"bay", bc:"meMan", noi:["Ơ kìa, giọt nước trên kính đang rơi lên trời!"]};
+CONG_THUC.push({thuoc:"muaNguoc",can:["n-nuoc","x-sao"],lua:false});
+
+NHIEM_VU.push(
+  {id:'ht-di',ai:'liko',ten:'Lên đường',de:'Chế Thuốc Mưa Ngược trong Xưởng.',dk:{k:'che',id:'muaNguoc'},thuong:{diem:60}},
+  {id:'ht-mau',ai:'liko',ten:'Mẫu vật từ xa',de:'Trong Thám hiểm 3D, lái buồng kính qua một tinh thể lơ lửng.',dk:{k:'khaoSat',so:1},thuong:{diem:80}},
+  {id:'ht-du',ai:'liko',ten:'Bốn phương trời',de:'Mang mẫu từ cả bốn thế giới 3D về Xưởng.',dk:{k:'khaoSat',so:4},thuong:{diem:250,nl:['r-trang']}}
+);
+
+// Phần thưởng độc nhất cho bốn thử thách phụ.
+NGUYEN_LIEU.push({id:'r-cucquang',ten:'Bụi cực quang',mau:'#82ffe1',hinh:'bot',hiem:6,tang:1,mo:{nv:true}});
+NHIEM_VU.push({id:'ht-dau',ai:'liko',ten:'Bốn ấn sao',de:'Thu mẫu rồi hoàn thành thử thách của từng thế giới 3D.',dk:{k:'dauSao',so:4},thuong:{diem:480,nl:['r-cucquang']}});
+THUOC.cucQuang={ten:'Thuốc Cực Quang',mau:'#65f1d7',hiem:7,bh:['bay','phatSang','tocCauVong'],bc:'meMan',noi:['Em đem cả bầu trời về phòng thầy đấy à?','Chân tôi lơ lửng, còn tóc thì sáng cả bảy màu!']};
+LIKO_THUOC.cucQuang='Anh nhìn kìa, cực quang từ bốn thế giới đang chạy trên tóc em!';
+CONG_THUC.push({thuoc:'cucQuang',can:['r-cucquang','n-nuoc'],lua:false});

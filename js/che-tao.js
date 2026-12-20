@@ -71,6 +71,8 @@ window.CheTao = (() => {
   function tienDo(v) {
     const d = v.dk, k = d.k;
     switch (k) {
+      case 'dauSao': return [D.dauSao||0,d.so];
+      case 'khaoSat': return [D.khaoSat || 0, d.so];
       case 'kp': return [P.G.khamPha.size, d.so];
       case 'doan': return [demDoan(d.doan), d.so];
       case 'dap': case 'tanHoang': case 'vat': case 'bong': case 'thatBai': case 'chatVinh': case 'chatLiko': case 'coVua': case 'coVuaThang': case 'duaLikoAn': return [D[k], d.so];
@@ -105,7 +107,8 @@ window.CheTao = (() => {
     P.G.diem += v.thuong.diem || 0;
     if (P.luu) P.luu(); if (P.capNhatSo) P.capNhatSo();
     const qua = (v.thuong.nl || []).map((id) => `${ten(id)} (${DO_HIEM[hiem(id)].ten})`).join(', ');
-    bangBao({ tieu: v.an ? 'NHIỆM VỤ ẨN!' : 'XONG NHIỆM VỤ', ten: v.ten, h: v.an ? 6 : 3, phu: `${v.ai === 'liko' ? 'Liko' : 'Thầy Vinh'}: +${v.thuong.diem} Điểm lab${qua ? '. Quà: ' + qua : ''}.`, an: v.an, nv: true });
+    const baoNV = () => bangBao({ tieu: v.an ? 'NHIỆM VỤ ẨN!' : 'XONG NHIỆM VỤ', ten: v.ten, h: v.an ? 6 : 3, phu: `${v.ai === 'liko' ? 'Liko' : 'Thầy Vinh'}: +${v.thuong.diem} Điểm lab${qua ? '. Quà: ' + qua : ''}.`, an: v.an, nv: true });
+    if (v.id === 'tr-no') setTimeout(baoNV, 8500); else baoNV();
     (v.thuong.nl || []).forEach((id) => moNL(id, 'nv'));
     if (AmThanh) AmThanh.khamPha();
     const cauVinh = v.an ? ['Ơ! Em phát hiện bí mật của tôi rồi à? Được, thưởng cho em!', 'Ha! Tôi giấu nhiệm vụ đó kỹ lắm mà. Giỏi!'] : ['Tốt lắm. Nhận thưởng đi, đừng làm nổ gì để ăn mừng nhé.', 'Xong rồi à? Nhanh đấy. Thưởng cho em!'];
@@ -113,6 +116,7 @@ window.CheTao = (() => {
     setTimeout(() => { if (v.ai === 'liko') noiLiko(chon(cauLiko), v.an ? 'ngacNhien' : 'cuoiLon'); else Phong.noiGS(chon(cauVinh), v.an ? 'ngacNhien' : 'vui', { log: true }); }, 400);
   }
   function capNhatNut() {
+    capNhatGhim();
     const s = $('soNV'); if (s) s.textContent = NV.size; const t = $('tongNV'); if (t) t.textContent = NHIEM_VU.length;
   }
 
@@ -134,6 +138,8 @@ window.CheTao = (() => {
   /* ---------- ghi sự kiện từ các phòng ---------- */
   function su(k, v) {
     switch (k) {
+      case 'dauSao': D.dauSao=Math.max(D.dauSao||0,v); break;
+      case 'khaoSat': D.khaoSat=Math.max(D.khaoSat||0,v);break;
       case 'pu': kiemMo(); break;
       case 'dap': D.dap++; kiemMo(); break;
       case 'tanHoang': D.tanHoang++; break;
@@ -164,18 +170,111 @@ window.CheTao = (() => {
   }
 
   /* ---------- Sổ nhiệm vụ ---------- */
+  const khoaGhim = 'phb:nv-ghim';
+  let ghim = docLS(khoaGhim, null);
+  const daAn = v => v.an && !NV.has(v.id);
+  const tenGhim = v => daAn(v) ? v.goiY || 'Nhiệm vụ ẩn' : v.ten;
+  function mucGhim(v) {
+    if (NV.has(v.id)) return '✓ Xong';
+    if (daAn(v)) return 'Ẩn';
+    const [a,b] = tienDo(v);
+    return Math.min(a,b) + '/' + b;
+  }
+  function capNhatGhim() {
+    const so = $('nSoTay'), muc = $('nNV');
+    if (!so || !muc) return;
+    const v = NHIEM_VU.find(n => n.id === ghim);
+    const label = v ? tenGhim(v) + ' · ' + mucGhim(v) : '';
+    so.title = label ? 'Sổ tay · ' + label : 'Sổ tay';
+    so.setAttribute('aria-label', so.title);
+    if (v) so.dataset.ghim = NV.has(v.id) ? '✓' : mucGhim(v);
+    else delete so.dataset.ghim;
+    muc.title = label ? 'Nhiệm vụ · ' + label : 'Nhiệm vụ';
+    muc.setAttribute('aria-label', muc.title);
+    const chu = muc.querySelector('.chu-muc');
+    if (chu) {
+      chu.querySelector('.nv-goi')?.remove();
+      if (label) {
+        const goi = document.createElement('small'); goi.className = 'nv-goi';
+        goi.textContent = label;
+        chu.append(goi);
+      }
+    }
+  }
+  // Nút Sổ tay được gon.js tạo sau che-tao.js.
+  document.addEventListener('DOMContentLoaded', capNhatGhim, {once:true});
+
   function moNhiemVu() {
-    const khoi = (ai, tieu) => {
-      const ds = NHIEM_VU.filter((v) => v.ai === ai);
-      return `<div class="muc"><h3>${tieu} <small>${ds.filter((v) => NV.has(v.id)).length}/${ds.length}</small></h3><div class="ds-nv">${ds.map((v) => {
-        const xong = NV.has(v.id);
-        if (v.an && !xong) return `<div class="nv an"><b>??? Nhiệm vụ ẩn</b><small>Gợi ý: ${esc(v.goiY || 'tự khám phá')}</small></div>`;
-        const [a, b] = tienDo(v); const pt = Math.min(100, Math.round((Math.min(a, b) / b) * 100));
-        const qua = (v.thuong.nl || []).map((id) => `${esc(ten(id))} ${badge(hiem(id))}`).join(' ');
-        return `<div class="nv ${xong ? 'xong' : ''} ${v.an ? 'la-an' : ''}"><b>${xong ? '✓ ' : ''}${esc(v.ten)}${v.an ? ' <i>(ẩn)</i>' : ''}</b><small>${esc(v.de)}</small><div class="thanh-tien"><i style="width:${xong ? 100 : pt}%"></i></div><small class="qua">+${v.thuong.diem} Điểm lab${qua ? ' · Quà: ' + qua : ''}${!xong && b > 1 ? ` · ${Math.min(a, b)}/${b}` : ''}</small></div>`;
-      }).join('')}</div></div>`;
+    const phanLoai = v => NV.has(v.id) ? 'xong' : v.an ? 'an' : 'lam';
+    const dsLoc = [['tat','Tất cả'],['lam','Còn làm'],['xong','Đã xong'],['an','Ẩn']];
+    const locNut = dsLoc.map(([id, ten]) => {
+      const n = NHIEM_VU.filter(v => id === 'tat' || phanLoai(v) === id).length;
+      return `<button data-loc-nv="${id}" aria-pressed="${id === 'tat'}">${ten} <small>${n}</small></button>`;
+    }).join('');
+    const h = moHop(`<div id="nvTieu"><h2>Sổ nhiệm vụ</h2><small>${NV.size} / ${NHIEM_VU.length}</small></div>
+      <div id="nvLoc"><div role="group" aria-label="Lọc nhiệm vụ">${locNut}</div>
+      <input type="search" placeholder="Tìm tên, gợi ý hoặc quà…" aria-label="Tìm nhiệm vụ" autocomplete="off" id="nvTim"></div>
+      <div id="nvTheo" role="status"></div><div id="nvDanhSach"></div>`, 'rong so-nv-lab');
+    const dong = $('nDongCT'), p = dong.parentNode;
+    $('nvTieu').append(dong); p.remove();
+    let loc = 'tat';
+    const hop = $('nvDanhSach'), theo = $('nvTheo'), tim = $('nvTim');
+    function the(v) {
+      const xong = NV.has(v.id), daGhim = v.id === ghim;
+      const nut = xong ? '' : `<button class="nv-ghim" data-ghim-nv="${esc(v.id)}" aria-label="${daGhim ? 'Bỏ ghim' : 'Ghim'} ${esc(tenGhim(v))}" aria-pressed="${daGhim}">${daGhim ? 'Bỏ ghim' : 'Ghim'}</button>`;
+      if (daAn(v)) return `<div class="nv an"><b>??? Nhiệm vụ ẩn</b><small>${esc(v.goiY || 'Tự khám phá')}</small>${nut}</div>`;
+      const [a,b] = tienDo(v);
+      const pt = xong ? 100 : Math.min(100, Math.round(a / b * 100));
+      const qua = (v.thuong.nl || []).map(id => esc(ten(id)) + ' ' + badge(hiem(id))).join(' ');
+      return `<div class="nv ${xong ? 'xong' : ''} ${v.an ? 'la-an' : ''}">
+        <b>${xong ? '✓ ' : ''}${esc(v.ten)}${v.an ? ' <i>(ẩn)</i>' : ''}</b>
+        <small>${esc(v.de)}</small><div class="thanh-tien"><i style="width:${pt}%"></i></div>
+        <small class="qua">+${v.thuong.diem} điểm lab${qua ? ' · ' + qua : ''}</small>
+        <div class="nv-cuoi">${!xong ? '<small>'+mucGhim(v)+'</small>' : ''}${nut}</div></div>`;
+    }
+    function capNhat() {
+      const v = NHIEM_VU.find(n => n.id === ghim);
+      theo.innerHTML = v ? `<span>Đang ghim</span><b>${esc(tenGhim(v))} · ${mucGhim(v)}</b><button class="nv-ghim" data-ghim-nv="${esc(v.id)}">Bỏ ghim</button>` :
+        '<small>Ghim một việc để xem tiến độ trên Sổ tay. Nhiệm vụ ẩn chỉ hiện gợi ý.</small>';
+      const tu = boDau(tim.value.trim());
+      const ds = NHIEM_VU.filter(v => {
+        if (loc !== 'tat' && phanLoai(v) !== loc) return false;
+        const nd = daAn(v) ? v.goiY : [v.ten, v.de, v.goiY, ...(v.thuong.nl || []).map(ten)].join(' ');
+        return boDau(v.ai+' '+nd).includes(tu);
+      });
+      const hang = v => {
+        if (NV.has(v.id)) return -2;
+        if (v.an) return -1;
+        const [a,b] = tienDo(v); return a/b;
+      };
+      function khoi(ai,tieu) {
+        const nhom = ds.filter(v => v.ai === ai).sort((a,b)=>hang(b)-hang(a));
+        if (!nhom.length) return '';
+        return `<div class="muc"><h3>${tieu} <small>· ${nhom.length}</small></h3>
+          <div class="ds-nv">${nhom.map(the).join('')}</div></div>`;
+      }
+      hop.innerHTML = khoi('vinh','Mr. Vinh Messi giao') + khoi('liko','Liko Ronaldo giao')
+        || '<p class="nv-trong">Chưa có nhiệm vụ phù hợp. Thử bộ lọc khác nhé.</p>';
+    }
+    $('nvLoc').onclick = e => {
+      const b = e.target.closest('[data-loc-nv]'); if (!b) return;
+      loc = b.dataset.locNv;
+      h.querySelectorAll('[data-loc-nv]').forEach(x => x.setAttribute('aria-pressed',String(x===b)));
+      capNhat(); hop.scrollTop=0;
     };
-    moHop(`<h2>Sổ nhiệm vụ</h2><p class="phu-de">${NV.size}/${NHIEM_VU.length} nhiệm vụ. ${NHIEM_VU.filter((v) => v.an).length} nhiệm vụ ẩn chỉ hiện tên khi bạn tìm ra. Không giới hạn thời gian, không mất gì nếu chưa làm.</p>${khoi('vinh', 'Mr. Vinh Messi giao')}${khoi('liko', 'Liko Ronaldo giao')}`, 'rong');
+    tim.oninput = () => { capNhat(); hop.scrollTop=0; };
+    function doiGhim(e) {
+      const nut = e.target.closest('[data-ghim-nv]'); if (!nut) return;
+      const id = nut.dataset.ghimNv;
+      const viTri = hop.scrollTop;
+      ghim = ghim === id ? null : id;
+      ghiLS(khoaGhim, ghim);
+      capNhatGhim(); capNhat(); hop.scrollTop = viTri;
+      const giu = [...hop.querySelectorAll('[data-ghim-nv]')].find(n => n.dataset.ghimNv === id);
+      (giu || dong).focus({preventScroll:true});
+    }
+    hop.onclick = theo.onclick = doiGhim;
+    capNhat();
   }
 
   /* ---------- Cây chế tạo ---------- */

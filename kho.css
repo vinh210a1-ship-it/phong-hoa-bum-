@@ -1,3 +1,19 @@
+/* Xưởng • dòng đối lưu, ánh lò phản lên thân gang và huy hiệu đồng */
+#xNoiSvg .xoay-long, #xNoiSvg .bot-noi, #xNoiSvg .hoi-noi { display:none }
+#xpHong { opacity:0;transition:opacity .35s }
+#xNoiSvg.xpNong #xpHong { opacity:1 }
+#xNoiSvg.phut .phut-may circle { fill:var(--toe,#fff);fill-opacity:.22 }
+#xNoiSvg #xpNgoc { transition:fill .45s }
+#xMuoi:not(.dang) { animation:none; transform:translate(-50%,-20%) rotate(24deg) }
+#xMuoi { will-change:translate }
+#xKetQua .xpHiem { padding-left:10px;border-left:4px double var(--h) }
+@media(prefers-reduced-motion:no-preference){
+  #xKetQua .xpHiem { animation:xpLoDien .82s ease-out }
+  #xNoiSvg.xpNong #xpHong { animation:xpLoLua 1.4s ease-in-out alternate infinite }
+}
+@keyframes xpLoDien {from{opacity:.4;transform:translateY(7px);background:var(--h)}to{opacity:1;transform:none;background:transparent}}
+@keyframes xpLoLua { 0%,72%{opacity:.76} 22%,62%,100%{opacity:1} 45%{opacity:.61} }
+
 /* PHÒNG HÓA BÙM! — LỚP TỦ GỖ (đợt 3): mỗi phòng vừa một màn hình, nguyên liệu cất trong tủ, phòng thầy bỏ khung chat. */
 
 /* ---------- mọi phòng đều vừa một màn hình ---------- */

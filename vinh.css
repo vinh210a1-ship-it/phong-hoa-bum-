@@ -1,0 +1,854 @@
+#askGS,
+#talkDock,
+#vGate {
+  position: absolute;
+  z-index: 6;
+  right: 14px;
+  top: 14px;
+}
+#talkDock {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: calc(100% - 28px);
+  padding: 8px;
+  gap: 6px;
+  background: #271b13;
+  border: 1px solid #cca363;
+  border-radius: 9px;
+}
+#phong-gs #talkDock .tc-ai,
+#phong-gs #talkDock .tc-gui {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  min-width: 0;
+}
+#talkDock form {
+  flex: 1 1 180px;
+}
+#tcO {
+  min-width: 0;
+}
+#vGate,
+#vBook,
+#vBay {
+  font:
+    14px "Be Vietnam Pro",
+    sans-serif;
+  color: #ffedc0;
+}
+#vGate,
+#vBay button,
+#vBook button {
+  cursor: pointer;
+  color: inherit;
+  background: #102831ed;
+  border: 1px solid #cfa36a;
+  border-radius: 7px;
+  padding: 10px 14px;
+  font: inherit;
+}
+#vGate {
+  top: 12%;
+  box-shadow:
+    0 4px 14px #08060499,
+    inset 0 0 0 3px #122122,
+    inset 0 0 0 4px #856b4b;
+  display: grid;
+  text-align: left;
+  grid-template-columns: auto 1fr;
+  column-gap: 9px;
+  color: #ffe0a3;
+  font:
+    600 16px Georgia,
+    serif;
+}
+#vGate span {
+  grid-row: span 2;
+  font-size: 32px;
+  align-self: center;
+  color: #87f6e2;
+}
+#vGate small {
+  font:
+    12px "Be Vietnam Pro",
+    sans-serif;
+  color: #a3e7e3;
+}
+#vGate:hover,
+#vGate.ready,
+#vBay button:hover,
+#vBook button:hover {
+  border-color: #fff0aa;
+  box-shadow: 0 0 20px #88fdd577;
+}
+#vBook {
+  background: #10252c;
+  border: 4px double #cda775;
+  width: min(400px, 90vw);
+  padding: 26px;
+  line-height: 1.7;
+  border-radius: 12px;
+}
+#vBook::backdrop,
+#vBay::backdrop {
+  background: #070f16cc;
+}
+#vBook h2 {
+  font:
+    600 34px "Cormorant Garamond",
+    serif;
+  margin: 12px 0;
+}
+#vBook #vCancel {
+  float: right;
+  padding: 2px 9px;
+}
+#vBook #vDo {
+  background: #eac58e;
+  color: #14262a;
+  font-weight: bold;
+}
+#vBay {
+  margin: auto;
+  padding: 8px;
+  border: none;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: linear-gradient(
+    100deg,
+    #231912,
+    #81654e,
+    #191414 21%,
+    #4d3a2a 72%,
+    #967f5a,
+    #291e18
+  );
+  overflow: hidden;
+}
+#vGlass {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 5px double #d5ae74;
+  border-radius: clamp(24px, 6vw, 88px);
+  overflow: hidden;
+  background: #0c2031;
+  isolation: isolate;
+}
+#vGlass:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 5px #141721,
+    inset 0 0 0 7px #ab875b,
+    inset 0 0 44px 12px #030e20ab;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      116deg,
+      transparent 9%,
+      #fffbde0c 9.2%,
+      transparent 16%,
+      #ffffff09 17%,
+      transparent 17.2%
+    ),
+    linear-gradient(#0413239e, transparent 24%, transparent 75%, #03192199);
+}
+#vWater {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  outline: none;
+  touch-action: manipulation;
+}
+#vBay header,
+#vBay footer {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 2;
+  pointer-events: none;
+  text-shadow: 0 2px 6px #00101a;
+}
+#vBay button {
+  pointer-events: auto;
+  font-size: 13px;
+}
+#vBay header {
+  top: 5%;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+#vBay header div {
+  margin-right: auto;
+}
+#vBay strong {
+  display: block;
+  font:
+    600 clamp(23px, 3vw, 50px)/1.15 "Cormorant Garamond",
+    Georgia,
+    serif;
+  color: #fff7d9;
+}
+#vBay small,
+#vBook small {
+  letter-spacing: 0.2em;
+  font:
+    600 10px "Be Vietnam Pro",
+    sans-serif;
+  color: #ffe0a3;
+}
+#vBay footer {
+  bottom: 5%;
+  justify-content: center;
+}
+#vBay footer > div {
+  background: #071c28e8;
+  border: 1px solid #cca469;
+  border-radius: 8px;
+  padding: 11px 20px;
+  width: min(475px, 64vw);
+  line-height: 1.6;
+  color: #f3fcff;
+}
+#vBay #vBeat {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #09232a;
+  box-shadow:
+    inset 0 0 0 4px #091e26,
+    inset 0 0 0 5px #c69e60;
+}
+#vBeat i {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #95e3de;
+  border-radius: 50%;
+}
+#vBay #vBeat.on {
+  background: #f9d592;
+  color: #382312;
+  box-shadow: 0 0 24px #ffd49e;
+}
+#vBay #vPearl,
+#vBay #vStars button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  border-radius: 50%;
+  width: 52px;
+  height: 52px;
+  background: #06394399;
+  color: white;
+  padding: 0;
+  font-size: 30px;
+  box-shadow: 0 0 30px #62faff;
+}
+#vBay #vPearl {
+  left: 50%;
+  top: 60%;
+  background: radial-gradient(
+    circle at 33% 26%,
+    #fff,
+    #56efde 16%,
+    #057a91 52%,
+    #b2fff7
+  );
+  animation: rise 2s ease-out;
+}
+#vPearl span {
+  position: absolute;
+  top: 110%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  background: #0a2330;
+  padding: 6px 12px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+#vBay #vStars .lit {
+  background: #fff1b6;
+  color: #955622;
+}
+@keyframes rise {
+  from {
+    top: 74%;
+    opacity: 0.15;
+  }
+}
+@keyframes iris {
+  from {
+    opacity: 0;
+    clip-path: ellipse(2% 2%);
+  }
+  to {
+    opacity: 1;
+    clip-path: ellipse(90% 90%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #vBay[open] #vGlass {
+    animation: iris 1.35s ease-out;
+  }
+}
+@media (max-width: 650px) {
+  #vBay header {
+    gap: 5px;
+    flex-wrap: wrap;
+    top: 4%;
+  }
+  #vBay header div {
+    width: 100%;
+  }
+  #vBay button {
+    padding: 7px 10px;
+  }
+  #vBay footer > div {
+    font-size: 12px;
+    padding: 9px;
+  }
+  #vGate {
+    font-size: 13px;
+    padding: 7px;
+    top: 15%;
+  }
+  #vGate span {
+    display: none;
+  }
+  #vGate small {
+    grid-column: 1;
+  }
+  #vBay #vStars button {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #vBay #vPearl {
+    animation: none;
+  }
+}
+
+#sanGS #askGS,
+#sanGS #talkDock {
+  z-index: 18;
+  top: auto;
+  bottom: 20%;
+  right: 3%;
+}
+#talkDock {
+  max-width: 94%;
+  box-shadow: 0 6px 30px #100a05aa;
+}
+#sanGS #askGS {
+  bottom: auto;
+  top: 4%;
+}
+
+#vStars.done {
+  opacity: 0;
+  transition: opacity 1s;
+  visibility: hidden;
+}
+#vBay #vStars.done button {
+  pointer-events: none;
+}
+#vIntro {
+  cursor: pointer;
+  color: #fff0c3;
+  border: 1px solid #bf9950;
+  border-radius: 7px;
+  padding: 12px 20px;
+  margin: 10px;
+  background: #153a3c;
+  font:
+    600 18px "Be Vietnam Pro",
+    sans-serif;
+  box-shadow:
+    inset 0 0 0 3px #173032,
+    inset 0 0 0 4px #8b794c;
+}
+#vIntro:hover,
+#vExplore:hover {
+  background: #216066;
+  color: #fff6d5;
+}
+#vSea,
+#vWater {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+}
+#vWater {
+  z-index: 0;
+  cursor: grab;
+  touch-action: none;
+}
+#vWater:active {
+  cursor: grabbing;
+}
+#vGlass:after {
+  z-index: 1;
+}
+#vBay #vPearl,
+#vBay #vStars button {
+  z-index: 3;
+}
+#vBay header {
+  left: 3.7%;
+  right: 3.7%;
+  gap: 7px;
+  align-items: flex-start;
+}
+#vBay header > div:first-child {
+  min-width: 23%;
+  margin-right: auto;
+}
+#vBay header strong {
+  font-size: clamp(25px, 2.65vw, 40px);
+  max-width: 30vw;
+}
+#vBay header #vRoutes {
+  display: flex;
+  align-items: center;
+  margin: auto;
+  gap: 0;
+  border: 1px solid #c29f69aa;
+  border-radius: 24px;
+  background: #061824ba;
+  padding: 3px;
+}
+#vBay #vRoutes button {
+  border-radius: 20px;
+  border: 0;
+  background: none;
+  white-space: nowrap;
+}
+#vBay #vRoutes [aria-pressed="true"] {
+  background: #f2d29c;
+  color: #233436;
+  font-weight: 600;
+}
+#vBay header button {
+  padding: 9px 12px;
+  background: #061c29c9;
+}
+#vNav {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 5%;
+  display: flex;
+  justify-content: space-between;
+  z-index: 3;
+  pointer-events: none;
+  color: #ffedc4;
+  font-size: 13px;
+}
+#vNav aside {
+  display: grid;
+  align-content: end;
+  gap: 7px;
+  text-align: center;
+  justify-items: center;
+  text-shadow: 0 1px 4px black;
+}
+#vMove {
+  display: grid;
+  grid-template-columns: repeat(4, 35px);
+  gap: 4px;
+  touch-action: none;
+}
+#vMove button {
+  height: 34px;
+  padding: 0;
+  background: #041d2dc9;
+  user-select: none;
+  touch-action: none;
+}
+#vMove button:active {
+  background: #987a48;
+}
+#vMove button:nth-child(1) {
+  grid-area: 1/2;
+}
+#vMove button:nth-child(2) {
+  grid-area: 2/1;
+}
+#vMove button:nth-child(3) {
+  grid-area: 2/2;
+}
+#vMove button:nth-child(4) {
+  grid-area: 2/3;
+}
+#vMove button:nth-child(5) {
+  grid-area: 1/4;
+}
+#vMove button:nth-child(6) {
+  grid-area: 2/4;
+}
+#vNav span {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+#vNav output {
+  font-weight: 600;
+  color: white;
+}
+#vBay.clear
+  #vGlass
+  :is(header > *:not(#vClean), #vNav, footer, #vStars, #vPearl) {
+  display: none !important;
+}
+#vBay.clear #vClean {
+  margin-left: auto;
+  opacity: 0.58;
+}
+#vBay #vGlass header {
+  pointer-events: none;
+}
+#vBay #vGlass header button,
+#vBay #vMove button {
+  pointer-events: auto;
+}
+@media (max-width: 1100px) {
+  #vBay header {
+    flex-wrap: wrap;
+  }
+  #vBay header #vRoutes {
+    order: 5;
+    margin: 0;
+    position: absolute;
+    top: calc(100% + 7px);
+    width: auto;
+  }
+  #vBay header strong {
+    max-width: 55vw;
+  }
+  #vBay footer > div {
+    width: 44vw;
+  }
+}
+@media (max-width: 740px) {
+  #vBay header {
+    top: 4%;
+    left: 5%;
+    right: 5%;
+  }
+  #vBay #vGlass header strong {
+    max-width: none;
+    font-size: 23px;
+  }
+  #vBay #vGlass header button {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+  #vBay header #vRoutes {
+    max-width: 100%;
+  }
+  #vBay #vGlass #vRoutes button {
+    padding: 7px 6px;
+    font-size: 10px;
+  }
+  #vNav {
+    bottom: 4%;
+    left: 5%;
+    right: 5%;
+  }
+  #vNav aside {
+    gap: 4px;
+  }
+  #vNav span {
+    font-size: 9px;
+  }
+  #vBay footer {
+    bottom: calc(4% + 104px);
+  }
+  #vBay footer > div {
+    width: auto;
+    max-width: 100%;
+    line-height: 1.38;
+  }
+  #vBeat {
+    flex-shrink: 0;
+  }
+  #vNav #vHome {
+    font-size: 11px;
+  }
+  .dieu-huong #vExplore {
+    padding: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  #vBay #vPearl {
+    top: 51%;
+  }
+}
+@media (max-height: 520px) {
+  #vBay #vGlass header small,
+  #vNav span {
+    display: none;
+  }
+  #vBay footer {
+    bottom: 5%;
+    left: 23%;
+    right: 23%;
+  }
+  #vBay #vGlass header button {
+    font-size: 11px;
+    padding: 5px 7px;
+  }
+  #vBay header #vRoutes {
+    top: 36px;
+  }
+  #vBay #vGlass header > div:first-child {
+    width: auto;
+  }
+  #vBay #vPearl {
+    top: 45%;
+  }
+}
+.phu-ban {
+  width: 100%;
+  padding: 7px 10px;
+  margin-top: 8px;
+  border: 1px solid #9e8356;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.phu-ban summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.phu-ban .bd-con {
+  display: block;
+  white-space: normal;
+}
+#vBay #vTime {
+  white-space: nowrap;
+}
+#vBay #vGlass header button {
+  white-space: nowrap;
+}
+#vBay.clear #vGlass #vRoutes {
+  display: none;
+}
+#vBay header {
+  align-items: center;
+}
+#vBay #vGlass header #vRoutes {
+  margin-right: auto;
+}
+#vBay footer > div {
+  pointer-events: none;
+}
+body:has(#manThe:not([hidden])) #toast {
+  top: auto;
+  bottom: 8px;
+  left: 8px;
+  transform: none;
+  max-width: min(31vw, 355px);
+  pointer-events: none;
+}
+body:has(#manThe:not([hidden])) .bang-bao {
+  left: auto;
+  right: 10px;
+  transform: none;
+  max-width: min(26vw, 300px);
+  pointer-events: none;
+}
+@media (max-width: 850px) {
+  body:has(#manThe:not([hidden])) #toast {
+    display: none;
+  }
+  body:has(#manThe:not([hidden])) .bang-bao {
+    max-width: 80vw;
+    top: 6px;
+    right: 10vw;
+    padding: 4px 8px;
+  }
+  body:has(#manThe:not([hidden])) .bang-bao b {
+    font-size: 15px;
+  }
+}
+@media (max-width: 1180px) {
+  #vBay header > #vRoutes {
+    order: 5;
+    position: absolute;
+    top: calc(100% + 7px);
+    width: auto;
+    margin: 0;
+  }
+}
+@media (max-width: 440px) {
+  #vIntro {
+    font-size: 15px;
+    padding: 10px;
+  }
+  #vBay #vGlass header button {
+    padding: 6px 5px;
+  }
+  #vBay #vGlass #vRoutes button {
+    padding: 6px 4px;
+  }
+  #vNav #vMove {
+    grid-template-columns: repeat(4, 30px);
+    gap: 3px;
+  }
+  #vNav #vHome {
+    padding: 7px;
+  }
+  #vBay #vNav output {
+    font-size: 11px;
+  }
+  #vBay header {
+    gap: 4px;
+  }
+}
+@media (max-height: 440px) {
+  #vBay #vGlass header strong {
+    font-size: 18px;
+  }
+  #vBay #vGlass header button {
+    font-size: 10px;
+  }
+  #vBay #vGlass header {
+    flex-wrap: nowrap;
+  }
+  #vBay footer > div {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+  #vBay footer {
+    left: 26%;
+    right: 21%;
+  }
+  #vNav #vMove {
+    grid-template-columns: repeat(4, 29px);
+    gap: 2px;
+  }
+}
+#vTargets {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+  z-index: 4;
+}
+#vTargets button {
+  pointer-events: auto;
+  font-size: 17px;
+  padding: 14px 20px;
+  touch-action: manipulation;
+  box-shadow: 0 4px 15px #05132580;
+}
+#vTargets button.shine {
+  background: #ffea99;
+  color: #321800;
+  box-shadow: 0 0 34px #ffe19b;
+}
+#vTargets button.firebug {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 43px;
+  height: 43px;
+  border: 1px solid #a4ffff;
+  box-shadow: 0 0 22px #3ffffe;
+  background: #20807985;
+  font-size: 27px;
+  padding: 0;
+  border-radius: 100%;
+}
+#vTargets .sonar {
+  width: 118px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 3px solid #ffd88b;
+  box-shadow: 0 0 0 36px #103a4e75;
+  margin-right: 36px;
+}
+#vTargets .sonar i {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 4px solid #5fe9fa;
+}
+#vTargets .matched {
+  background: #51d6df70;
+}
+#vBay #vBonus {
+  border-color: #c0a765;
+  background: #153441d9;
+  margin-top: 8px;
+  padding: 6px 12px;
+  color: #ffe4b0;
+}
+#vBay.clear #vTargets {
+  display: none !important;
+}
+@media (max-width: 650px) {
+  #vTargets {
+    gap: 6px;
+  }
+  #vTargets button {
+    padding: 9px 14px;
+    font-size: 14px;
+  }
+  #vTargets .sonar {
+    width: 86px;
+  }
+  #vBay #vBonus {
+    margin-top: 3px;
+    font-size: 11px;
+  }
+}
+
+#xLoi span,
+#nhac,
+.viec-chu > span,
+.dg-luu,
+#sanGS .loi-nho span {
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+}
+@media (max-width: 650px) {
+  #vBay #vGlass #vRoutes button {
+    font-size: 10px;
+    padding-inline: 5px;
+  }
+  #vTargets {
+    align-items: center;
+    top: -5%;
+  }
+  #vBay #vGlass #vBonus {
+    padding-block: 4px;
+  }
+  #vBay footer > div {
+    font-size: 11px;
+  }
+  #vBay #vGlass header {
+    top: 3%;
+  }
+}
