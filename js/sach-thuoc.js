@@ -98,6 +98,7 @@ window.SachThuoc = (() => {
       if (e.target === lop) return dong();
       const o = e.target.closest('[data-st]'); if (o) { veSach(o.dataset.st, true); $('stTrang').scrollTop = 0; return; }
       const m = e.target.closest('[data-mua]'); if (m) return muaGoiY(m.dataset.mua);
+      const hu = e.target.closest('[data-hu]'); if (hu && window.HieuUng) return window.HieuUng.chay(hu.dataset.hu, { xemLai: true });
       if (e.target.closest('[data-ve-sach]')) { lop.querySelector('.st-sach').classList.remove('co-chon'); return; }
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lop && !lop.hidden) dong(); });
@@ -144,6 +145,7 @@ window.SachThuoc = (() => {
       const bh = [].concat(t.bh || []).filter(Boolean);
       return `${dau}<h3 class="st-ten-lon">${esc(t.ten)}</h3><p>${badge(h)} ${nhanTT(t)}${daCo(id) ? ' <span class="da-lam">✓ đã chế</span>' : ''}</p>
 ${t.noi && t.noi[0] ? `<blockquote class="st-noi">${esc(t.noi[0])}<small>Mr. Vinh Messi, sau khi uống</small></blockquote>` : ''}${cd}
+${h >= 5 && window.HieuUng ? `<button class="nut nho st-xem-lai" data-hu="${id}" type="button">✦ Xem lại hiệu ứng bậc ${DO_HIEM[h].ten}</button>` : ''}
 <p><b>Làm từ:</b> ${nlHTML}${CT[id].lua ? ' <span class="the-coc lua">+ lửa</span>' : ''}</p><p><b>Cách làm:</b> ${cachLam(CT[id])}</p>${bh.length > 1 ? `<p><b>Biến hình kết hợp:</b> ${bh.length} kiểu cùng lúc</p>` : ''}${t.that ? `<p class="st-that">${esc(t.that)}</p>` : ''}`;
     }
     const niem = kh ? `<div class="st-niem nho"><span class="st-sap" aria-hidden="true"></span><div><b>Chương còn niêm phong</b><small>Cần thêm ${kh.con} thuốc bậc ${DO_HIEM[kh.bac].ten}. Biết công thức trước cũng được, nhưng chỉ chế được khi mở niêm phong.</small></div></div>` : '';
@@ -158,7 +160,12 @@ ${t.noi && t.noi[0] ? `<blockquote class="st-noi">${esc(t.noi[0])}<small>Mr. Vin
 
   /* ---------- màn khám phá lần đầu ---------- */
   let kp = null;
+  // Thuốc bậc 5–8: chạy hiệu ứng riêng (js/hieu-ung.js) trước, rồi mới hiện thẻ trang mới
   function khamPha(id, g) {
+    if (window.HieuUng && window.HieuUng.coHieuUng(id)) { window.HieuUng.chay(id).then(() => theKhamPha(id, g)); return; }
+    theKhamPha(id, g);
+  }
+  function theKhamPha(id, g) {
     const t = THUOC[id]; if (!t) return;
     const so = DS.indexOf(id) + 1, h = t.hiem || 1;
     const moChuong = admin() ? [] : Object.entries(CUA_AI).filter(([, c]) => c.bac === h && demBac(h) === c.so).map(([b]) => +b);
