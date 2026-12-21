@@ -163,3 +163,11 @@
 .st-tieu small b { display: inline; font: inherit; font-weight: 800; text-transform: none; letter-spacing: 0; }
 .st-trang .st-ve { display: none; }
 @media (max-width: 760px) { .st-trang .st-ve { display: inline-flex; } }
+
+/* Hình pixel (js/hinh-px.js): thay chai/icon vẽ bằng CSS khi đã có hình trong hinh/danh-sach.js */
+.st-chai.px, .chai-thuoc.px, .nl-hinh.px { image-rendering: pixelated; }
+.st-chai.px { object-fit: contain; }
+.st-chai.px.an { filter: brightness(0) opacity(.5); }
+.chai-thuoc.px { width: 40px; height: 40px; border: 0; border-radius: 0; background: none; object-fit: contain; }
+.nl-hinh.px { border: 0; border-radius: 0; transform: none; background: center / contain no-repeat; }
+.nl-hinh.px::before, .nl-hinh.px::after { display: none; }

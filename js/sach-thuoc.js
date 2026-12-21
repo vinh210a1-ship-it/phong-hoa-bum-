@@ -81,6 +81,8 @@ window.SachThuoc = (() => {
   let soClip = 0;
   function chaiSVG(id, o = {}) {
     const t = THUOC[id] || { mau: '#999', hiem: 1 };
+    const p = window.PX && PX.thuoc(id);
+    if (p) return `<img class="st-chai px${o.an ? ' an' : ''}" src="${p}" alt="" draggable="false">`;
     const d = DANG[DANG_BAC[t.hiem || 1]];
     if (o.an) return `<svg class="st-chai an" viewBox="0 0 60 82" aria-hidden="true"><rect x="23" y="3" width="14" height="9" rx="2.5"/><path d="${d}"/></svg>`;
     const k = 'stc' + (++soClip);

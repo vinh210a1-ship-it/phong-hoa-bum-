@@ -107,7 +107,7 @@ window.NgauBien = (() => {
   };
   const iconNL = (n) => (HINH_LA[n.id]
     ? `<span class="nb-la-hinh"><svg viewBox="0 0 100 100" aria-hidden="true">${HINH_LA[n.id](n.mau)}</svg></span>`
-    : `<span class="nb-nl"><span class="nl-hinh h-${n.hinh}" style="--m:${n.mau}"></span></span>`);
+    : `<span class="nb-nl">${nlHinh(n)}</span>`);
   const iconManh = (id) => `<span class="nb-manh-hinh">${hinhDC(id, 've')}</span>`;
   const iconDC = (id) => `<span class="nb-dc-hinh">${hinhDC(id, 'dong')}</span>`;
   const iconHoan = () => `<span class="nb-hoan-hinh">${BANH_RANG()}</span>`;

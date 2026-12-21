@@ -40,7 +40,7 @@ window.GhepNhanh = (() => {
     loi(k === 'ghep' ? 'Chọn hai lọ để ghép. Ghép sai không mất gì.' : 'Đang ở chế độ nồi: chạm lọ để cho vào nồi.');
   }
   const loi = (html) => { $('gnLoi').innerHTML = html; };
-  const kheNL = (id) => { const n = NL[id]; return n ? `<span class="nl-hinh h-${n.hinh}" style="--m:${n.mau}"></span><small>${esc(n.ten)}</small>` : ''; };
+  const kheNL = (id) => { const n = NL[id]; return n ? `${nlHinh(n)}<small>${esc(n.ten)}</small>` : ''; };
   const nut = (id) => document.querySelector(`#xNL .nl[data-nl="${CSS.escape(id)}"]`);
   function boChon() { chon = null; document.querySelectorAll('#xNL .gn-chon').forEach((e) => e.classList.remove('gn-chon')); $('gnA').innerHTML = ''; $('gnB').innerHTML = ''; }
 

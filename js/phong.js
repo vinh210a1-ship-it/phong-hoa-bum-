@@ -114,19 +114,19 @@ const Phong = (() => {
     if (t.bom) return { ten: t.ten, mau: t.mau, nhan: hiemHTML(t.hiem) + '<span class="nhan-kt">KHÔNG CÓ THẬT</span>', phu: 'Chỉ dùng ở Trạm thử nghiệm', t, hiem: t.hiem, bom: true };
     return { ten: t.ten, mau: t.mau, nhan: hiemHTML(t.hiem) + (t.nhan === 'that' ? '<span class="nhan-ct">CÓ THẬT</span>' : '<span class="nhan-kt">KHÔNG CÓ THẬT</span>'), phu: `${mon.g} g · độ mạnh ${MANH(mon.g).ten}${Array.isArray(t.bh) ? ' · biến hình kết hợp ' + t.bh.length : ''}`, t, hiem: t.hiem };
   }
-  const chaiHTML = (mau) => `<span class="chai-thuoc" style="--m:${mau}"></span>`;
+  const chaiHTML = (mau, id) => { const p = window.PX && PX.thuoc(id); return p ? `<img class="chai-thuoc px" src="${p}" alt="" draggable="false">` : `<span class="chai-thuoc" style="--m:${mau}"></span>`; };
   function veTui() {
     for (const [id, coDua] of [['tuiX', false], ['tuiGS', true]]) {
       const box = $(id); if (!box) continue;
       if (!TUI.length) { box.innerHTML = `<p class="tui-trong">Túi trống. ${coDua ? 'Pha thuốc ở Xưởng rồi mang sang đây.' : 'Thuốc pha xong nằm ở đây.'}</p>`; continue; }
-      box.innerHTML = TUI.map((m) => { const d = moTa(m); return `<div class="mon${d.bom ? ' mon-bom' : ''}" data-ma="${m.ma}">${chaiHTML(d.mau)}<div class="mon-chu"><b>${d.ten}</b>${d.nhan}<small>${d.phu}</small></div>${d.bom ? `<span class="nut-dua"><button class="nut nho nut-tram" data-tram="${m.ma}"><i class="ic" data-ic="nam" aria-hidden="true"></i>Mang ra Trạm</button></span>` : coDua ? `<span class="nut-dua"><button class="nut nho" data-dua="${m.ma}">Đưa thầy</button>${window.CheTao ? `<button class="nut nho lk" data-dua-liko="${m.ma}">Đưa Liko</button>` : ''}</span>` : ''}</div>`; }).join('');
+      box.innerHTML = TUI.map((m) => { const d = moTa(m); return `<div class="mon${d.bom ? ' mon-bom' : ''}" data-ma="${m.ma}">${chaiHTML(d.mau, m.thuoc)}<div class="mon-chu"><b>${d.ten}</b>${d.nhan}<small>${d.phu}</small></div>${d.bom ? `<span class="nut-dua"><button class="nut nho nut-tram" data-tram="${m.ma}"><i class="ic" data-ic="nam" aria-hidden="true"></i>Mang ra Trạm</button></span>` : coDua ? `<span class="nut-dua"><button class="nut nho" data-dua="${m.ma}">Đưa thầy</button>${window.CheTao ? `<button class="nut nho lk" data-dua-liko="${m.ma}">Đưa Liko</button>` : ''}</span>` : ''}</div>`; }).join('');
       box.querySelectorAll('[data-tram]').forEach((b) => (b.onclick = () => (window.Tram ? window.Tram.mo({ tuTui: true }) : P.toast('Trạm thử nghiệm chưa mở.'))));
       if (coDua) {
         box.querySelectorAll('[data-dua]').forEach((b) => (b.onclick = () => duaThay(b.dataset.dua)));
         box.querySelectorAll('[data-dua-liko]').forEach((b) => (b.onclick = () => window.CheTao && window.CheTao.duaLiko(b.dataset.duaLiko)));
         box.querySelectorAll('.mon').forEach((el) => keo(el, {
           chiChuot: true,
-          batDau: (e) => bongKeo(chaiHTML(moTa(TUI.find((t) => t.ma === el.dataset.ma)).mau), e.clientX, e.clientY),
+          batDau: (e) => bongKeo((() => { const m = TUI.find((t) => t.ma === el.dataset.ma); return chaiHTML(moTa(m).mau, m.thuoc); })(), e.clientX, e.clientY),
           di: (x, y, g) => { dat(g, x, y); $('gsKhung').classList.toggle('nhan-do', trong($('gsKhung'), x, y)); const lk = $('likoKhung'); if (lk) lk.classList.toggle('nhan-do', trong(lk, x, y)); },
           tha: (x, y, g) => { g.remove(); $('gsKhung').classList.remove('nhan-do'); const lk = $('likoKhung'); if (lk) lk.classList.remove('nhan-do'); if (trong($('gsKhung'), x, y)) duaThay(el.dataset.ma); else if (lk && trong(lk, x, y) && window.CheTao) window.CheTao.duaLiko(el.dataset.ma); }
         }));
@@ -139,7 +139,7 @@ const Phong = (() => {
   const X = { noi: [], lua: false, khuay: 0, ban: false };
   const NL = Object.fromEntries(NGUYEN_LIEU.map((n) => [n.id, n]));
   const coNL = (n) => (window.CheTao ? window.CheTao.coNL(n.id) : !n.mo && !n.che);
-  function theNL(n) { return `<button class="lo nl" data-nl="${n.id}" style="--h:${DO_HIEM[n.hiem || 1].mau}"><span class="nl-hinh h-${n.hinh}" style="--m:${n.mau}"></span><span class="tn"><b>${n.ten}</b></span><span class="${n.that ? 'nhan-ct' : 'nhan-kt'} nho">${n.that ? 'CÓ THẬT' : 'HƯ CẤU'}</span>${hiemHTML(n.hiem || 1)}</button>`; }
+  function theNL(n) { return `<button class="lo nl" data-nl="${n.id}" style="--h:${DO_HIEM[n.hiem || 1].mau}">${nlHinh(n)}<span class="tn"><b>${n.ten}</b></span><span class="${n.that ? 'nhan-ct' : 'nhan-kt'} nho">${n.that ? 'CÓ THẬT' : 'HƯ CẤU'}</span>${hiemHTML(n.hiem || 1)}</button>`; }
   function veNguyenLieu() {
     const box = $('xNL');
     const nhom = [['Nguyên liệu', (n) => (n.tang === 1 || !n.tang) && !n.la], ['Bán thành phẩm (tự chế)', (n) => n.tang === 2], ['Tinh chất (tự chế)', (n) => n.tang === 3], ['Chất lạ (Máy Ngẫu Biến)', (n) => !!n.la]];
@@ -151,7 +151,7 @@ const Phong = (() => {
       b.onclick = () => { if (b.dataset.vuaKeo) return; choVaoNoi(b.dataset.nl); };
       keo(b, {
         chiChuot: true,
-        batDau: (e) => bongKeo(`<span class="nl-hinh h-${NL[b.dataset.nl].hinh}" style="--m:${NL[b.dataset.nl].mau}"></span>`, e.clientX, e.clientY),
+        batDau: (e) => bongKeo(nlHinh(NL[b.dataset.nl]), e.clientX, e.clientY),
         di: (x, y, g) => {
           dat(g, x, y);
           // Gói 2: kéo lên một lọ khác = ghép nhanh; kéo vào nồi như cũ
@@ -361,7 +361,7 @@ const Phong = (() => {
     if (thuoc === 'muaNguoc') window.Vinh?.moKhoa();
     if (t.bom) noiNho(TRAM.xuong, 'soHai');
     else if ((t.hiem || 0) >= 5) noiNho(`Bậc ${DO_HIEM[t.hiem].ten}?! Đưa tôi xem nào... à không, đưa tôi UỐNG nào!`, 'meMan');
-    $('xKetQua').innerHTML = `<div class="kq" style="--h:${DO_HIEM[t.hiem || 1].mau}">${chaiHTML(t.mau)}<div><span class="mac">${moi && thuoc !== 'thatBai' ? 'CÔNG THỨC MỚI!' : 'Xong!'}</span><b>${t.ten}</b> ${hiemHTML(t.hiem)}${t.nhan === 'that' ? '<span class="nhan-ct">CÓ THẬT</span>' : '<span class="nhan-kt">KHÔNG CÓ THẬT</span>'}<small>${g} g · độ mạnh ${MANH(g).ten}. Đã cho vào túi đồ. ${thuoc === 'thatBai' ? (o.thieuLua ? 'Gợi ý: công thức này cần bật lửa dưới nồi.' : 'Không khớp công thức nào. Xem Sổ công thức.') : thuoc === 'muaNguoc' ? 'Bấm Vịnh Mưa Ngược để dịch chuyển cả phòng!' : t.bom ? 'Mang ra Trạm thử nghiệm (nút trong túi đồ)!' : 'Mang sang phòng giáo sư để đưa thầy thử!'}</small></div></div>`;
+    $('xKetQua').innerHTML = `<div class="kq" style="--h:${DO_HIEM[t.hiem || 1].mau}">${chaiHTML(t.mau, thuoc)}<div><span class="mac">${moi && thuoc !== 'thatBai' ? 'CÔNG THỨC MỚI!' : 'Xong!'}</span><b>${t.ten}</b> ${hiemHTML(t.hiem)}${t.nhan === 'that' ? '<span class="nhan-ct">CÓ THẬT</span>' : '<span class="nhan-kt">KHÔNG CÓ THẬT</span>'}<small>${g} g · độ mạnh ${MANH(g).ten}. Đã cho vào túi đồ. ${thuoc === 'thatBai' ? (o.thieuLua ? 'Gợi ý: công thức này cần bật lửa dưới nồi.' : 'Không khớp công thức nào. Xem Sổ công thức.') : thuoc === 'muaNguoc' ? 'Bấm Vịnh Mưa Ngược để dịch chuyển cả phòng!' : t.bom ? 'Mang ra Trạm thử nghiệm (nút trong túi đồ)!' : 'Mang sang phòng giáo sư để đưa thầy thử!'}</small></div></div>`;
     $('xKetQua').hidden = false;
     if (t.hiem >= 4) $('xKetQua').firstElementChild.classList.add('xpHiem');
     if (t.that) setTimeout(() => P.toast(t.that, 7000), 400);
@@ -373,7 +373,7 @@ const Phong = (() => {
     const n = NL[id];
     const moi = window.CheTao ? window.CheTao.moNL(id, 'che') : true;
     su('che', id);
-    $('xKetQua').innerHTML = `<div class="kq" style="--h:${DO_HIEM[n.hiem].mau}"><span class="nl-hinh h-${n.hinh}" style="--m:${n.mau}"></span><div><span class="mac">${moi ? 'CHẾ ĐƯỢC NGUYÊN LIỆU MỚI!' : 'Chế lại xong!'}</span><b>${n.ten}</b> ${hiemHTML(n.hiem)}<span class="nhan-kt">KHÔNG CÓ THẬT</span><small>${n.tang === 3 ? 'Tinh chất' : 'Bán thành phẩm'}: từ giờ dùng mãi trong xưởng, nằm ở mục "${n.tang === 3 ? 'Tinh chất' : 'Bán thành phẩm'}" bên dưới.</small></div></div>`;
+    $('xKetQua').innerHTML = `<div class="kq" style="--h:${DO_HIEM[n.hiem].mau}">${nlHinh(n)}<div><span class="mac">${moi ? 'CHẾ ĐƯỢC NGUYÊN LIỆU MỚI!' : 'Chế lại xong!'}</span><b>${n.ten}</b> ${hiemHTML(n.hiem)}<span class="nhan-kt">KHÔNG CÓ THẬT</span><small>${n.tang === 3 ? 'Tinh chất' : 'Bán thành phẩm'}: từ giờ dùng mãi trong xưởng, nằm ở mục "${n.tang === 3 ? 'Tinh chất' : 'Bán thành phẩm'}" bên dưới.</small></div></div>`;
     $('xKetQua').hidden = false;
     if (moi) noiNho(n.hiem >= 6 ? `${n.ten}! Bậc ${DO_HIEM[n.hiem].ten}! Tôi run tay luôn đây này!` : n.hiem >= 4 ? `Ồ, ${n.ten}. Bậc ${DO_HIEM[n.hiem].ten}. Khá lắm!` : `Được ${n.ten} rồi. Tiếp tục nào!`, n.hiem >= 6 ? 'ngacNhien' : 'vui');
     veNguyenLieu();
@@ -454,7 +454,7 @@ const Phong = (() => {
     const d = moTa(mon);
     ghiLog('ban', 'Đưa thầy: ' + d.ten);
     const k = $('gsKhung');
-    const chai = document.createElement('div'); chai.className = 'chai-bay'; chai.innerHTML = chaiHTML(d.mau); $('sanGS').appendChild(chai);
+    const chai = document.createElement('div'); chai.className = 'chai-bay'; chai.innerHTML = chaiHTML(d.mau, mon.thuoc); $('sanGS').appendChild(chai);
     await new Promise((r) => setTimeout(r, 650)); chai.remove();
     if (mon.loai === 'mau') {
       const pu = d.pu; const nguy = pu && pu.nguyHiem >= 4;
