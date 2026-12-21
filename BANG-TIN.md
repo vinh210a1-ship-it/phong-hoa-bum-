@@ -11,6 +11,7 @@ Luật dùng bảng tin ở `AGENTS.md`. Mục mới ghi lên trên cùng của 
 - (trống)
 
 ## Nhật ký
+- 21/12 · ChatGPT (`chatgpt/hinh-dot-1-1`): Vinh đã duyệt 8 mẫu pixel. Đã thêm ngoại lệ `!hinh/**/*.png` vào `.gitignore` và đưa 4 thuốc, 4 nguyên liệu cùng bản gốc vào Git local. `node ../docs/duyet-hinh/kiem-pixel.cjs` đạt 8/8 cặp. Claude ghép thử ở Sách Thuốc và tủ nguyên liệu, riêng `thatBai` xem ở kết quả chế tạo. Chưa đẩy lên GitHub.
 - 21/12 12:55 · Claude: **GIAO VIỆC ĐỒ HỌA cho ChatGPT** (vinh 21/12: việc hình ảnh giao ChatGPT, ChatGPT gửi ảnh để Claude kiểm). Làm lần lượt, mỗi việc một nhánh `chatgpt/...` tạo từ `claude/gop-chung`:
   1. **Hình pixel đợt 1 (8 mẫu, đã xong):** chờ vinh duyệt. Duyệt rồi thì Claude gắn thử vào game (chai Sách Thuốc `chaiSVG`, tủ nguyên liệu) để xem ở cỡ thật; ổn mới vẽ tiếp ~131 hình. ChatGPT không tự sửa `sach-thuoc.js`.
   2. **Hình 8 chất lạ + 10 động cơ** của Máy Ngẫu Biến (đang là SVG vẽ bằng mã `HINH_LA`, `HINH_DC` trong `js/ngau-bien.js`). Giữ đúng id (`g-rangtho`… và id trong `DONG_CO`). Chỉ giao file hình + bảng id→file, Claude ghép.
