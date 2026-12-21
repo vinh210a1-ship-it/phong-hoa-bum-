@@ -165,7 +165,9 @@ window.taoHaiTrinh = function (surface, input, id, options) {
     falls,
     low,
   );
-  const animals = window.taoSinhVat?.(T, scene, id);
+  const actors = new T.Group();
+  scene.add(actors);
+  const animals = window.taoSinhVat?.(T, actors, id);
   const pts = new Float32Array(3 * (deep ? 1400 : 380));
   for (let i = 0; i < pts.length; i++) pts[i] = Math.random() * 80 - 40;
   const sparks = new T.BufferGeometry();
@@ -330,9 +332,23 @@ window.taoHaiTrinh = function (surface, input, id, options) {
     });
     on(b, "lostpointercapture", () => keys.delete(b.dataset.key));
   }
-  const challenge = taoThuThach(
-    T,
-    scene,
+  let high, daylight = "hoangHon";
+  if (id === 0 && !location.search.includes("vinh=classic")) {
+    const init = () => {
+      if (!abort.signal.aborted) {
+        try { high = window.taoVinhCao(input,low,abort.signal,actors,marker); }
+        catch(e){ console.warn(e); }
+      }
+    };
+    if(window.taoVinhCao) queueMicrotask(init);
+    else {
+      const script=document.createElement("script");
+      script.src="vinh-cao/canh.js";
+      script.onload=init;
+      document.head.append(script);
+    }
+  }
+  const challenge = taoThuThach(T, actors,
     cam,
     id,
     reset,
@@ -371,7 +387,7 @@ window.taoHaiTrinh = function (surface, input, id, options) {
       ),
     );
     marker.position.set(...itemPos);
-    scene.add(marker);
+    actors.add(marker);
   }
   let collected = options.collected;
   const forward = new V(),
@@ -394,7 +410,7 @@ window.taoHaiTrinh = function (surface, input, id, options) {
     vel.lerp(target, 1 - Math.exp(-5 * dt));
     pos.addScaledVector(vel, dt);
     pos.y = clamp(pos.y, 1.7, deep ? 41 : 95);
-    for (let [x, z, r, h, bottom, float, taper] of land) {
+    for (let [x, z, r, h, bottom, float, taper] of high?.land ?? land) {
       const dx = pos.x - x,
         dz = pos.z - z,
         d = Math.hypot(dx, dz);
@@ -424,7 +440,7 @@ window.taoHaiTrinh = function (surface, input, id, options) {
       pos.z /= limit;
     }
     cam.position.copy(pos);
-    if (!options.slow) cam.position.y += 0.083 * Math.sin(sec * 0.95);
+    if (!options.slow && !high?.land) cam.position.y += 0.083 * Math.sin(sec * 0.95);
     cam.rotation.set(pitch, yaw, 0, "YXZ");
     cam.updateMatrixWorld();
     let range = pos.distanceTo(marker.position);
@@ -433,7 +449,7 @@ window.taoHaiTrinh = function (surface, input, id, options) {
       marker.position.y = itemPos[1] + Math.sin(sec * 1.9) * 0.48;
       if (range < [6, 5.5, 5.5, 6][id]) {
         collected = true;
-        scene.remove(marker);
+        actors.remove(marker);
         options.reward();
       }
     }
@@ -455,6 +471,9 @@ window.taoHaiTrinh = function (surface, input, id, options) {
     animals?.update(sec, cam, flight, school);
     drift.material.uniforms.time.value = sec;
     challenge.update(dt);
+    if (high?.draw(cam,options.slow ? dt*.24 : dt,dark?"dem":daylight)) return;
+    marker.visible=true;
+    if(actors.parent!==scene) scene.add(actors);
     water.update(sec);
     renderer.render(scene, cam);
   }
@@ -463,10 +482,19 @@ window.taoHaiTrinh = function (surface, input, id, options) {
     reset,
     challenge,
     night() {
+      if(high && !dark && daylight==="chieu"){
+        daylight="hoangHon";
+        return false;
+      }
       dark = !dark;
+      if(high && !dark){
+        daylight="chieu";
+        queueMicrotask(()=>document.getElementById("vTime").textContent="☀ Hoàng hôn");
+      }
       return dark;
     },
     dispose() {
+      scene.add(actors);
       challenge.end();
       abort.abort();
       ro.disconnect();

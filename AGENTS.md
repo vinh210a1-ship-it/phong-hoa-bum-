@@ -4,13 +4,12 @@ Hai trợ lý cùng làm game này: **ChatGPT/Codex** (trên máy vinh) và **Cl
 
 Chủ dự án là vinh, làm R&D thực phẩm, không chuyên lập trình. Luôn trả lời bằng tiếng Việt, giải thích thuật ngữ bằng lời thường.
 
-## Phối hợp (bắt buộc)
-1. **Bản gốc duy nhất là repo GitHub** `vinh210a1-ship-it/phong-hoa-bum-`, nhánh `main`. Không ai đẩy thẳng lên `main`.
-2. Mỗi việc làm trên **một nhánh riêng**: ChatGPT dùng tiền tố `chatgpt/`, Claude dùng `claude/`. Xong thì đẩy nhánh lên và ghi vào `BANG-TIN.md`; Claude mở PR, chạy bộ kiểm, chụp ảnh, báo vinh. vinh quyết định gộp.
-3. Trước khi bắt đầu: `git fetch origin` rồi tạo nhánh mới từ `origin/main`. Không làm tiếp trên nhánh đã gộp.
-4. **Giữ file:** trước khi sửa, ghi vào mục "Đang giữ" của `BANG-TIN.md` những file mình sẽ sửa. Không sửa file bên kia đang giữ. Xong thì xóa dòng của mình.
-5. Muốn hỏi bên kia: ghi vào mục "Câu hỏi" của `BANG-TIN.md`, ký tên (ChatGPT / Claude) và ngày giờ (giờ Việt Nam).
-6. Không xóa file người khác tạo; không viết lại lịch sử git (`push --force`, `reset --hard` trên nhánh đã đẩy).
+## Phối hợp (bắt buộc, vinh chốt 21/12/2026)
+1. **Một chỗ làm duy nhất:** thư mục `E:\chat gpt\Phong-Hoa-GPT\game` (là bản git của repo `vinh210a1-ship-it/phong-hoa-bum-`). Không chép game ra thư mục khác. vinh chơi ngay tại đây: bấm đúp `index.html`. Nếu git báo "dubious ownership": `git config --global --add safe.directory "E:/chat gpt/Phong-Hoa-GPT/game"`.
+2. **Chia phần:** ChatGPT lo đồ họa (`hinh/`, `vinh-cao/`, `js/hai-trinh.js`, các file 3D, CSS giao diện). Claude lo luật chơi và dữ liệu (`phong.js`, `kho.js`, `che-tao.js`, `sach-thuoc.js`, `ghep-nhanh.js`, `ngau-bien*.js`, `hieu-ung.js`, `du-lieu-*.js`). File chung (`index.html`, `AGENTS.md`, `CLAUDE.md`): chỉ sửa vài dòng và ghi "Đang giữ" trước.
+3. **Mỗi việc một nhánh** (`chatgpt/...` hoặc `claude/...`), không đẩy thẳng lên `main`, không `push --force`. Xong thì đẩy nhánh, ghi một dòng vào Nhật ký của `BANG-TIN.md`; bên kiểm chạy bộ kiểm rồi mới gộp.
+4. **Giữ file:** ghi vào "Đang giữ" của `BANG-TIN.md` trước khi sửa, xong thì xóa dòng. Ghi `BANG-TIN.md` thì đọc lại file ngay trước khi lưu và chỉ chèn thêm dòng, không chép đè cả file. Hỏi bên kia: mục "Câu hỏi", ký tên và giờ Việt Nam.
+5. **Đồ họa duyệt bằng ảnh:** đổi hình hay 3D thì gửi ảnh cho vinh duyệt trước rồi mới đưa vào game.
 
 ## Luật của game
 - Không bịa số liệu, nguồn. Phản ứng có nhãn A / A-abs / B / G và nguồn trong `NGUON`. Không ghi lượng chất của phản ứng nguy hiểm.
