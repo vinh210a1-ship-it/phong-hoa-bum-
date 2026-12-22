@@ -7,7 +7,7 @@
 :is(.hop-may-btn, .tu-nb-btn) .nb-chip { position: absolute; right: -6%; top: -4%; display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px 2px 3px; border-radius: 999px;
   background: linear-gradient(180deg, #3a2414, #1c0f07); border: 1.5px solid #c9a25a; color: #f6e2a0; font: 600 12px/1.1 "Be Vietnam Pro", sans-serif; box-shadow: 0 2px 5px rgba(0, 0, 0, .55); pointer-events: none; white-space: nowrap; }
 .tu-nb-btn .nb-chip .nb-br { width: 15px; height: 15px; }
-@media (max-width: 600px) { .tu-nb-btn { right: 24%; bottom: 25%; width: 21%; } }
+@media (max-width: 600px) { .tu-nb-btn { right: 24%; bottom: 25%; width: 21%; } .tu-nb-btn span { margin-inline: -8px; } }
 
 /* ================= lớp tủ ================= */
 .nb-lop { --f-chu: "Be Vietnam Pro", sans-serif; --f-to: "Cormorant Garamond", serif; position: fixed; inset: 0; z-index: 17; display: grid; place-items: center; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); background: rgba(3, 5, 14, .92); }

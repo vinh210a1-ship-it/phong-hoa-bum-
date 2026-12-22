@@ -978,7 +978,7 @@ window.Tram = (() => {
         g.strokeStyle = `rgba(235,240,255,${a})`; g.lineWidth = v.w + tuoi * 2.2;
         g.beginPath(); g.moveTo(v.pts[0][0], v.pts[0][1] + tuoi * 4); for (let j = 1; j <= m; j++) g.lineTo(v.pts[j][0], v.pts[j][1] + tuoi * 4); g.stroke();
       }
-      if (!bat) { g.fillStyle = 'rgba(240,230,200,0.5)'; g.font = '14px "EB Garamond", serif'; g.textAlign = 'center'; g.fillText('Bật đèn để soi', 160, 80); }
+      if (!bat) { g.fillStyle = 'rgba(240,230,200,0.5)'; g.font = '14px "Be Vietnam Pro", sans-serif'; g.textAlign = 'center'; g.fillText('Bật đèn để soi', 160, 80); }
     };
     if (!giamHT()) pxRaf = requestAnimationFrame(veMay2); else veMay2(performance.now());
     $('pxMayNut').onclick = () => { bat = !bat; $('pxMayNut').lastChild.textContent = bat ? 'Tắt đèn' : 'Bật đèn soi'; if (bat) { ghi('may'); for (let i = 0; i < 3; i++) taoVet(); if (!pxRaf) veMay2(performance.now()); } };
