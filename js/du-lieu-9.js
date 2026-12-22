@@ -1,9 +1,9 @@
-/* PHÒNG HÓA BÙM! — DỮ LIỆU CỐT TRUYỆN, ARC 1 "BÁ TƯỚC RỈ SÉT" (nạp ngay sau du-lieu-8.js, trước ngau-bien-loi.js)
-   Kịch bản vinh duyệt 22/12/2026. File này mới có CHƯƠNG 1 "Đồng hồ đứng lúc sáng sớm".
+/* PHÒNG HÓA BÙM! — DỮ LIỆU CỐT TRUYỆN, CHƯƠNG 1 "BÁ TƯỚC RỈ SÉT" (nạp ngay sau du-lieu-8.js, trước ngau-bien-loi.js)
+   Kịch bản vinh duyệt 22/12/2026. Mỗi phản diện một chương. File này mới có PHẦN 1 "Đồng hồ đứng lúc sáng sớm".
    - 3 phản ứng rỉ sét có nguồn (đinh trần, đinh nước muối, đinh phủ dầu), vào vùng bản đồ Oxi hóa – khử.
    - 1 thuốc hư cấu bậc 2: Dầu Phủ Sương (ghép nhanh Dầu ăn + Khói bong bóng).
    - ARC1: lời thoại, câu hỏi, manh mối, gợi ý. Luật chạy truyện nằm ở js/truyen.js.
-   Hóa học phải giữ đúng: dầu CHẶN rỉ mới, KHÔNG tẩy rỉ cũ (chuyện tẩy rỉ để dành chương 2). */
+   Hóa học phải giữ đúng: dầu CHẶN rỉ mới, KHÔNG tẩy rỉ cũ (chuyện tẩy rỉ để dành phần 2). */
 
 Object.assign(NGUON, {
   rscRi: { ten: 'RSC: bài thực hành về sự rỉ sét (nước, oxy, muối)', url: 'https://edu.rsc.org/download?ac=521027' },
@@ -43,6 +43,7 @@ DO_VAT_PHONG.hopNhac = { ten: 'Hộp nhạc', noi: 'Hộp nhạc cũ thôi. Hỏ
 /* ai: 'gs' thầy · 'lk' Liko · 'ke' lời kể · 'the' tấm danh thiếp · 'hoi' câu hỏi hiện ra
    lam: tiếng động đi kèm (js/truyen.js hiểu: tichTac, dung, tinh) */
 const ARC1 = {
+  so: 1, // mỗi phản diện một chương; chuong[] bên dưới là các PHẦN của chương này
   ten: 'Bá tước Rỉ Sét',
   canPU: 5, // số phản ứng phải tìm được trước khi truyện bắt đầu
   goiVao: 'Từ phòng thầy vọng ra tiếng kêu: "Ơ kìa! Đồng hồ của tôi!"',

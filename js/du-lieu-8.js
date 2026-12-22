@@ -21,7 +21,7 @@ const NGAU_BIEN = {
     { k: 'che', so: 5, ten: 'Chế được 1 món mới lần đầu (thuốc, bán thành phẩm, tinh chất)' },
     { k: 'nv', so: 6, ten: 'Xong 1 nhiệm vụ' },
     { k: 'manh', so: 4, ten: 'Ghép 1 mảnh bản đồ Sphaera Chemica' },
-    { k: 'chuong', so: 20, ten: 'Đi hết 1 chương cốt truyện' }
+    { k: 'chuong', so: 20, ten: 'Đi hết 1 phần cốt truyện' }
   ],
   // 5 bậc, tỉ lệ cơ bản (tổng 100). Đổi số ở đây thì bảng tỉ lệ trong game và phép kiểm tự theo.
   bac: [

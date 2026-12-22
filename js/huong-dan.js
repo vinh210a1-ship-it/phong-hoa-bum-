@@ -5,7 +5,7 @@
    Hai phần:
      1. Bài mở đầu đi qua ba phòng: một phản ứng ở lab → một món ghép nhanh ở Xưởng → đưa thầy uống.
      2. Thứ hay ho chưa đụng tới (Sách Thuốc, Sổ tay, bản đồ...): mỗi lúc một dấu, bấm vào là hết.
-   Cốt truyện đang chạy thì phần 2 nhường. Người đã chơi từ trước không bị nhắc; muốn xem thì mở lại trong Sổ tay.
+   Cốt truyện đang chạy thì dấu chỉ theo truyện, phần 2 nhường. Người đã chơi từ trước không bị nhắc; muốn xem thì mở lại trong Sổ tay.
    Mỗi lúc chỉ có một dấu. Lưu ở phb:huong-dan. Lớp CSS tiền tố hd-. */
 window.HuongDan = (() => {
   const $ = (id) => document.getElementById(id);
@@ -15,12 +15,12 @@ window.HuongDan = (() => {
   const CHAN = 45000; // một dấu ở phần 2 hiện đủ chừng này mà không ai bấm thì thôi, khỏi nhắc
 
   /* ---------- trạng thái ---------- */
-  const moi = () => ({ v: 1, tat: false, da: {}, thay: {} });
+  const moi = () => ({ v: 1, tat: false, lai: false, da: {}, thay: {} }); // lai: người chơi tự bấm mở lại từ Sổ tay
   function doc() {
     let o; try { o = JSON.parse(localStorage.getItem('phb:huong-dan')); } catch (e) { /* hỏng thì làm mới */ }
     const s = moi();
     if (o && typeof o === 'object') {
-      s.tat = !!o.tat;
+      s.tat = !!o.tat; s.lai = !!o.lai;
       for (const k of ['da', 'thay']) if (o[k] && typeof o[k] === 'object') s[k] = { ...o[k] };
       return s;
     }
@@ -61,7 +61,7 @@ window.HuongDan = (() => {
     if (chon) { if (chon === nl(a)) c = b; else if (chon !== nl(b)) return null; } // đang tự thử cặp khác thì để yên
     return { id: 'nl-' + c, el: nl(c), chu: (chon ? 'Rồi chạm ' : 'Chạm ') + Phong.NL[c].ten };
   }
-  const coThuoc = () => Phong.TUI.find((m) => m.thuoc);
+  const coThuoc = () => Phong.TUI.find((m) => THUOC[m.thuoc] && m.thuoc !== 'dauPhuSuong' && !THUOC[m.thuoc].bom); // đừng mời thầy uống chai để phủ đồng hồ
   function thay() {
     if (Phong.phong !== 'gs') return khoMo('khoXuong') ? nutXong('khoXuong') : cua('gs', 'Đem thuốc sang cho thầy');
     const m = coThuoc();
@@ -78,18 +78,24 @@ window.HuongDan = (() => {
   ];
   let doiUong = 0; // vừa đưa thuốc: chờ uống xong mới báo tới, đừng chỉ tiếp
   const truyen = () => (window.Truyen ? window.Truyen.buoc() : 'cho');
+  // Truyện đang chạy: chỉ phòng cần tới và chỗ bắt đầu, còn câu đố để người chơi tự giải
+  function theoTruyen(tr) {
+    const ph = Phong.phong, o = (x) => ({ ...x, sau: true });
+    if (tr === 'gs') return ph === 'gs' ? null : o(cua('gs', 'Thầy vừa kêu lên, sang xem!'));
+    if (tr === 'lab') return ph !== 'lab' ? o(cua('lab', 'Về lab hỏi mấy cái đinh')) : S.thay.chi || document.body.classList.contains('kho-mo') ? null : { id: 'chi', el: $('nChiToi'), chu: 'Bí thì bấm đây', khac: true };
+    if (tr === 'xuong') return ph !== 'xuong' ? o(cua('xuong')) : S.da.che || khoMo('khoXuong') ? null : { id: 'tuX', el: $('nTuKhoX'), chu: 'Mở tủ nguyên liệu' };
+    if (tr === 'dung') return ph !== 'gs' ? (khoMo('khoXuong') ? nutXong('khoXuong') : o(cua('gs', 'Đem chai về phủ đồng hồ'))) : { id: 'chai', el: document.querySelector('.tr-chai'), chu: 'Phủ giúp thầy nhé', sau: true };
+    return null;
+  }
   function buoc() {
     if (S.tat || performance.now() < doiUong) return null;
     const tr = truyen(), dangTruyen = tr !== 'cho' && tr !== 'xong';
-    if (!dangTruyen) {
+    if (!dangTruyen || S.lai) {
       if (!S.da.pu) return lab();
       if (!S.da.dua) return S.da.che && coThuoc() ? thay() : xuong();
-      if (P.G.khamPha.size < CAN_PU && Phong.phong !== 'lab') return { ...cua('lab', `Tìm thêm ${CAN_PU - P.G.khamPha.size} phản ứng nữa, chuyện lạ sẽ tới`), sau: true };
-    } else {
-      // truyện đang dẫn đường; chỉ đỡ người chưa từng mở tủ ở Xưởng
-      if (tr === 'xuong' && !S.da.che && Phong.phong === 'xuong' && !khoMo('khoXuong')) return { id: 'tuX', el: $('nTuKhoX'), chu: 'Mở tủ nguyên liệu' };
-      return null;
     }
+    if (dangTruyen) return theoTruyen(tr);
+    if (P.G.khamPha.size < CAN_PU && Phong.phong !== 'lab') return { ...cua('lab', `Tìm thêm ${CAN_PU - P.G.khamPha.size} phản ứng nữa, chuyện lạ sẽ tới`), sau: true };
     if (document.body.classList.contains('kho-mo')) return null;
     const k = KHAC.find((x) => !S.thay[x.id] && (!x.p || x.p === Phong.phong) && (!x.khi || x.khi()));
     return k ? { id: k.id, el: k.el(), chu: k.chu, vung: k.vung, khac: true } : null;
@@ -113,22 +119,31 @@ window.HuongDan = (() => {
     }
     return false;
   }
-  let dang = null, khoa = '', cuon = '', lauTu = 0;
+  let dang = null, khoa = '', cuon = '', lauTu = 0, nhuong = 0, cho = null; // cho: chỗ đứng của dấu; đích tự nhún vài px thì dấu đứng yên, khỏi giật
   function dat() {
     const el = dang && dang.el, r = el && el.isConnected && $('manDau').hidden ? el.getBoundingClientRect() : null;
     if (!r || !r.width || !lo(el, r)) { dau.hidden = true; return false; }
     dau.hidden = false;
     const W = innerWidth, duoi = r.top < 96, x = Math.min(W - 28, Math.max(28, r.left + r.width / 2));
     const y = duoi ? r.bottom + 2 : r.top + Math.min(10, r.height * 0.12);
+    if (!cho || cho.el !== el || Math.hypot(cho.x - x, cho.y - y) > 14) cho = { el, x, y };
     dau.classList.toggle('hd-duoi', duoi);
-    dau.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
-    const w = chuEl.offsetWidth, l = Math.min(W - 8 - w, Math.max(8, x - w / 2));
-    chuEl.style.left = Math.round(l - x) + 'px';
+    dau.style.transform = `translate(${Math.round(cho.x)}px, ${Math.round(cho.y)}px)`;
+    const w = chuEl.offsetWidth, l = Math.min(W - 8 - w, Math.max(8, cho.x - w / 2));
+    chuEl.style.left = Math.round(l - cho.x) + 'px';
+    if (deLen()) nhuong = performance.now() + 700; // khung kia vừa tắt thì chờ yên hẳn, khỏi nhấp nháy
+    if (performance.now() < nhuong) { dau.hidden = true; return false; }
     return true;
   }
-  const dangNoi = () => Phong.phong === 'gs' && ['gsLoi', 'likoLoi'].some((id) => $(id) && $(id).classList.contains('hien'));
+  // Dấu nhường mọi khung chữ khác: đang chồng lên lời nói hay thông báo thì ẩn, khung kia tắt thì hiện lại
+  function deLen() {
+    if (document.querySelector('.chuyen, .st-kp, .hu-lop')) return true; // cửa đang đóng mở, màn khám phá
+    const o = [chuEl, dau.querySelector('.hd-ghim')].map((x) => x.getBoundingClientRect());
+    return [...document.querySelectorAll('.loi.hien, .loi-nho.hien, #toast > div, .bang-bao, .tr-nhat')].some((e) => { const r = e.getBoundingClientRect(); return o.some((q) => q.left < r.right && r.left < q.right && q.top < r.bottom && r.top < q.bottom); });
+  }
+  const dangNoi = () => Phong.phong === 'gs' && LuotLoi.dangNoi;
   function nhip() {
-    let b = buoc(); if (b && (b.sau || b.khac) && dangNoi()) b = null; // chờ thầy và Liko nói xong, đừng đè lên lời
+    let b = buoc(); if (b && (b.sau || b.khac || b.id.startsWith('cua-')) && dangNoi()) b = null; // chờ thầy và Liko nói xong, đừng đè lên lời
     dang = b;
     const k = b ? b.id + '|' + b.chu : '';
     if (k !== khoa) {
@@ -156,7 +171,7 @@ window.HuongDan = (() => {
     if (m === 'dua' && S.da.pu && !S.tat) setTimeout(() => P.toast('Thế là bạn đã biết cả ba phòng. Giờ cứ tự do quậy!', 4500), 3000);
   }
   function tat() { S.tat = true; luu(); capNut(); nhip(); P.toast('Đã tắt hướng dẫn. Muốn xem lại: Sổ tay → Hướng dẫn.', 4000); }
-  function choiLai() { S = moi(); luu(); capNut(); if (window.Kho) window.Kho.dong(); if (Phong.phong !== 'lab') Phong.diToi('lab'); nhip(); }
+  function choiLai() { S = moi(); S.lai = true; luu(); capNut(); if (window.Kho) window.Kho.dong(); if (Phong.phong !== 'lab') Phong.diToi('lab'); nhip(); }
   function xoa() { S = moi(); luu(); capNut(); }
 
   /* ---------- mục trong Sổ tay ---------- */

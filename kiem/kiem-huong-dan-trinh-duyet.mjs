@@ -71,9 +71,9 @@ async function nguoiMoi(w, h) {
     }
   }
   await p.evaluate(() => { Truyen.xoa(); Phong.diToi('lab'); });
-  // đủ 5 phản ứng: truyện dẫn, dấu nhường
+  // đủ 5 phản ứng: dấu chỉ theo truyện
   await p.evaluate(() => { PHAN_UNG.slice(0, 8).forEach((x) => __phb.G.khamPha.add(x.id)); __phb.luu(); HuongDan.nhip(); });
-  kiem(await p.evaluate(() => Truyen.buoc() === 'gs' && HuongDan.buoc() === null), `${ten}: truyện bắt đầu mà dấu không nhường`);
+  kiem(await p.evaluate(() => Truyen.buoc() === 'gs' && HuongDan.buoc().id === 'cua-gs'), `${ten}: truyện bắt đầu mà dấu không chỉ sang phòng thầy`);
   await p.context().close();
 }
 async function lacDuong() {

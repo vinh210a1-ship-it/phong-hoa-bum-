@@ -126,3 +126,7 @@ html[data-tr-buoc="lab"] .lo:is([data-id="dinhsat"], [data-id="bunhi"]) .chai { 
   .tr-dau { gap: 12px; } .tr-dau .tr-huy { width: 70px; height: 70px; } .tr-dau .tr-cau { font-size: 21px; } .tr-ds { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .tr-lop, .tr-tiep, .tr-the, .tr-giua .tr-huy, .tr-bong, .tr-chai, .tr-ngan .tr-not, .cua-phong.tr-day-ne::after, html[data-tr-buoc="dung"] [data-dv="dongho"] > circle:first-child { animation: none; } }
+/* Phát lượt lời (js/luot-loi.js): bấm vào khung lời để qua nhanh; thông báo né xuống dưới bảng nhiệm vụ */
+:is(.gs-loi, .lk-loi).hien { pointer-events: auto; cursor: pointer; }
+body:has(.bang-bao) #toast { top: 150px; }
+body:has(.st-kp) #toast, body:has(:is(.st-kp, #manThe:not([hidden]))) .tr-nhat { visibility: hidden; }

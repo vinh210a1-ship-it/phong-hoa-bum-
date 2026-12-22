@@ -1,6 +1,7 @@
 /* PHÒNG HÓA BÙM! — LỚP CỐT TRUYỆN (nạp sau ghep-nhanh.js, trước thu-ngau-bien.js; lời và dữ liệu ở du-lieu-9.js)
    window.Truyen = { vao, vaoGS, su, viecLab, soChuong, moSo, choiLai, xoa, dien, S }
-   Chương 1 đi qua ba phòng, mỗi bước một giá trị S.b:
+   Mỗi phản diện là một chương (vinh chốt 22/12); chương chia thành nhiều phần (mảng ARC1.chuong, tên khóa giữ nguyên cho bản lưu cũ).
+   Phần 1 đi qua ba phòng, mỗi bước một giá trị S.b:
      cho   = chưa bắt đầu (đợi tìm đủ ARC1.canPU phản ứng)
      lab   = đã thấy đồng hồ rỉ, đang tìm vì sao sắt rỉ (phản ứng dinh-ri và dinh-dau)
      xuong = đã hiểu, cần chế Dầu Phủ Sương; có chai trong túi thì coi như bước "dung" (tính từ túi, không lưu)
@@ -41,17 +42,17 @@ window.Truyen = (() => {
   function ranh(o = {}) {
     const G = P.G;
     if (ban || !$('manDau').hidden || G.dangChay || G.suCo || !$('manThe').hidden || !$('manGram').hidden) return false;
-    if (document.querySelector('.st-kp')) return false;
+    if (document.querySelector('.st-kp, .tr-nhat, #loi.hien, #xLoi.hien') || (Phong.phong === 'gs' && LuotLoi.dangNoi)) return false; // thầy, Liko nói xong đã
     if (!o.kho && document.body.classList.contains('kho-mo')) return false;
     return !o.phong || Phong.phong === o.phong;
   }
   const henCho = {};
   // Mỗi khóa chỉ một lượt chờ. Rời phòng thì bỏ, lần sau vào lại sẽ hẹn lại.
   function choRanh(khoa, fn, o = {}) {
-    clearInterval(henCho[khoa]);
+    clearInterval(henCho[khoa]); let yen = 0; // phải rảnh liền 4 nhịp (~1 giây): thầy hay nói thêm một câu ngay sau khi đóng thẻ
     henCho[khoa] = setInterval(() => {
       if (o.phong && Phong.phong !== o.phong) { clearInterval(henCho[khoa]); return; }
-      if (!ranh(o)) return;
+      yen = ranh(o) ? yen + 1 : 0; if (yen < 4) return;
       clearInterval(henCho[khoa]); fn();
     }, 260);
   }
@@ -89,7 +90,7 @@ window.Truyen = (() => {
   // Diễn một danh sách câu. Bấm, Space, Enter: hiện hết câu rồi sang câu sau. Trả Promise khi xong.
   function dien(ds) {
     if (ban) return Promise.resolve(false);
-    ban = true; dungMat();
+    ban = true; dungMat(); LuotLoi.xoa();
     const truoc = document.activeElement;
     const chuEl = $('trChu'), tenEl = $('trTen'), giua = $('trGiua');
     lop.hidden = false; document.body.classList.add('tr-mo');
@@ -167,7 +168,7 @@ window.Truyen = (() => {
   function dungDoVat() {
     veRi();
     const kinh = svg.lastElementChild; // lớp tối viền phòng, đồ mới phải nằm dưới nó
-    // hộp nhạc trên kệ nhỏ dưới đồng hồ; biển tên bị rỉ che (để dành chương 2)
+    // hộp nhạc trên kệ nhỏ dưới đồng hồ; biển tên bị rỉ che (để dành phần 2)
     const hn = nhom(`<g transform="translate(0 -18)"><rect x="428" y="222" width="84" height="6" rx="1" fill="#4a2e18" stroke="#120a05"/><path d="M438 228l7 8M502 228l-7 8" stroke="#2a1a0e" stroke-width="3"/>
 <g class="tr-hn-than"><path d="M442 204L446 184H494L498 204Z" fill="#5a2416" stroke="#1e0a05" stroke-width="1.4"/><path d="M447.5 201L450.5 187H489.5L492.5 201Z" fill="none" stroke="url(#vang)" stroke-width="1.1"/><path d="M462 197q8-9 16 0M470 190v9" fill="none" stroke="#e2c47e" stroke-width="1.2" stroke-linecap="round"/>
 <rect x="440" y="203" width="60" height="19" rx="1.5" fill="#6e2e1c" stroke="#1e0a05" stroke-width="1.4"/><path d="M441 206H499" stroke="rgba(255,220,180,.55)" stroke-width="1"/><path d="M445 208v10M495 208v10" stroke="url(#vang)" stroke-width="2"/>
@@ -263,12 +264,12 @@ window.Truyen = (() => {
     const v = C.viec[b], n = v ? Math.min(S.goi[b] || 0, v.goiY.length) : 0, gia = v && v.goiY[n] ? ARC1.giaGoiY[n] : 0;
     const viec = v ? `<div class="tr-viec"><small>Việc đang làm</small><b>${esc(v.chu)}</b>${v.goiY.slice(0, n).map((g) => `<p>${esc(g)}</p>`).join('')}
 <div class="tr-hang">${gia ? `<button class="nut" data-tr-goi ${P.G.diem < gia ? 'aria-disabled="true"' : ''}>Gợi ý ${n + 1}/${v.goiY.length} · ${gia} Điểm lab</button>` : ''}${Phong.phong !== v.phong ? `<button class="nut" data-tr-di>Tới ${TEN_PHONG[v.phong]}</button>` : ''}</div></div>`
-      : '<div class="tr-viec"><small>Mới biết một nửa</small><b>Ông ấy ghét tiếng tích tắc. Còn ai đã lau chiếc hộp nhạc?</b><p>Chuyện còn tiếp ở chương 2.</p></div>';
+      : '<div class="tr-viec"><small>Mới biết một nửa</small><b>Ông ấy ghét tiếng tích tắc. Còn ai đã lau chiếc hộp nhạc?</b><p>Chuyện còn tiếp ở phần 2.</p></div>';
     const moDau = b === 'gs';
-    const o = hop(`<h2>Sổ câu hỏi</h2><small class="tr-arc">${esc(ARC1.ten)} · Chương ${C.so}: ${esc(C.ten)}</small>
+    const o = hop(`<h2>Sổ câu hỏi</h2><small class="tr-arc">Chương ${ARC1.so}: ${esc(ARC1.ten)} · Phần ${C.so}: ${esc(C.ten)}</small>
 <div class="tr-dau">${hoiSVG(b === 'xong' ? 1 : 0)}<p class="tr-cau">${moDau ? 'Có tiếng thầy kêu lên...' : esc(C.hoi)}</p></div>
 ${viec}${moDau ? '' : `<ul class="tr-ds">${oManhMoi()}</ul>`}
-<div class="hang-nut">${b === 'xong' || admin() ? '<button class="nut" data-tr-lai>Chơi lại chương 1</button>' : ''}<button class="tron" data-tr-dong>Đóng</button></div>`);
+<div class="hang-nut">${b === 'xong' || admin() ? '<button class="nut" data-tr-lai>Chơi lại phần 1</button>' : ''}<button class="tron" data-tr-dong>Đóng</button></div>`);
     const g = o.h.querySelector('[data-tr-goi]');
     if (g) g.onclick = () => { if (P.G.diem < gia) { P.toast(`Cần ${gia} Điểm lab, bạn có ${P.G.diem}. Tìm thêm phản ứng để có điểm.`); return; } P.G.diem -= gia; P.luu(); P.capNhatSo(); S.goi[b] = n + 1; luu(); am('giay'); moSo(); };
     const d = o.h.querySelector('[data-tr-di]'); if (d) d.onclick = () => { o.dong(); if (window.Kho) window.Kho.dong(); Phong.diToi(v.phong); };
@@ -276,7 +277,7 @@ ${viec}${moDau ? '' : `<ul class="tr-ds">${oManhMoi()}</ul>`}
   }
   function ketChuong(lanDau) {
     am('khamPha');
-    const o = hop(`<small class="tr-arc">${esc(ARC1.ten)}</small><h2>Hết chương ${C.so}</h2><div class="tr-dau">${hoiSVG(1)}<p class="tr-cau">${esc(C.hoi)}</p></div>
+    const o = hop(`<small class="tr-arc">Chương ${ARC1.so}: ${esc(ARC1.ten)}</small><h2>Hết phần ${C.so}</h2><div class="tr-dau">${hoiSVG(1)}<p class="tr-cau">${esc(C.hoi)}</p></div>
 <p>Ông ấy ghét tiếng tích tắc, cái đó bạn biết rồi. Nhưng ai đã lau chiếc hộp nhạc?</p>
 ${lanDau ? `<p class="tr-thuong"><i class="tr-rang" aria-hidden="true"></i><b>+${C.banhRang}</b> bánh răng đồng cho Tủ Ngẫu Biến</p>` : ''}
 <div class="hang-nut"><button class="nut" data-tr-so>Xem Sổ câu hỏi</button><button class="tron" data-tr-dong>Đóng</button></div>`, 'tr-ket');
@@ -331,11 +332,11 @@ ${lanDau ? `<p class="tr-thuong"><i class="tr-rang" aria-hidden="true"></i><b>+$
     const b = buoc();
     if (b === 'gs') {
       const banDo = !window.BanDo || window.BanDo.S.truyen.gt; // lần đầu vào phòng thì nhường chuyện tấm bản đồ kể trước
-      setTimeout(() => choRanh('mo', batDau, { phong: 'gs' }), banDo ? 700 : 10500);
+      setTimeout(() => choRanh('mo', batDau, { phong: 'gs' }), banDo ? 700 : 2500);
       return !!banDo;
     }
     const n = ARC1.noiCho[b]; if (!n) return false;
-    setTimeout(() => { if (Phong.phong === 'gs' && !ban) Phong.noiGS(...n); }, 350);
+    setTimeout(() => { if (Phong.phong === 'gs' && !ban) Phong.noiGS(...n, { cho: true }); }, 350);
     return true;
   }
   function vao(p) {

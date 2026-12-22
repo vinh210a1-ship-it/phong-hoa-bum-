@@ -21,7 +21,7 @@
     const i = chon(pool); G.ganDay[nhom] = [i, ...cu].slice(0, Math.max(1, Math.floor(ds.length / 2)));
     return i;
   }
-  function toast(t, ms = 2600) { const d = document.createElement('div'); d.textContent = t; $('toast').appendChild(d); setTimeout(() => d.remove(), ms); }
+  const toast = (t, ms) => LuotLoi.thongBao(t, ms);
   const cho = (ms) => new Promise((r) => setTimeout(r, ms));
   function choHieuUng(giay) { // chờ theo thời gian hiệu ứng (tôn trọng quay chậm)
     const dich = Canh.tg + giay;

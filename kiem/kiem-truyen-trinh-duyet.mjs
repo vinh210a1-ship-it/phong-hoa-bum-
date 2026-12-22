@@ -1,4 +1,4 @@
-// Phép kiểm trên trình duyệt: đi hết chương 1 của cốt truyện (js/truyen.js), ở 1280 và 390 px.
+// Phép kiểm trên trình duyệt: đi hết phần 1 (chương 1) của cốt truyện (js/truyen.js), ở 1280 và 390 px.
 //   A. người mới: 5 phản ứng → thầy gọi → danh thiếp → hai cái đinh → chế Dầu Phủ Sương → kéo chai lên đồng hồ → +20 bánh răng
 //   B. tiến độ cũ (đã có phb:* từ trước, chưa có phb:arc1): vào phòng thầy là truyện bắt đầu, không mất gì
 //   C. tải lại trang giữa chừng, chơi lại chương (không cộng thưởng lần hai), dữ liệu lưu hỏng, bấm "Bỏ qua"
@@ -121,4 +121,4 @@ async function D() {
 }
 await Promise.all([A(1280, 800), A(390, 844), B(), D()].map((x) => x.catch((e) => loi.push('DỪNG: ' + e.message.split('\n').slice(0, 3).join(' | ')))));
 await b.close();
-if (loi.length) { console.log('LỖI:\n' + [...new Set(loi)].join('\n')); process.exit(1); } else console.log('Chương 1: người mới (1280 và 390 px), tiến độ cũ, tải lại, chơi lại, lưu hỏng. ĐẠT');
+if (loi.length) { console.log('LỖI:\n' + [...new Set(loi)].join('\n')); process.exit(1); } else console.log('Truyện chương 1, phần 1: người mới (1280 và 390 px), tiến độ cũ, tải lại, chơi lại, lưu hỏng. ĐẠT');
