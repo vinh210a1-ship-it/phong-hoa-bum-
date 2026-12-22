@@ -139,6 +139,7 @@ window.CheTao = (() => {
   /* ---------- ghi sự kiện từ các phòng ---------- */
   function su(k, v) {
     if (window.Truyen) window.Truyen.su(k, v);
+    if (window.HuongDan) window.HuongDan.su(k, v);
     switch (k) {
       case 'dauSao': D.dauSao=Math.max(D.dauSao||0,v); break;
       case 'khaoSat': D.khaoSat=Math.max(D.khaoSat||0,v);break;

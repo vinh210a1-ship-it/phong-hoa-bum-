@@ -406,7 +406,7 @@ ${BO_DONG_CO.map((b) => { const ds = DONG_CO.filter((d) => d.bo === b.id); retur
     else if (thu > st.daBao) {
       const dauTien = !st.gioiThieu;
       st.daBao = thu; if (dauTien) st.gioiThieu = true; luu();
-      if (dauTien && P && P.toast) P.toast('Bạn vừa nhận bánh răng đồng! Đem mở thư ở Tủ Ngẫu Biến trong phòng thầy.', 6000);
+      if (dauTien && P && P.toast && !(window.HuongDan && window.HuongDan.dangDay())) P.toast('Bạn vừa nhận bánh răng đồng! Đem mở thư ở Tủ Ngẫu Biến trong phòng thầy.', 6000);
     }
     capNhatChip(); if (lop && !lop.hidden) capNhat();
   }
