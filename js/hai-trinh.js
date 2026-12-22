@@ -251,10 +251,13 @@ window.taoHaiTrinh = function (surface, input, id, options) {
     keys.clear();
   }
   reset();
+  const viewport = { w: 0, h: 0 };
   function resize() {
     const w = surface.clientWidth,
       h = surface.clientHeight;
     if (!w || !h) return;
+    viewport.w = w;
+    viewport.h = h;
     const ratio = Math.min(
       devicePixelRatio,
       low ? 1 : 1.25,
@@ -469,12 +472,14 @@ window.taoHaiTrinh = function (surface, input, id, options) {
       Math.max(0, 1 - near / 85),
       Math.round(rise),
     );
+    // Riêng Vịnh HD dùng lại đàn cá và cá đuối của cảnh cũ. Các vùng khác tự vẽ sinh vật.
+    if (id === 0) animals?.update(sec, cam, flight, school);
+    challenge.update(dt);
+    if (high?.draw(cam, options.slow ? dt * .24 : dt, dark ? "dem" : daylight, challenge.lit, viewport, challenge)) return;
     changeLight(dt);
     sky?.update(sec, sun, colors, id === 2 ? 1.8 : 1);
-    animals?.update(sec, cam, flight, school);
+    if (id !== 0) animals?.update(sec, cam, flight, school);
     drift.material.uniforms.time.value = sec;
-    challenge.update(dt);
-    if (high?.draw(cam,options.slow ? dt*.24 : dt,dark?"dem":daylight,challenge.lit,challenge)) return;
     marker.visible=true;
     if(actors.parent!==scene) scene.add(actors);
     water.update(sec);

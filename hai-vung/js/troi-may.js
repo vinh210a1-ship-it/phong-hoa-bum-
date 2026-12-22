@@ -107,7 +107,7 @@ export function taoKhongTrung(scene, low) {
  }`,
     }),
   );
-  dome.renderOrder = -200;
+  dome.renderOrder = 1000; // Vẽ trời sau vật thể đục để bỏ qua phần bị che.
   scene.add(dome);
   const maps = Array.from({ length: low ? 2 : 4 }, (_, i) => cumMay(102 + i * 17));
   const clouds = [];

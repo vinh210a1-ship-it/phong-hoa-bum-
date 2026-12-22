@@ -595,19 +595,7 @@ window.taoVinhCao = function (input, low, signal, actors, marker) {
     datCheDo('hoangHon');
     tienDo('Đang chuẩn bị ánh sáng và vật liệu…');
     await nghi();
-    // Dùng đúng đích HDR của khung thật để không biên dịch thêm một bộ shader cho màn hình.
-    if (renderer.extensions.has('KHR_parallel_shader_compile')) {
-      const target = renderer.getRenderTarget();
-      let compiling;
-      try {
-        renderer.setRenderTarget(hauKy.composer.readBuffer);
-        compiling = renderer.compileAsync(canh, camera);
-      } finally {
-        renderer.setRenderTarget(target);
-      }
-      await compiling;
-      signal.throwIfAborted();
-    }
+    await hauKy.chuanBi(signal);
     return true;
   }
 
@@ -823,15 +811,15 @@ window.taoVinhCao = function (input, low, signal, actors, marker) {
     get land() {
       return ready ? rocks : null;
     },
-    draw(cam, dt, mode) {
+    draw(cam, dt, mode, _progress, viewport) {
       if (!ready) return false;
       // Giữ số nguồn sáng cố định để tránh biên dịch lại khi nhặt mẫu.
       for (const child of tinhThe.children) {
         if (child.isLight) child.intensity = marker.parent === actors ? 60 : 0;
         else child.visible = marker.parent === actors;
       }
-      if (width !== input.clientWidth || height !== input.clientHeight || dpr !== devicePixelRatio)
-        resize(input.clientWidth, input.clientHeight);
+      if (width !== viewport.w || height !== viewport.h || dpr !== devicePixelRatio)
+        resize(viewport.w, viewport.h);
       if (cheDo !== mode) {
         datCheDo(mode);
         checked = false;

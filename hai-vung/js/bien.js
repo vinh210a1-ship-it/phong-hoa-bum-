@@ -36,7 +36,7 @@ export function taoBien(scene, low) {
  }`,
     }),
   );
-  sky.renderOrder = -200;
+  sky.renderOrder = 1000; // Vẽ trời sau vật thể đục để bỏ qua phần bị che.
   scene.add(sky);
   // Từng dải nắng nghiêng qua các tầng nước.
   const rays = new T.Group();

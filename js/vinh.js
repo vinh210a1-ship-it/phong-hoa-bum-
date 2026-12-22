@@ -766,13 +766,20 @@
     ctx.restore();
     ctx.restore();
   }
+  let overlayDirty = false;
   function draw(now) {
     if (!bay.open) return;
     frame = requestAnimationFrame(draw);
-    if (now - last < (slow.matches ? 65 : 15)) return;
+    // 3D theo nhịp làm mới màn hình. Giữ chế độ giảm chuyển động và nhịp tranh dự phòng.
+    if (slow.matches ? now - last < 65 : !engine && now - last < 15) return;
     last = now;
     t = (now - start) / 1000;
-    ctx.clearRect(0, 0, W, H);
+    // Khi kính trong suốt không cần xóa và gửi lại cả canvas. Xóa lần cuối khi hiệu ứng tắt.
+    while (waves.length && t - waves[0][2] > 1.6) waves.shift();
+    const starsVisible = found.length > 1 && (found.length < 4 || t - flight < 1.1);
+    const drawOverlay = !engine || waves.length > 0 || starsVisible;
+    if (overlayDirty || drawOverlay) ctx.clearRect(0, 0, W, H);
+    overlayDirty = drawOverlay;
     if (engine) {
       engine.draw(
         now,
@@ -790,7 +797,8 @@
       beat.classList.toggle("on", slow.matches || dist < 0.52);
       beat.querySelector("i").style.transform =
         "scale(" + (slow.matches ? 1 : 0.82 + dist * 0.58) + ")";
-      beat.querySelector("b").textContent = score + " / 3";
+      const counter = beat.querySelector("b");
+      if (counter.textContent !== score + " / 3") counter.textContent = score + " / 3";
       if (beatIndex !== k && dist < 0.48) {
         beatIndex = k;
         if (!document.hidden) AmThanh.tiengVinh(392);
@@ -798,7 +806,7 @@
     }
     if (!engine && (stage >= 2 || school >= 0))
       fish(slow.matches ? 3 : t - school);
-    if (found.length > 1 && (found.length < 4 || t - flight < 1.1)) {
+    if (starsVisible) {
       ctx.strokeStyle = "#fff7ca";
       ctx.beginPath();
       for (let i of found) ctx.lineTo(stars[i][0] * W, stars[i][1] * H);

@@ -109,9 +109,9 @@ window.taoHaiVung = function (input, low, signal, actors, marker, id) {
   try {
     if (!measure) preset = Math.max(0, levels.indexOf(localStorage.getItem('vinh:do-net')));
   } catch {}
-  function resize() {
-    w = input.clientWidth;
-    h = input.clientHeight;
+  function resize(width = input.clientWidth, height = input.clientHeight) {
+    w = width;
+    h = height;
     dpr = devicePixelRatio;
     if (!w || !h) return;
     const scale = preset === 1 ? 2 : preset === 2 ? 0.8 : lite ? 1 : Math.min(1.5, Math.max(dpr, 1));
@@ -175,7 +175,7 @@ window.taoHaiVung = function (input, low, signal, actors, marker, id) {
     detail = deep ? taoRan(scene, lite) : taoTauBay(scene, lite);
     guide = taoMoc(scene, deep, lite);
     if (high && renderer.extensions.has('EXT_color_buffer_float')) {
-      const target = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 });
+      const target = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4, resolveDepthBuffer: false });
       composer = new EffectComposer(renderer, target);
       composer.addPass(new RenderPass(scene, cam));
       bloom = new UnrealBloomPass(new T.Vector2(1, 1), 0.29, 0.4, 1.05);
@@ -183,6 +183,18 @@ window.taoHaiVung = function (input, low, signal, actors, marker, id) {
       composer.addPass(new OutputPass());
     }
     await wait();
+    if (renderer.extensions.has('KHR_parallel_shader_compile')) {
+      const previous = renderer.getRenderTarget();
+      let compiling;
+      try {
+        if (composer) renderer.setRenderTarget(composer.readBuffer);
+        compiling = renderer.compileAsync(scene, cam);
+      } finally {
+        renderer.setRenderTarget(previous);
+      }
+      await compiling;
+      signal.throwIfAborted();
+    }
     resize();
     ready = true;
     if (params.has('thamquan')) {
@@ -237,10 +249,10 @@ window.taoHaiVung = function (input, low, signal, actors, marker, id) {
     get land() {
       return ready ? blocks : null;
     },
-    draw(camera, dt, m, progress, challenge) {
+    draw(camera, dt, m, progress, viewport, challenge) {
       if (!ready) return false;
       try {
-        if (w !== input.clientWidth || h !== input.clientHeight || dpr !== devicePixelRatio) resize();
+        if (w !== viewport.w || h !== viewport.h || dpr !== devicePixelRatio) resize(viewport.w, viewport.h);
         if (m !== mode) lighting(m);
         time += dt;
         cam.position.copy(camera.position);
@@ -258,7 +270,8 @@ window.taoHaiVung = function (input, low, signal, actors, marker, id) {
         life(time, night, progress === 2);
         detail(time, night);
         guide(time, night, marker, marker.parent !== actors, challenge);
-        controls.style.display = !measure && bay.classList.contains('clear') ? 'none' : 'flex';
+        const display = !measure && bay.classList.contains('clear') ? 'none' : 'flex';
+        if (controls.style.display !== display) controls.style.display = display;
         if (composer) composer.render(dt);
         else renderer.render(scene, cam);
         const now = performance.now();
