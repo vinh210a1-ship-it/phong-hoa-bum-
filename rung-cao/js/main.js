@@ -671,19 +671,23 @@ window.taoRungCao = function (input, low, signal, actors, marker) {
     const veNuoc = nuoc.onBeforeRender;
     const pCu = new THREE.Vector3(),
       qCu = new THREE.Quaternion();
-    let lan = -1,
-      cach = 0;
+    let lan = -1, lanVe = -1, daBoQua = false;
     nuoc.onBeforeRender = function (...args) {
-      if (
-        lan === lanDoi &&
-        pCu.distanceToSquared(camera.position) < 1e-7 &&
-        1 - Math.abs(qCu.dot(camera.quaternion)) < 1e-8 &&
-        ++cach < (THAP ? 5 : 3)
-      )
-        return;
+      // Sóng vẫn chạy từng khung. Giới hạn nhịp cập nhật hình phản chiếu đứng yên.
+      // Bay chậm chỉ dùng lại ảnh một khung. Luôn vẽ lại khi xoay nhanh hoặc đổi sáng.
+      const d2 = pCu.distanceToSquared(camera.position);
+      const angle = 1 - Math.abs(qCu.dot(camera.quaternion));
+      if (lan === lanDoi && preset !== 1) {
+        if (d2 < 1e-7 && angle < 1e-8 && tCanh - lanVe < (THAP ? 1 / 12 : 1 / 24)) return;
+        if (!daBoQua && d2 < 0.36 && angle < 0.0001 && tCanh - lanVe < 0.034) {
+          daBoQua = true;
+          return;
+        }
+      }
       pCu.copy(camera.position);
       qCu.copy(camera.quaternion);
-      cach = 0;
+      lanVe = tCanh;
+      daBoQua = false;
       lan = lanDoi;
       nen.reflect(() => veNuoc.apply(this, args));
     };
@@ -777,7 +781,7 @@ window.taoRungCao = function (input, low, signal, actors, marker) {
     datCheDo('hoangHon');
     tienDo('Đang biên dịch shader…', 0.97);
     await nghi();
-    renderer.compile(canh, camera);
+    await hauKy.chuanBi(signal);
     return true;
   }
 
@@ -1022,7 +1026,7 @@ window.taoRungCao = function (input, low, signal, actors, marker) {
     get land() {
       return ready ? rocks : null;
     },
-    draw(cam, dt, mode, progress) {
+    draw(cam, dt, mode, progress, viewport) {
       if (!ready) return false;
       soDom = progress;
       const hide = !measure && !!bay?.classList.contains('clear');
@@ -1030,8 +1034,8 @@ window.taoRungCao = function (input, low, signal, actors, marker) {
         controls.hidden = hide;
         controls.style.display = hide ? 'none' : 'flex';
       }
-      if (width !== input.clientWidth || height !== input.clientHeight || dpr !== devicePixelRatio)
-        resize(input.clientWidth, input.clientHeight);
+      if (width !== viewport.w || height !== viewport.h || dpr !== devicePixelRatio)
+        resize(viewport.w, viewport.h);
       if (cheDo !== mode) {
         datCheDo(mode);
         checked = false;
