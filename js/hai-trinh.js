@@ -244,7 +244,7 @@ window.taoHaiTrinh = function (surface, input, id, options) {
   function reset() {
     pos.copy(home);
     vel.set(0, 0, 0);
-    pitch = pitchAim = [0.055, 0.07, 0.02, 0.065][id];
+    pitch = pitchAim = [0.055, location.search.includes("rung=classic") ? 0.07 : 0.103, 0.02, 0.065][id];
     yaw = yawAim = 0;
     keys.clear();
   }
@@ -333,17 +333,19 @@ window.taoHaiTrinh = function (surface, input, id, options) {
     on(b, "lostpointercapture", () => keys.delete(b.dataset.key));
   }
   let high, daylight = "hoangHon";
-  if (id === 0 && !location.search.includes("vinh=classic")) {
+  const hdName = id === 0 ? "taoVinhCao" : "taoRungCao";
+  if ((id === 0 && !location.search.includes("vinh=classic")) ||
+      (id === 1 && !location.search.includes("rung=classic"))) {
     const init = () => {
       if (!abort.signal.aborted) {
-        try { high = window.taoVinhCao(input,low,abort.signal,actors,marker); }
+        try { high = window[hdName](input,low,abort.signal,actors,marker); }
         catch(e){ console.warn(e); }
       }
     };
-    if(window.taoVinhCao) queueMicrotask(init);
+    if(window[hdName]) queueMicrotask(init);
     else {
       const script=document.createElement("script");
-      script.src="vinh-cao/canh.js";
+      script.src=id === 0 ? "vinh-cao/canh.js" : "rung-cao/canh.js";
       script.onload=init;
       document.head.append(script);
     }
@@ -434,6 +436,7 @@ window.taoHaiTrinh = function (surface, input, id, options) {
         }
       }
     }
+    high?.nangKhoiDat?.(pos);
     const limit = Math.hypot(pos.x, pos.z) / 168;
     if (limit > 1) {
       pos.x /= limit;
@@ -471,7 +474,7 @@ window.taoHaiTrinh = function (surface, input, id, options) {
     animals?.update(sec, cam, flight, school);
     drift.material.uniforms.time.value = sec;
     challenge.update(dt);
-    if (high?.draw(cam,options.slow ? dt*.24 : dt,dark?"dem":daylight)) return;
+    if (high?.draw(cam,options.slow ? dt*.24 : dt,dark?"dem":daylight,challenge.lit)) return;
     marker.visible=true;
     if(actors.parent!==scene) scene.add(actors);
     water.update(sec);
@@ -482,14 +485,15 @@ window.taoHaiTrinh = function (surface, input, id, options) {
     reset,
     challenge,
     night() {
-      if(high && !dark && daylight==="chieu"){
+      const threeModes = id === 1 ? high?.land : high;
+      if(threeModes && !dark && daylight==="chieu"){
         daylight="hoangHon";
         return false;
       }
       dark = !dark;
-      if(high && !dark){
+      if(threeModes && !dark){
         daylight="chieu";
-        queueMicrotask(()=>document.getElementById("vTime").textContent="☀ Hoàng hôn");
+        queueMicrotask(()=>document.getElementById("vTime").textContent=id === 1 ? "☀ Bình minh" : "☀ Hoàng hôn");
       }
       return dark;
     },
@@ -742,6 +746,7 @@ function taoThuThach(T, scene, cam, id, reset, setDark, options) {
     start,
     update,
     end,
+    get lit() { return id === 1 && (active || progress === 3) ? progress : 0; },
     get active() {
       return active;
     },
