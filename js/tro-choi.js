@@ -69,7 +69,8 @@
   function cauTu(nhom) { const i = chonKhongLap(nhom, MANG[nhom]); return { chu: MANG[nhom][i], khoa: nhom + ':' + i }; }
 
   /* ---------- kệ ---------- */
-  function moKhoa(ch) { if (!ch.khoa) return true; if (ch.khoa.pu) return G.khamPha.has(ch.khoa.pu); if (ch.khoa.so) return G.khamPha.size >= ch.khoa.so; return true; }
+  function moKhoa(ch) { if (!ch.khoa || (window.Truyen && window.Truyen.moChat(ch.id))) return true; // cốt truyện đưa chất sớm hơn
+    if (ch.khoa.pu) return G.khamPha.has(ch.khoa.pu); if (ch.khoa.so) return G.khamPha.size >= ch.khoa.so; return true; }
   function veTab() {
     $('tab').innerHTML = '';
     NHOM.forEach((n) => {
@@ -166,7 +167,7 @@
   async function khongGi() {
     G.dangChay = true; khoaNut(true);
     const t = Canh.chay({ k: 'khongGi' });
-    toast(chon(KHONG_GI));
+    toast((window.Truyen && window.Truyen.thuSai(G.coc)) || chon(KHONG_GI), 3600);
     chamDoan('khong');
     await choHieuUng(t);
     donCoc(); G.dangChay = false; khoaNut(false);

@@ -130,3 +130,41 @@ html[data-tr-buoc="lab"] .lo:is([data-id="dinhsat"], [data-id="bunhi"]) .chai { 
 :is(.gs-loi, .lk-loi).hien { pointer-events: auto; cursor: pointer; }
 body:has(.bang-bao) #toast { top: 150px; }
 body:has(.st-kp) #toast, body:has(:is(.st-kp, #manThe:not([hidden]))) .tr-nhat { visibility: hidden; }
+
+/* Bá tước Ferro (js/ferro.js) */
+.ferro { display: block; width: 100%; height: auto; overflow: visible; }
+.fe-ham { transition: transform .1s; } .fe-ha .fe-ham { transform: translateY(7px); }
+.fe-ri, .fe-mo, .fe-bien { transition: opacity 1.6s ease-out; }
+.fe-khoi :is(.fe-ri, .fe-mo) { opacity: 0; } .fe-ri-nhe { opacity: 0; } .fe-khoi .fe-ri-nhe { opacity: .8; }
+.fe-dau { animation: feTho 4.6s ease-in-out infinite alternate; } @keyframes feTho { to { transform: translateY(2px); } }
+.fe-mua path { animation: feMua 2.9s linear infinite; } @keyframes feMua { 0% { opacity: 0; transform: translateY(26px); } 25% { opacity: .9; } 100% { opacity: 0; transform: translateY(-46px); } }
+@media (prefers-reduced-motion: reduce) { .fe-dau, .fe-mua path { animation: none; } }
+
+/* ================= PHẦN 2 ================= */
+.tr-mua { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.tr-mua i { position: absolute; bottom: -40px; width: 2.4px; height: var(--c); border-radius: 50% 50% 2px 2px; background: linear-gradient(0deg, transparent, #bfeaf0 80%); animation: mrRoi var(--t) linear infinite; }
+.tr-fe { left: 4px; width: 250px; transform: translateY(10px); }
+.tr-lop:not(.tr-co-fe) .tr-fe, .tr-lop.tr-co-fe .tr-gs { display: none; }
+.tr-lop[data-ai="fe"] .tr-fe { filter: none; transform: none; }
+.tr-lop[data-ai="fe"] .tr-khung small { color: #8a3c16; }
+.tr-lop[data-ai="giay"] .tr-mat { opacity: 0; }
+/* mảnh giấy đã hơ: chữ nâu trên giấy ngả vàng */
+.tr-giay { width: min(480px, 100%); padding: 34px 28px 26px; text-align: center; color: #6a3410; transform: rotate(-2deg); border-radius: 3px 8px 4px 7px; background: radial-gradient(circle at 30% 35%, rgba(214, 150, 70, .34), transparent 60%), radial-gradient(circle at 78% 70%, rgba(190, 120, 50, .3), transparent 55%), linear-gradient(160deg, #fbf5e4, #e6d5ac); box-shadow: 0 24px 60px rgba(0, 0, 0, .7), inset 0 0 26px rgba(150, 90, 30, .3); animation: trThe .5s cubic-bezier(.2, 1.2, .4, 1); }
+.tr-giay p { margin: 0 0 10px; font: italic 700 27px/1.25 var(--f-to); } .tr-giay p:nth-child(1) { transform: rotate(-1.4deg); } .tr-giay p:nth-child(2) { transform: rotate(1deg); }
+.tr-giay p:last-child { margin: 4px 0 0; font-size: 56px; line-height: 1; transform: rotate(-5deg); }
+/* hộp nhạc: rỉ → (lau) đen → sạch, hiện chữ L → nắp mở */
+.tr-hn-ri { transition: filter .8s, opacity 1s .6s; }
+html[data-tr-hop="lau"] .tr-hn-ri { filter: brightness(.25) saturate(.3); }
+html:is([data-tr-hop="L"], [data-tr-hop="mo"]) .tr-hn-ri { opacity: 0; }
+html:not([data-tr-hop="mo"]) .tr-hn-mo, html[data-tr-hop="mo"] .tr-hn-dong { display: none; }
+html:not([data-tr-buoc="giay"]) .tr-hn-giay { display: none; } /* giấy đã được lấy ra */
+html[data-tr-buoc="bien"] #trHopNhac, html[data-tr-buoc="ho"] [data-dv="den"], html[data-tr-buoc="cuaSo"] [data-dv="rem"] { animation: trSang 1.6s ease-in-out infinite; }
+@keyframes trSang { 50% { filter: drop-shadow(0 0 7px #ffe08a) brightness(1.25); } }
+:is(#trHopNhac, [data-dv="den"], [data-dv="rem"]).tr-nhan { filter: drop-shadow(0 0 11px #fff0b8) brightness(1.45); animation: none !important; }
+/* Sổ câu hỏi nhiều trang */
+.tr-trang { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.tr-trang button { min-height: 40px; padding: 6px 16px; border: 1px solid #b89a68; border-radius: 20px; background: rgba(255, 250, 235, .6); color: #3a2614; font: 600 14px/1 var(--f-chu); cursor: pointer; }
+.tr-trang button[aria-pressed="true"] { background: #6a3410; border-color: #6a3410; color: #fff0d0; }
+.tr-trang button:focus-visible { outline: 3px solid #a8321e; outline-offset: 2px; }
+@media (max-width: 760px) { .tr-fe { width: 158px; left: -2px; } .tr-giay { padding: 26px 16px 20px; } .tr-giay p { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { .tr-mua i { animation: none; bottom: auto; top: calc(var(--t) * 40); } html[data-tr-buoc] :is(#trHopNhac, [data-dv="den"], [data-dv="rem"]) { animation: none; } .tr-giay { animation: none; } }

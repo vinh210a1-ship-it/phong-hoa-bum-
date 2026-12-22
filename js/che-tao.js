@@ -59,6 +59,7 @@ window.CheTao = (() => {
     if (m.dap) return `Dập đúng ${m.dap} sự cố bằng tủ cấp cứu (đã dập ${Math.min(D.dap, m.dap)}/${m.dap}).`;
     if (m.diem) return `Đổi ở Chợ bằng ${m.diem} Điểm lab.`;
     if (m.tram) return 'Mở khi vào Trạm thử nghiệm (ghép đủ 12 mảnh bản đồ Sphaera Chemica).';
+    if (m.truyen) return `Có được khi theo cốt truyện, phần ${m.truyen} (xem Sổ câu hỏi).`;
     if (m.ngauBien) return 'Chất lạ: chỉ có từ Tủ Ngẫu Biến (trong phòng thầy). Chỉ dùng cho thuốc phụ, không chặn truyện.';
     if (m.nv) {
       const ds = NHIEM_VU.filter((v) => (v.thuong.nl || []).includes(n.id));

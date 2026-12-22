@@ -46,7 +46,7 @@
   the.innerHTML = '<div class="viec-chu"><small></small><b></b><span></span></div><button class="nut" id="nChiToi">Chỉ cho tôi</button>';
   phong.prepend(the);
   const CHAT_ID = Object.fromEntries(CHAT.map((c) => [c.id, c]));
-  const choDuoc = (pu) => pu.can.every((i) => i === '@nuoc' || (CHAT_ID[i] && (!CHAT_ID[i].khoa || (CHAT_ID[i].khoa.pu ? P.G.khamPha.has(CHAT_ID[i].khoa.pu) : P.G.khamPha.size >= (CHAT_ID[i].khoa.so || 0)))));
+  const choDuoc = (pu) => pu.can.every((i) => i === '@nuoc' || (CHAT_ID[i] && (!CHAT_ID[i].khoa || (window.Truyen && window.Truyen.moChat(i)) || (CHAT_ID[i].khoa.pu ? P.G.khamPha.has(CHAT_ID[i].khoa.pu) : P.G.khamPha.size >= (CHAT_ID[i].khoa.so || 0)))));
   // Sau phần nhập môn, Liko đưa một manh mối. Nút đổi câu chỉ chuyển mục tiêu.
   const doan = them.querySelector('.doan');
   doan.setAttribute('role', 'group'); doan.setAttribute('aria-label', 'Đoán hiện tượng trước khi trộn');

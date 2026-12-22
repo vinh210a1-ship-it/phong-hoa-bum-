@@ -3,46 +3,8 @@
 //   B. tiến độ cũ (đã có phb:* từ trước, chưa có phb:arc1): vào phòng thầy là truyện bắt đầu, không mất gì
 //   C. tải lại trang giữa chừng, chơi lại chương (không cộng thưởng lần hai), dữ liệu lưu hỏng, bấm "Bỏ qua"
 // Chạy: node kiem/kiem-truyen-trinh-duyet.mjs [địa chỉ trang] [thư mục ảnh]
-import { createRequire } from 'module'; import path from 'path'; import url from 'url';
-const require = createRequire(import.meta.url);
-let pw; try { pw = require('playwright'); } catch (e) { pw = createRequire(process.cwd() + '/x.js')('playwright'); }
-const goc = path.join(path.dirname(url.fileURLToPath(import.meta.url)), '..');
-const dich = process.argv[2] || url.pathToFileURL(path.join(goc, 'index.html')).href, anh = process.argv[3];
-const loi = []; const b = await pw.chromium.launch();
-const kiem = (dk, ten) => { if (!dk) loi.push(ten); };
+import { loi, kiem, moTrang, ket } from './truyen-chung.mjs';
 
-async function moTrang(w, h, luu, ten) {
-  const cx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 500, deviceScaleFactor: anh ? 2 : 1 }); const p = await cx.newPage();
-  p.on('pageerror', (e) => loi.push(`${ten} PAGEERR ${e.message}`));
-  p.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|Failed to load resource/.test(m.text())) loi.push(`${ten} CONSOLE ${m.text()}`); });
-  await cx.addInitScript((l) => { if (sessionStorage.x) return; sessionStorage.x = 1; localStorage.clear(); for (const k in l) localStorage.setItem(k, typeof l[k] === 'string' ? l[k] : JSON.stringify(l[k])); }, luu);
-  await p.goto(dich, { waitUntil: 'load' }); await p.click('#nVao');
-  const chup = async (n) => { if (anh) await p.screenshot({ path: path.join(anh, `${n}-${w}.png`) }); };
-  const buoc = () => p.evaluate(() => Truyen.buoc());
-  const doi = (f, a) => p.waitForFunction(f, a, { timeout: 25000 }).catch(() => loi.push(`${ten} (${w}): đợi mãi không thấy ${String(f).slice(0, 90)}`));
-  // đọc hết một cảnh bằng cách bấm; anhO: { chỉ số câu: tên ảnh }
-  async function docCanh(anhO = {}) {
-    await doi(() => !document.querySelector('.tr-lop').hidden); const cau = [];
-    for (let i = 0; i < 20; i++) {
-      if (await p.evaluate(() => document.querySelector('.tr-lop').hidden)) break;
-      await p.mouse.click(w / 2, h - 90); await p.waitForTimeout(60); // hiện hết câu
-      cau.push(await p.evaluate(() => document.querySelector('#trTen').textContent + ': ' + document.querySelector('#trChu').textContent));
-      if (anhO[i]) { await p.waitForTimeout(900); await chup(anhO[i]); }
-      const tran = await p.evaluate(() => { const k = document.querySelector('.tr-khung').getBoundingClientRect(); return k.left < 0 || k.right > innerWidth + 1 || k.bottom > innerHeight + 1; });
-      if (tran) loi.push(`${ten} (${w}): khung thoại tràn màn hình`);
-      await p.mouse.click(w / 2, h - 90); await p.waitForTimeout(60);
-    }
-    return cau;
-  }
-  // chạy một phản ứng qua luật thật của phòng lab (tua nhanh), rồi đóng thẻ
-  async function phanUng(id, chupTen) {
-    await p.evaluate((id) => { const P = __phb, pu = PHAN_UNG.find((x) => x.id === id); Canh.lamMoi(); Canh.st.lua = !!pu.lua; Canh.tocDo = 4; Canh.st.muc = 0.7; P.G.coc = pu.can.map((c) => (c === '@nuoc' ? 'nuoc' : c)); P.G.gram = P.G.coc.map(() => 20); if (P.timPU().id !== id) throw new Error('máy chọn sai cho ' + id); P.chay(P.timPU()); }, id);
-    if (chupTen) { await p.waitForTimeout(900); await chup(chupTen); }
-    await doi(() => !__phb.G.dangChay && !__phb.G.suCo);
-    await p.waitForTimeout(150); await p.evaluate(() => { document.getElementById('manThe').hidden = true; });
-  }
-  return { p, chup, buoc, doi, docCanh, phanUng, w, ten };
-}
 async function tuLabToiHet(t, moiTinh) {
   const { p, chup, buoc, doi, docCanh, phanUng, w, ten } = t;
   // LAB
@@ -72,7 +34,7 @@ async function tuLabToiHet(t, moiTinh) {
   const cau = await docCanh({ 3: moiTinh && '13-tinh' });
   kiem(cau.some((c) => /Cửa sổ vẫn đóng kín/.test(c)), `${ten}: cảnh cuối thiếu câu`);
   await p.waitForTimeout(500); if (moiTinh) await chup('14-het-chuong');
-  kiem(await buoc() === 'xong', `${ten}: hết chương mà chưa xong`);
+  kiem(await buoc() === 'gs2', `${ten}: hết phần 1 mà chưa sang phần 2`);
   kiem(!(await p.evaluate(() => Phong.TUI.some((m) => m.thuoc === 'dauPhuSuong'))), `${ten}: chai đã dùng vẫn còn trong túi`);
   return (await p.evaluate(() => NgauBien.soDu())) - nl0;
 }
@@ -120,5 +82,4 @@ async function D() {
   kiem(await t.buoc() === 'cho' && await t.p.evaluate(() => Truyen.soChuong() === 1 && !Truyen.S.bc.length), 'dữ liệu lưu hỏng không được làm sạch');
 }
 await Promise.all([A(1280, 800), A(390, 844), B(), D()].map((x) => x.catch((e) => loi.push('DỪNG: ' + e.message.split('\n').slice(0, 3).join(' | ')))));
-await b.close();
-if (loi.length) { console.log('LỖI:\n' + [...new Set(loi)].join('\n')); process.exit(1); } else console.log('Truyện chương 1, phần 1: người mới (1280 và 390 px), tiến độ cũ, tải lại, chơi lại, lưu hỏng. ĐẠT');
+await ket('Truyện chương 1, phần 1: người mới (1280 và 390 px), tiến độ cũ, tải lại, chơi lại, lưu hỏng');

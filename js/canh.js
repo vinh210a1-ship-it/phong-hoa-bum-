@@ -1408,6 +1408,39 @@ const Canh = (() => {
       });
       return 4.2;
     },
+    // Nước ngọt có ga ăn gỉ (cốt truyện phần 2): thanh sắt gỉ đỏ → hóa đen → quẹt một cái, lộ mặt sáng
+    tayGi() {
+      const x = cx(), bd = tg, { w, h } = kichBinh(); st.muc = Math.max(st.muc, 0.74);
+      const W = w * 0.36, H = h * 0.62, tu = st.mau;
+      const vet = Array.from({ length: 150 }, () => ({ x: R(-W / 2, W / 2), y: R(-H, 0), r: R(2, 7), m: ['#7a2f12', '#a8461c', '#c8662a', '#5a210c'][Math.floor(Math.random() * 4)], d: Math.random() * 0.5 }));
+      const manh = Array.from({ length: 34 }, () => ({ x: R(-W / 2, W / 2), y: R(-H, -4), v: R(20, 70), n: R(-26, 26), g: R(0, 6), r: R(2, 5) }));
+      AmThanh.suiBot(2.4);
+      hen(0.3, () => chu('XÈO...', { x, y: miengY() - 34, co: 34, mau: '#ffe9b8', vien: '#2a1c12', song: 1 }));
+      hen(1.6, () => chu('HÓA ĐEN!', { x, y: miengY() - 34, co: 38, mau: '#d8d0c4', vien: '#1a120c', song: 1.1 }));
+      hen(2.7, () => { chu('SÁNG LẠI!', { x, co: 46, mau: '#e8f4ff', song: 1.7 }); AmThanh.leng(8); });
+      phat(3, () => { st.mau = tu; if (Math.random() < 0.6) hat({ x: x + R(-w * 0.34, w * 0.34), y: giaY() - R(6, h * 0.4), vy: R(-60, -30), song: R(0.6, 1.1), co: R(1.5, 3.5), kieu: 'bot', mau: 'rgba(255,240,215,0.8)' }); });
+      vat(0, () => {
+        const t = tg - bd, den = Math.max(0, Math.min(1, (t - 0.5) / 1.2)), quet = Math.max(0, Math.min(1, (t - 2) / 0.9)), day = giaY() - 7;
+        c.save(); c.translate(x, day);
+        const than = () => rr(-W / 2, -H, W, H, 4);
+        const g = c.createLinearGradient(-W / 2, 0, W / 2, 0); g.addColorStop(0, '#767e86'); g.addColorStop(0.38, '#f4f8fb'); g.addColorStop(0.62, '#aab3bb'); g.addColorStop(1, '#646c74');
+        c.fillStyle = g; than(); c.fill();
+        c.save(); than(); c.clip();
+        c.beginPath(); c.rect(-W, -H + quet * (H + 6), W * 2, H + 10); c.clip(); // chỗ chưa quẹt tới
+        c.fillStyle = '#8a3a16'; c.fillRect(-W / 2, -H, W, H);
+        for (const q of vet) { c.fillStyle = q.m; c.beginPath(); c.ellipse(q.x, q.y, q.r, q.r * 0.8, q.r, 0, 7); c.fill(); }
+        c.globalAlpha = den * 0.94; c.fillStyle = '#1d1a1a'; c.fillRect(-W / 2, -H, W, H);
+        c.fillStyle = '#3a3536'; for (const q of vet) if (q.d < 0.2) { c.beginPath(); c.arc(q.x, q.y, q.r * 0.6, 0, 7); c.fill(); }
+        c.restore(); c.globalAlpha = 1;
+        c.strokeStyle = '#2a1c12'; c.lineWidth = 2; than(); c.stroke();
+        if (quet > 0) { // vảy đen rơi xuống đáy cốc
+          c.fillStyle = '#242021';
+          for (const m of manh) { const bay = t - 2 - ((m.y + H) / H) * 0.9; if (bay < 0) continue; const yy = Math.min(-2, m.y + m.v * bay); c.beginPath(); c.ellipse(m.x + m.n * Math.min(1, bay), yy, m.r, m.r * 0.5, m.g + bay * 2, 0, 7); c.fill(); }
+        }
+        c.restore();
+      });
+      return 4;
+    },
     muaVang() {
       const x = cx(); const { w } = kichBinh(); st.muc = Math.max(st.muc, 0.7);
       st.mau = 'rgba(255,215,20,0.95)'; st.hoiNong = 0.6;
