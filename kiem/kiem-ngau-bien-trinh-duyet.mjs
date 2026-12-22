@@ -75,9 +75,10 @@ const epQuay = (p, so, nut = '#nbQ1') => p.evaluate(([so, nut]) => {
   await chup(p, '03-tu-ngau-bien-nguoi-moi-1280');
 
   // Quay 1: chụp giữa lúc quay, rồi kết quả
-  await p.click('#nbQ1');
-  await cho(p, 1200);
-  const giua = await p.evaluate(() => ({ quay: !!document.querySelector('.tn-lop, #nbMay:is(.lac, .mo)'), boQua: !document.getElementById('nbBoQua').hidden, hien: !!document.querySelector('.nb-hien') }));
+  // Lượt đầu ép ra món thường (0,1 = Đồng): chỉ mở cửa tủ, không có màn mở thư
+  await epQuay(p, [0.1, 0.3]);
+  await cho(p, 900);
+  const giua = await p.evaluate(() => ({ thu: !!document.querySelector('.tn-lop'), quay: !!document.querySelector('.tn-lop, #nbMay:is(.lac, .mo)'), boQua: !document.getElementById('nbBoQua').hidden, hien: !!document.querySelector('.nb-hien') }));
   kiem(giua.quay && giua.boQua && !giua.hien, '1: lúc đang quay phải có hoạt ảnh và nút Bỏ qua ' + JSON.stringify(giua));
   await chup(p, '04-dang-quay-1280');
   await p.waitForSelector('.nb-hien', { timeout: 15000 }); await cho(p, 800);
@@ -85,6 +86,7 @@ const epQuay = (p, so, nut = '#nbQ1') => p.evaluate(([so, nut]) => {
   const r2 = await p.evaluate(() => ({ du: NgauBien.soDu(), tong: NgauBien.st.tong, the: document.querySelectorAll('.nb-hien .nb-kq').length, luu: JSON.parse(localStorage.getItem('phb:ngau-bien')).tong }));
   kiem(r2.du === 30 && r2.tong === 1 && r2.the === 1 && r2.luu === 1, '1: Quay 1 sai ' + JSON.stringify(r2));
   await p.click('.nb-hien [data-nhan]'); await cho(p, 200);
+  kiem(!giua.thu, '1: món thường không được có màn mở thư');
 
   // Quay 10 khi thiếu bánh răng: bị chặn, không trừ
   // nút mang aria-disabled nhưng vẫn bấm được để báo thiếu bao nhiêu (Playwright cần force)
@@ -181,6 +183,7 @@ for (const man of ['rong', 'hep']) {
   }
   // Lượt ép: bậc 0,9999 (Động cơ) và món 0 (máy đầu tiên: Lõi đẩy Phượng Hoàng)
   await epQuay(p, [0.9999, 0]);
+  await p.waitForSelector('.tn-lop .tn-to', { timeout: 12000 }); await p.waitForSelector('.tn-canh', { timeout: 12000 }); // máy phải có thư tay và cảnh kính màu
   await p.waitForSelector('.nb-hien', { timeout: 30000 }); await cho(p, 1300);
   const r = await p.evaluate(() => ({ lon: !!document.querySelector('.nb-hien .nb-kq.lon.la-dc'), moc: (document.querySelector('.nb-hien .nb-moc') || {}).textContent, ten: (document.querySelector('.nb-hien .nb-ten') || {}).textContent, dc: Object.keys(NgauBien.st.dc) }));
   kiem(r.lon && /Động cơ mới/.test(r.moc) && r.dc.length === 1 && r.dc[0] === 'phuongHoang', `3 (${w}): kết quả Động cơ sai ` + JSON.stringify(r));

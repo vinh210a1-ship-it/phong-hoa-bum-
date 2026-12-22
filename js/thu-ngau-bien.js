@@ -1,8 +1,7 @@
 /* PHÒNG HÓA BÙM! — THƯ NGẪU BIẾN: màn mở đồ của Tủ Ngẫu Biến (nạp trước ngau-bien.js)
    window.ThuNB = { chay(kq, o) -> Promise, huy(), hoaKinh(mau, soCanh, vong) }
-   Tủ mở cánh → thư niêm sáp bay ra → dấu sáp đổi màu lên tới bậc thật → sáp vỡ, nắp thư mở → món hiện ra.
-   Bậc Đồng, Bạc ngắn; Vàng có cột sáng; Huyền bí ghép mảnh bản vẽ; Động cơ có bức thư của thầy rồi tới cảnh kính màu.
-   Quay 10: mười lá thư cùng bay ra, sáp đổi màu cùng lúc; động cơ trong đó vẫn có cảnh riêng.
+   Chỉ MÁY (bậc Động cơ, hoặc ráp đủ mảnh thành máy) mới có màn này (vinh 22/12): tủ mở cánh → thư niêm sáp bay ra → dấu sáp
+   đổi màu lên tới bậc Động cơ → thư tay của thầy → cảnh kính màu, máy hiện ra. Món thường: tủ mở cánh rồi hiện kết quả ngay.
    Bấm hoặc phím cách = đi nhanh một bước. Màn này chỉ diễn: kết quả đã quyết định và lưu trước khi chạy. */
 window.ThuNB = (() => {
   const TAU = Math.PI * 2, sin = Math.sin, cos = Math.cos, rnd = (a = 1, b = 0) => b + Math.random() * (a - b);
@@ -61,7 +60,7 @@ window.ThuNB = (() => {
   const DUONG_SAP = (() => { let d = ''; for (let i = 0; i <= 40; i++) { const g = i / 40 * TAU, r = 44 + 3.4 * sin(g * 5 + 1) + 2 * sin(g * 9); d += (i ? 'L' : 'M') + (50 + cos(g) * r).toFixed(1) + ' ' + (50 + sin(g) * r).toFixed(1); } return d + 'Z'; })();
   const DAU = 'M50 24L55.6 44.4L76 50L55.6 55.6L50 76L44.4 55.6L24 50L44.4 44.4Z';
   const sap = () => { const s = `<svg viewBox="0 0 100 100"><path class="s1" d="${DUONG_SAP}"/><circle class="s2" cx="50" cy="50" r="33"/><circle class="s3" cx="50" cy="50" r="33"/><path class="s4" d="${DAU}"/><path class="s5" d="M22 34Q34 16 56 14"/></svg>`; return `<div class="tn-sap"><i>${s}</i><i>${s}</i></div>`; };
-  const thuHTML = (i = 0) => `<div class="tn-thu" style="--i:${i}"><div class="tn-hao"></div><div class="tn-bi"><div class="tn-lung"></div><div class="tn-giay"></div>
+  const thuHTML = () => `<div class="tn-thu"><div class="tn-hao"></div><div class="tn-bi"><div class="tn-lung"></div><div class="tn-giay"></div>
 <svg class="tn-truoc" viewBox="0 0 300 200"><path class="t1" d="M0 0L150 112L300 0V192a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8Z"/><path class="t2" d="M4 198L122 92M296 198L178 92"/><path class="t3" d="M10 14V190H290V14"/></svg>
 <svg class="tn-nap" viewBox="0 0 300 200"><path class="n1" d="M2 0H298L158 121Q150 127 142 121Z"/><path class="n2" d="M20 6H280L156 113Q150 118 144 113Z"/></svg>${sap()}</div></div>`;
 
@@ -91,53 +90,30 @@ window.ThuNB = (() => {
   const dat = (html) => { chu.innerHTML = html; return chu.firstElementChild; };
 
   // Dấu sáp sáng dần từ Đồng lên tới bậc thật, mỗi nấc một tiếng chuông
-  async function lenBac(ds) {
-    const tot = Math.max(...ds.map((x) => x.b));
-    ds.forEach((x) => datBac(x.el, 0));
+  async function lenBac(el, tot) {
     for (let k = 1; k <= tot; k++) {
       await cho(k === 1 ? 260 : 330 + k * 70);
-      ds.forEach((x) => { if (x.b < k) return; datBac(x.el, k); x.el.classList.remove('nhip'); void x.el.offsetWidth; x.el.classList.add('nhip'); const [a, b] = tam(x.el.querySelector('.tn-sap')); vong(a, b, o.bac[k].mau, ds.length > 1 ? 0.24 : 0.55); no(a, b, ds.length > 1 ? 8 : 16 + k * 8, o.bac[k].mau, 200 + k * 50); });
+      datBac(el, k); el.classList.remove('nhip'); void el.offsetWidth; el.classList.add('nhip');
+      const [a, b] = tam(el.querySelector('.tn-sap')); vong(a, b, o.bac[k].mau); no(a, b, 16 + k * 8, o.bac[k].mau, 200 + k * 50);
       datBac(lop, k); diem(k);
     }
-    await cho(tot >= 2 ? 620 : 300);
+    await cho(620);
   }
-  async function moThu(ds, tre = 0) {
-    for (const x of ds) {
-      const [a, b] = tam(x.el.querySelector('.tn-sap')); x.el.classList.add('vo'); no(a, b, tre ? 10 : 30, o.bac[x.b].mau, 300); am('tach');
-      if (tre) await cho(tre);
-    }
-    am('bop'); await cho(tre ? 120 : 280); ds.forEach((x) => x.el.classList.add('mo')); am('giay'); await cho(460);
+  async function moThu(el, bac) {
+    const [a, b] = tam(el.querySelector('.tn-sap')); el.classList.add('vo'); no(a, b, 30, o.bac[bac].mau, 300); am('tach');
+    am('bop'); await cho(280); el.classList.add('mo'); am('giay'); await cho(460);
   }
 
+  // r = { kq: 'dcMoi' | 'sao' | 'hoan', id, sao }
   async function mot(r) {
     datBac(lop, 0);
-    const el = dat(thuHTML()), x = { el, b: r.b }; datBac(el, 0); el.classList.add('bay'); am('giay');
+    const el = dat(thuHTML()), BAC_MAY = o.bac.length - 1; datBac(el, 0); el.classList.add('bay'); am('giay');
     nguon = () => { const [a, b] = tam(el.firstElementChild); for (let i = 0; i < 2; i++) them({ x: a + rnd(60, -60), y: b + rnd(40, -40), vx: rnd(30, -30), vy: rnd(60, 10), song: rnd(1.1, 0.4), s: rnd(9, 2), mau: o.bac[+el.dataset.b].sang }); };
     await cho(1050);
-    await lenBac([x]); nguon = null; await moThu([x]);
-    const m = o.moTa(r), canh = canhCua(r);
-    if (r.b >= 4) await docThu(el, r);
-    else if (r.kq === 'manh') await banVe(el, r);
-    else {
-      el.classList.add('hien'); el.querySelector('.tn-giay').innerHTML = ''; el.insertAdjacentHTML('beforeend', `<div class="tn-mon"><div class="nb-icon">${m.icon}</div><b>${esc(m.ten)}</b><small>${esc(m.ngan)}</small></div>`);
-      const [a, b] = tam(el); no(a, b - H * 0.12, 20 + r.b * 40, o.bac[r.b].mau, 460 + r.b * 160); if (r.b >= 2) { lop.classList.add('sang'); chop(); am('ting'); } else am('dung');
-      await cho(r.b >= 2 ? 2300 : 1150);
-    }
-    if (canh) await canhMay(canh);
+    await lenBac(el, BAC_MAY); nguon = null; await moThu(el, BAC_MAY);
+    await docThu(el, r);
+    if (r.kq !== 'hoan') await canhMay(r);
   }
-
-  async function muoi(kq) {
-    datBac(lop, 0);
-    const hop = dat(`<div class="tn-muoi">${kq.map((_, i) => thuHTML(i)).join('')}</div>`), ds = [...hop.children].map((el, i) => ({ el, b: kq[i].b }));
-    ds.forEach((x) => { datBac(x.el, 0); x.el.classList.add('bay'); }); am('giay'); setTimeout(() => am('giay'), 350);
-    nguon = null;
-    await cho(1700); await lenBac(ds); await moThu(ds, 70);
-    ds.forEach((x) => { if (x.b >= 2) { const [a, b] = tam(x.el); no(a, b, 26, o.bac[x.b].mau, 260); } }); if (Math.max(...kq.map((r) => r.b)) >= 2) am('ting');
-    await cho(700);
-    for (const r of kq) { const k = canhCua(r); if (k) await canhMay(k); }
-  }
-
-  const canhCua = (r) => { const k = r.rap || r; return k.kq === 'dcMoi' || k.kq === 'sao' ? k : null; };
 
   // Động cơ: đọc thư của thầy trước, chưa nói tên
   async function docThu(el, r) {
@@ -146,20 +122,10 @@ window.ThuNB = (() => {
     el.insertAdjacentHTML('beforeend', `<div class="tn-to"><p style="--i:0">Gửi em,</p><p style="--i:1">${esc(d.ta)}</p><p style="--i:2">${esc(cu[0])}</p><p style="--i:3">${esc(cu[1])}</p><p class="ky" style="--i:4">Mr. Vinh Messi</p>${sap()}</div>`);
     am('giay'); await cho(5200);
   }
-  // Huyền bí: mảnh bản vẽ ghép vào tờ bản vẽ của máy đang theo
-  async function banVe(el, r) {
-    const d = o.dc[r.id], n = o.manhCan;
-    el.classList.add('hien');
-    el.insertAdjacentHTML('beforeend', `<div class="tn-bv"><small>Mảnh bản vẽ</small><div class="tn-bv-hinh">${Array.from({ length: n }, (_, i) => `<i class="${i < r.manh - 1 ? 'co' : i === r.manh - 1 ? 'moi' : ''}" style="--k:${i};--n:${n}"><img src="${o.hinhDC(d.id)}" alt=""></i>`).join('')}</div><b>${esc(d.ten)}</b><span>${r.manh}/${n} mảnh</span></div>`);
-    am('khoi'); await cho(900);
-    const m = el.querySelector('.moi'); if (m) { m.classList.add('vao'); const [a, b] = tam(m); no(a, b, 50, o.bac[3].mau, 380); vong(a, b, o.bac[3].sang); }
-    am('dap'); am('leng', 8); await cho(2400);
-  }
-
   // Cảnh kính màu: từng ô kính sáng lên, bóng đen của máy, rồi máy hiện ra
   async function canhMay(k) {
     const d = o.dc[k.id], sang = '#fff1c4';
-    lop.classList.remove('sang'); lop.classList.add('canh'); lop.style.setProperty('--dm', d.mau);
+    lop.classList.add('canh'); lop.style.setProperty('--dm', d.mau);
     dat(`<div class="tn-canh"><div class="tn-kinh">${hoaKinh(d.mau)}</div><div class="tn-tia"></div><div class="tn-dai"></div>
 <div class="tn-may"><img class="den" src="${o.hinhDC(d.id)}" alt=""><img class="that" src="${o.hinhDC(d.id)}" alt="${esc(d.ten)}"></div>
 <div class="tn-ten"><small>${esc(o.bo[d.bo].ten)}${k.kq === 'sao' ? ` · thức tỉnh ${k.sao}/${o.saoToiDa} sao` : ` · bộ phận thứ ${o.thu(k.id)} của con tàu Sphaera`}</small><b>${esc(d.ten)}</b><i>${esc(d.ta)}</i></div></div><p class="tn-bam">Chạm để tiếp tục</p>`);
@@ -172,17 +138,19 @@ window.ThuNB = (() => {
     lop.classList.remove('canh');
   }
 
-  /* o = { cha, tu (khung tủ), bac, moTa, hinhDC(id), dc, bo, thu(id), manhCan, saoToiDa } */
+  /* o = { cha, tu (khung tủ), bac, hinhDC(id), dc, bo, thu(id), saoToiDa } */
   async function chay(kq, tuyChon) {
     huy(); o = tuyChon; tu = o.tu; nguon = null;
     tu.classList.add('lac'); for (let i = 0; i < 4; i++) { am('cong'); await cho(170); }
     tu.classList.add('mo'); am('cua'); await cho(820);
+    const may = kq.map((r) => r.rap || r).filter((r) => r.id in o.dc && ['dcMoi', 'sao', 'hoan'].includes(r.kq));
+    if (!may.length) { huy(); return; }
     lop = document.createElement('div'); lop.className = 'tn-lop'; lop.tabIndex = -1; lop.setAttribute('role', 'img'); lop.setAttribute('aria-label', 'Đang mở thư ngẫu biến. Bấm để đi nhanh.');
     lop.innerHTML = '<canvas class="tn-ve" aria-hidden="true"></canvas><div class="tn-chu"></div>';
     lop.onclick = () => { if (nhanh) nhanh(); };
     lop.onkeydown = (e) => { if ((e.key === ' ' || e.key === 'Enter') && nhanh) { e.preventDefault(); nhanh(); } };
     o.cha.appendChild(lop); chu = lop.querySelector('.tn-chu'); chayVe(); lop.focus({ preventScroll: true });
-    if (kq.length === 1) await mot(kq[0]); else await muoi(kq);
+    for (const r of may) await mot(r);
     huy();
   }
 

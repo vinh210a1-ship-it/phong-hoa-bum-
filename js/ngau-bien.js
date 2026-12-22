@@ -3,7 +3,7 @@
    - Tủ riêng trong phòng thầy (nút #nTuNB, có chip đếm bánh răng). Động cơ nhận ở đây được cất vào Hộp Máy (js/kho.js).
    - Bánh răng đồng tính từ tiến độ thật (CheTao, __phb, BanDo), không sửa luật các phòng.
    - Lưu ở khóa MỚI phb:ngau-bien. Không đổi khóa phb:* cũ.
-   - Màn mở thư niêm sáp ở thu-ngau-bien.js, có nút Bỏ qua; giảm chuyển động thì hiện kết quả ngay.
+   - Màn mở thư niêm sáp (chỉ khi ra máy) ở thu-ngau-bien.js, có nút Bỏ qua; giảm chuyển động thì hiện kết quả ngay.
    - Không tiền thật, không quảng cáo, không đếm ngược. Tỉ lệ công khai ở nút "Tỉ lệ". */
 window.NgauBien = (() => {
   const L = NgauBienLoi, C = L.C, BAC = L.BAC;
@@ -119,7 +119,7 @@ ${ngan}
 <section class="nb-quay" id="nbNganQuay" role="tabpanel" aria-labelledby="nbTabQuay">
   <div class="nb-may-o" id="nbMay">${hinhTu()}${[0, 1, 2, 3].map((i) => `<i class="nb-la" style="--i:${i}" aria-hidden="true"></i>`).join('')}</div>
   <div class="nb-dk">
-    <p class="nb-loi-vao">Bỏ ${C.gia} bánh răng đồng, tủ gửi em một lá thư niêm sáp. Màu dấu sáp cho biết bậc. Động cơ nhận được sẽ cất vào Hộp Máy.</p>
+    <p class="nb-loi-vao">Mỗi lượt ${C.gia} bánh răng đồng, tủ gửi em một lá thư. Ra máy thì có thư niêm sáp của thầy và màn mở riêng, máy cất vào Hộp Máy.</p>
     <div class="nb-nut-quay"><button class="nb-q" id="nbQ1" type="button"><b>Mở 1 thư</b><small>${C.gia} ${BANH_RANG('nho')}</small></button><button class="nb-q nb-q10" id="nbQ10" type="button"><b>Mở 10 thư</b><small>${C.gia * 10} ${BANH_RANG('nho')}</small></button></div>
     <div class="nb-bao-dam" aria-live="polite">
       <div class="nb-bd"><span>Chắc chắn <b class="b-vang">Vàng</b> trở lên trong tối đa</span><b class="nb-con" id="nbConV"></b><div class="nb-thanh"><i id="nbThanhV"></i></div></div>
@@ -250,7 +250,7 @@ ${ngan}
   async function chayHoatAnh(kq) {
     if (giam.matches) { hienKetQua(kq); return; }
     lop.querySelector('.nb-khung').inert = true; $('nbBoQua').hidden = false;
-    await window.ThuNB.chay(kq, { cha: lop, tu: $('nbMay'), bac: BAC, moTa, hinhDC: anhDC, dc: L.DC, bo: BO, thu: (id) => Object.keys(st.dc).indexOf(id) + 1, manhCan: C.manhCan, saoToiDa: C.saoToiDa });
+    await window.ThuNB.chay(kq, { cha: lop, tu: $('nbMay'), bac: BAC, hinhDC: anhDC, dc: L.DC, bo: BO, thu: (id) => Object.keys(st.dc).indexOf(id) + 1, saoToiDa: C.saoToiDa });
     hienKetQua(kq);
   }
   function boQua() { if (dangQuay && kqCho) { window.ThuNB.huy(); hienKetQua(kqCho); } }
