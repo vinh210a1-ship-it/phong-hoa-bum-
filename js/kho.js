@@ -102,7 +102,7 @@ ${canh(16)}${canh(72)}
   /* ---------- Hộp Máy trong phòng thầy ---------- */
   const sanGS = $('sanGS');
   const nutHM = document.createElement('button');
-  nutHM.type = 'button'; nutHM.id = 'nHopMay'; nutHM.className = 'ban-co-lk hop-may-btn'; nutHM.title = 'Hộp Máy: bấm để mở ra xem các chi tiết';
+  nutHM.type = 'button'; nutHM.id = 'nHopMay'; nutHM.className = 'ban-co-lk hop-may-btn'; nutHM.title = 'Hộp Máy: kho cất các máy nhận được ở Tủ Ngẫu Biến';
   nutHM.setAttribute('aria-label', 'Mở Hộp Máy');
   nutHM.innerHTML = `<svg viewBox="0 0 120 96" aria-hidden="true">
 <defs><linearGradient id="hmGo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5530"/><stop offset="1" stop-color="#4a2a15"/></linearGradient><linearGradient id="hmDong" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2a0"/><stop offset=".55" stop-color="#c79a45"/><stop offset="1" stop-color="#7d5a22"/></linearGradient></defs>
@@ -127,7 +127,21 @@ ${canh(16)}${canh(72)}
     sc.onload = () => xong(window.HOP_MAY_HTML || null); sc.onerror = () => xong(null);
     document.head.appendChild(sc);
   }
-  function moHopMay() {
+  // Hộp Máy là kho: chỉ xem được máy đã nhận ở Tủ Ngẫu Biến. Đoạn này gắn vào cuối trang Hộp Máy (không sửa file gói sẵn);
+  // go, MACHINES, DRAWERS, S, wake, stopAuto là tên có sẵn của trang đó.
+  const khoaMay = (co, dau) => `<script>(() => {
+  const CO = new Set(${JSON.stringify(co)}), n = MACHINES.length, goc = go; let dau = ${dau ?? 'null'};
+  const ke = (i) => { while (!CO.has(i)) i = (i + 1) % n; return i; };
+  go = (i, moNap) => { if (moNap && dau !== null) { i = dau; dau = null; } i = ke(i); if (moNap || i !== S.cur) goc(i, moNap); };
+  const khoa = (b) => { b.disabled = true; b.style.cssText += ';opacity:.5;cursor:default'; };
+  document.querySelectorAll('[data-i]').forEach((b) => { if (!CO.has(+b.dataset.i)) { b.textContent = 'Chưa mở'; khoa(b); } });
+  document.querySelectorAll('[data-d]').forEach((b) => { const ds = DRAWERS[b.dataset.d][1], c = ds.find((i) => CO.has(i)); if (c === undefined) return khoa(b); b.onclick = () => { wake(); stopAuto(); if (!ds.includes(S.cur)) go(c); }; });
+  document.querySelector('#intro p').textContent = 'Đã cất ' + CO.size + '/' + n + ' cỗ máy';
+})()<\/script>`;
+  let mayDau = null;
+  function moHopMay(goc = null) {
+    const co = window.NgauBien ? DONG_CO.filter((d) => d.id in window.NgauBien.st.dc).map((d) => d.goc) : [];
+    mayDau = goc;
     if (!lopHM) {
       lopHM = document.createElement('div'); lopHM.className = 'kho hop-may-lop'; lopHM.hidden = true;
       lopHM.setAttribute('role', 'dialog'); lopHM.setAttribute('aria-modal', 'true'); lopHM.setAttribute('aria-label', 'Hộp Máy');
@@ -137,9 +151,15 @@ ${canh(16)}${canh(72)}
     }
     dong(true);
     lopHM.hidden = false; document.body.classList.add('kho-mo');
+    lopHM.querySelector('.hm-trong')?.remove();
+    if (!co.length) {
+      lopHM.insertAdjacentHTML('beforeend', `<div class="hm-trong">${nutHM.querySelector('svg').outerHTML}<b>Hộp Máy còn trống</b><p>Đây là kho cất máy. Mở thư ở Tủ Ngẫu Biến, máy nào nhận được sẽ nằm ở đây để em bóc tách và cho chạy thử.</p><button class="nut" type="button">Đến Tủ Ngẫu Biến</button></div>`);
+      lopHM.querySelector('.hm-trong button').onclick = () => window.NgauBien.mo();
+      return;
+    }
     if (khungHM || dangNap) return;
     dangNap = true;
-    napHopMay((nguon) => { dangNap = false; if (!lopHM.hidden) dungKhung(nguon); });
+    napHopMay((nguon) => { dangNap = false; if (!lopHM.hidden) dungKhung(nguon && nguon + khoaMay(co, mayDau)); });
   }
   let dangNap = false;
   function dungKhung(nguon) {
@@ -159,7 +179,7 @@ ${canh(16)}${canh(72)}
   }
   // Đóng thì gỡ khung để Hộp Máy ngừng vẽ 3D (đỡ tốn máy); mở lại thì dựng lại từ dữ liệu đã nạp.
   function dongHopMay() { if (lopHM) lopHM.hidden = true; document.body.classList.remove('kho-mo'); if (khungHM) { khungHM.remove(); khungHM = null; } }
-  nutHM.onclick = moHopMay;
+  nutHM.onclick = () => moHopMay();
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lopHM && !lopHM.hidden) dongHopMay(); });
 
   window.Kho = { mo, dong, moHopMay, dongHopMay, dangMo: () => dangMo };

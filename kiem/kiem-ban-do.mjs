@@ -4,7 +4,7 @@
 // 5) biểu tượng có trong Ao.IC (đọc thẳng ao.js); 6) nhiệm vụ không trùng id, kiểu mới có trong CheTao.tienDo;
 // 7) đủ lời kể (TRUYEN); 8) cảnh báo nếu đáp án đúng thường là câu dài nhất (người chơi đoán mò được).
 import fs from 'fs'; import vm from 'vm'; import path from 'path';
-const goc = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'js');
+const goc = path.join(import.meta.dirname, '..', 'js');
 const doc = (f) => fs.readFileSync(path.join(goc, f), 'utf8');
 const ctx = { window: {}, console }; vm.createContext(ctx);
 vm.runInContext(['du-lieu.js', 'du-lieu-2.js', 'du-lieu-3.js', 'du-lieu-4.js', 'du-lieu-5.js', 'du-lieu-6.js'].map(doc).join('\n;\n')

@@ -116,7 +116,7 @@ window.Tram = (() => {
         <button class="nut" data-ad="nl">${ic('noi')}Mở nguyên liệu chế bom</button>
         <button class="nut" data-ad="het">${ic('noi')}Mở toàn bộ thuốc</button>
         <button class="nut" data-ad="tuiHet">${ic('tui')}Bỏ mỗi loại thuốc 1 lọ vào túi</button>
-        <button class="nut" data-ad="banhRang">${ic('sao')}Cho 100 bánh răng (Máy Ngẫu Biến)</button>
+        <button class="nut" data-ad="banhRang">${ic('sao')}Cho 100 bánh răng (Tủ Ngẫu Biến)</button>
         <button class="nut" data-ad="dongCo">${ic('sao')}Mở cả 10 động cơ</button>
         <button class="nut" data-ad="tat">${ic('khoa')}Tắt admin</button>
       </div><p class="ad-dong"><button class="nut nho" id="adDong">Đóng</button></p>`;
@@ -129,7 +129,7 @@ window.Tram = (() => {
       else if (k === 'het') { const n = moHetThuoc(); toast(n.nl || n.ct ? `Đã mở ${n.nl} nguyên liệu và ${n.ct} công thức. Vào Xưởng nấu được mọi thuốc.` : 'Mọi nguyên liệu và công thức đã mở rồi.', 4000); }
       else if (k === 'tuiHet') { const n = boHetThuocVaoTui(); toast(`Đã bỏ ${n} lọ thuốc vào túi đồ.`, 3000); veO(); }
       else if (k === 'banhRang') { if (window.NgauBien) { const n = window.NgauBien.admin.banhRang(100); toast(`Đã cho 100 bánh răng đồng. Đang có ${n}.`, 3000); } }
-      else if (k === 'dongCo') { if (window.NgauBien) { const n = window.NgauBien.admin.moHetDongCo(); toast(n ? `Đã mở ${n} động cơ. Xem ở Máy Ngẫu Biến, ngăn Động cơ.` : 'Cả 10 động cơ đã có rồi.', 3500); } }
+      else if (k === 'dongCo') { if (window.NgauBien) { const n = window.NgauBien.admin.moHetDongCo(); toast(n ? `Đã mở ${n} động cơ. Xem ở Hộp Máy.` : 'Cả 10 động cơ đã có rồi.', 3500); } }
       else if (k === 'tat') { admin = false; ghiLS('phb:admin', ''); capNhat(); dongAD(); toast('Đã tắt chế độ admin.', 2500); }
     }));
     setTimeout(() => { const b = h.querySelector('[data-ad]'); if (b) b.focus(); }, 30);

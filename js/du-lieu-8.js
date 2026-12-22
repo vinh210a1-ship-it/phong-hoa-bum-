@@ -1,4 +1,4 @@
-/* PHÒNG HÓA BÙM! — DỮ LIỆU GÓI 4: MÁY NGẪU BIẾN (gacha có rào) trong rương Hộp Máy.
+/* PHÒNG HÓA BÙM! — DỮ LIỆU GÓI 4: TỦ NGẪU BIẾN (gacha có rào) trong phòng thầy.
    Nạp ngay sau du-lieu-7.js (trước phong.js và che-tao.js vì hai file đó dựng bảng tra lúc nạp).
    Mọi thứ ở đây đều hư cấu (KHÔNG CÓ THẬT). Các con số là BẢN THỬ, chưa cân.
 
@@ -80,7 +80,7 @@ const DONG_CO = [
     nang: 'Dự kiến: nguyên liệu lạ mang về không bị hỏng trên tàu.' }
 ];
 
-/* 8 chất lạ: chỉ có từ Máy Ngẫu Biến (bậc Vàng). Mỗi món dùng cho ít nhất 1 thuốc phụ. KHÔNG CÓ THẬT.
+/* 8 chất lạ: chỉ có từ Tủ Ngẫu Biến (bậc Vàng). Mỗi món dùng cho ít nhất 1 thuốc phụ. KHÔNG CÓ THẬT.
    la: true để Xưởng xếp riêng nhóm "Chất lạ". ta = một dòng tả trên thẻ kết quả. */
 NGUYEN_LIEU.push(
   { id: 'g-rangtho', ten: 'Bánh răng biết thở', mau: '#d9a441', hinh: 'qua', hiem: 5, tang: 1, that: false, la: true, mo: { ngauBien: true }, ta: 'Phồng lên, xẹp xuống, đều như người ngủ say.' },

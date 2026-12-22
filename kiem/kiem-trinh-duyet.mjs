@@ -4,7 +4,7 @@
 // Cần Playwright (npm i -D playwright, hoặc bản cài sẵn).
 import { createRequire } from 'module'; import path from 'path'; import url from 'url';
 const require = createRequire(import.meta.url);
-let pw; try { pw = require('playwright'); } catch (e) { pw = createRequire('/home/user/phong-hoa-bum/x.js')('playwright'); }
+let pw; try { pw = require('playwright'); } catch (e) { pw = createRequire(process.cwd() + '/x.js')('playwright'); }
 const goc = path.join(path.dirname(url.fileURLToPath(import.meta.url)), '..');
 const dich = process.argv[2] || url.pathToFileURL(path.join(goc, 'index.html')).href;
 const b = await pw.chromium.launch();

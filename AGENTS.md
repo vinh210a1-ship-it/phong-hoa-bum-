@@ -15,7 +15,7 @@ Chủ dự án là vinh, làm R&D thực phẩm, không chuyên lập trình. Lu
 - Không bịa số liệu, nguồn. Phản ứng có nhãn A / A-abs / B / G và nguồn trong `NGUON`. Không ghi lượng chất của phản ứng nguy hiểm.
 - Thuốc hư cấu ghi `nhan: 'khongThat'`. Không có công thức hóa chất nguy hiểm, không tên vật liệu hạt nhân thật.
 - Giữ câu "Chỉ có trong game". Không đếm ngược ép người chơi, không bán gì.
-- Gacha chỉ có ở Máy Ngẫu Biến (rương Hộp Máy, vinh chốt 20/12/2026) và phải giữ 5 rào ghi trong `CLAUDE.md`: món cần cho truyện luôn có đường thường, chất lạ chỉ cho thuốc phụ; bảng tỉ lệ công khai; bảo đảm 10/50 lượt có bộ đếm; không tiền thật, không quảng cáo, không hạn giờ; bánh răng chỉ kiếm bằng chơi. Không thêm gacha ở chỗ khác.
+- Gacha chỉ có ở Tủ Ngẫu Biến (phòng thầy, vinh chốt 20/12, tách khỏi rương Hộp Máy 22/12/2026; rương chỉ là kho máy đã nhận) và phải giữ 5 rào ghi trong `CLAUDE.md`: món cần cho truyện luôn có đường thường, chất lạ chỉ cho thuốc phụ; bảng tỉ lệ công khai; bảo đảm 10/50 lượt có bộ đếm; không tiền thật, không quảng cáo, không hạn giờ; bánh răng chỉ kiếm bằng chơi. Không thêm gacha ở chỗ khác.
 - Không đổi khóa localStorage `phb:*` đã có (người chơi mất tiến độ).
 - Game phải chạy được khi bấm đúp `index.html` (file://): không dùng `fetch`, không dùng `import` module; thư viện thêm vào phải là file `.js` thường nạp bằng thẻ `<script>`.
 - Repo đang CÔNG KHAI và bật GitHub Pages: gộp vào `main` là lên mạng. Không đưa ảnh người thật, thông tin cá nhân, mật khẩu, khóa API vào repo.
