@@ -29,7 +29,8 @@ window.NgauBien = (() => {
       kp: P && P.G ? P.G.khamPha.size : 0,
       che: CT ? CT.D.che.size : 0,
       nv: CT ? CT.NV.size : 0,
-      manh: window.BanDo ? window.BanDo.soManh() : 0
+      manh: window.BanDo ? window.BanDo.soManh() : 0,
+      chuong: window.Truyen ? window.Truyen.soChuong() : 0
     };
   }
   const soDu = () => L.soDu(st, tien());

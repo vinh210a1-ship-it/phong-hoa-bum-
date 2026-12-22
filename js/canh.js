@@ -1377,6 +1377,37 @@ const Canh = (() => {
       });
       return 3;
     },
+    // Cái đinh sắt để một tuần (cốt truyện chương 1). fx.kieu: 'nuoc' đỏ đều · 'muoi' đỏ nhanh và dày · 'dau' chỉ đỏ chỗ áo dầu bị hở
+    dinh(fx) {
+      const x = cx(), bd = tg, { w, h } = kichBinh(); st.muc = Math.max(st.muc, 0.72);
+      const muoi = fx.kieu === 'muoi', dau = fx.kieu === 'dau', tu = st.mau;
+      const L = h * 0.74, day = 7, HO = 0.62; // HO = chỗ áo dầu bị hở, tính theo chiều dài đinh
+      const vet = Array.from({ length: muoi ? 120 : dau ? 16 : 70 }, () => ({
+        u: dau ? HO + R(-0.06, 0.06) : R(0.02, 0.97), v: R(-0.95, 0.95), r: R(1.4, muoi ? 5 : 4), d: Math.random() * 0.7, m: ['#7a2f12', '#a8461c', '#c8662a', '#5a210c'][Math.floor(Math.random() * 4)] }));
+      const nhanh = muoi ? 1.7 : 1;
+      [['NGÀY 1', 0.5], ['NGÀY 3', 1.5], ['NGÀY 7', 2.6]].forEach(([t, s]) => hen(s, () => { chu(t, { x, y: miengY() - 34, co: 34, mau: '#ffe9b8', vien: '#2a1c12', song: 0.9 }); AmThanh.tach(0.4); }));
+      hen(3.5, () => chu(dau ? 'VẪN SÁNG!' : muoi ? 'ĐỎ RỰC!' : 'RỈ RỒI!', { x, co: 44, mau: dau ? '#e8f4ff' : '#ff9a5a', song: 1.6 }));
+      phat(3.4, (dt, k) => { st.mau = dau ? tu : tronMau(tu, '#c47a3a', Math.min(0.5, k * (muoi ? 0.55 : 0.32))); });
+      vat(0, () => {
+        const a = Math.max(0, Math.min(1, (tg - bd - 0.5) / 2.9)) * nhanh, gy = giaY();
+        c.save(); c.translate(x - w * 0.3, gy - h * 0.7); c.rotate(-0.42); // đinh dựng chéo trong cốc
+        const g = c.createLinearGradient(-day, 0, day, 0); g.addColorStop(0, '#6d747c'); g.addColorStop(0.35, '#f2f6fa'); g.addColorStop(1, '#5d646c');
+        const than = () => { c.beginPath(); c.moveTo(-day, 0); c.lineTo(day, 0); c.lineTo(day, L * 0.88); c.lineTo(0, L); c.lineTo(-day, L * 0.88); c.closePath(); };
+        c.fillStyle = g; c.strokeStyle = '#2a1c12'; c.lineWidth = 1.6; than(); c.fill(); c.stroke();
+        rr(-day * 2.1, -7, day * 4.2, 8, 2.5); c.fill(); c.stroke();
+        c.save(); than(); c.clip();
+        for (const q of vet) { const s = Math.min(1, Math.max(0, (a - q.d) / 0.3)); if (!s) continue; c.globalAlpha = 0.9; c.fillStyle = q.m; c.beginPath(); c.ellipse(q.v * day, q.u * L, q.r * s, q.r * s * 0.8, q.u * 9, 0, 7); c.fill(); }
+        c.restore(); c.globalAlpha = 1;
+        if (dau) { // áo dầu: hai đoạn trong suốt ánh vàng, chừa một chỗ rách
+          c.strokeStyle = 'rgba(255,214,70,0.38)'; c.lineWidth = day * 2 + 8;
+          c.beginPath(); c.moveTo(0, 0); c.lineTo(0, L * (HO - 0.08)); c.moveTo(0, L * (HO + 0.08)); c.lineTo(0, L * 0.94); c.stroke();
+          c.strokeStyle = 'rgba(255,252,220,0.7)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-day - 1, 6); c.lineTo(-day - 1, L * (HO - 0.13)); c.stroke();
+        }
+        c.restore();
+        if (dau) { c.fillStyle = 'rgba(255,214,70,0.7)'; for (const [d, r] of [[-0.24, 15], [0.04, 22], [0.3, 11]]) { c.beginPath(); c.ellipse(x + d * w, mucY() + 2, r, 4, 0, 0, 7); c.fill(); } }
+      });
+      return 4.2;
+    },
     muaVang() {
       const x = cx(); const { w } = kichBinh(); st.muc = Math.max(st.muc, 0.7);
       st.mau = 'rgba(255,215,20,0.95)'; st.hoiNong = 0.6;

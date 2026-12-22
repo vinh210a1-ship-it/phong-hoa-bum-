@@ -60,6 +60,7 @@
   }
   function viec() {
     const co = P.G.khamPha;
+    const tr = window.Truyen && window.Truyen.viecLab(); if (tr) return tr; // cốt truyện đang cần lab
     const i = DAU.findIndex((d) => !co.has(d.id));
     if (i >= 0) return { ...DAU[i], so: `Việc ${i + 1}/${DAU.length}`, pu: PHAN_UNG.find((p) => p.id === DAU[i].id) };
     const ds = luaChon();
@@ -139,6 +140,7 @@
   $('nTron').addEventListener('click', () => { dangChi = false; $('nTron').classList.remove('goi-y'); });
   new MutationObserver(() => { dangChi = false; veViec(); }).observe($('soKP'), { childList: true, characterData: true, subtree: true });
   veViec();
+  window.Gon = { veViec }; // truyen.js gọi khi cốt truyện đổi bước
 
   /* nhóm chất đang chọn luôn nằm trong tầm nhìn khi hàng nhóm vuốt ngang */
   function hienTab() {

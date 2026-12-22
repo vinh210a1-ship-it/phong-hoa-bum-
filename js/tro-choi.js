@@ -392,7 +392,7 @@
     h.querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => moThe(PHAN_UNG.find((p) => p.id === b.dataset.id), false)));
     h.querySelectorAll('[data-goiy]').forEach((b) => (b.onclick = () => { const pu = PHAN_UNG.find((p) => p.id === b.dataset.goiy); h.querySelector(`[data-g="${pu.id}"]`).textContent = pu.goiY + (pu.lua ? ' (cần lửa)' : ''); b.remove(); }));
     let xn = false;
-    $('nXoa').onclick = () => { if (!xn) { xn = true; $('nXoa').textContent = 'Bấm lần nữa để xóa hết'; return; } G.khamPha.clear(); G.mangDaNghe.clear(); G.diem = 0; G.soSuCo = 0; luu(); capNhatSo(); veKe(); if (window.BanDo) window.BanDo.xoa(); moSo(); toast('Đã xóa tiến độ.'); };
+    $('nXoa').onclick = () => { if (!xn) { xn = true; $('nXoa').textContent = 'Bấm lần nữa để xóa hết'; return; } G.khamPha.clear(); G.mangDaNghe.clear(); G.diem = 0; G.soSuCo = 0; luu(); capNhatSo(); veKe(); if (window.BanDo) window.BanDo.xoa(); if (window.Truyen) window.Truyen.xoa(); moSo(); toast('Đã xóa tiến độ.'); };
   }
   function moMang() {
     const h = $('hopThe');

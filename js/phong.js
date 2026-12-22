@@ -91,6 +91,7 @@ const Phong = (() => {
     phongHienTai = p; if (window.Ao) window.Ao.vao(p); else AmThanh.cua();
     document.querySelectorAll('[data-phong]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.phong === p)));
     if (p === 'gs') { chaoGS(); } else if (p === 'xuong') veNoi();
+    if (window.Truyen) window.Truyen.vao(p);
     if (p !== 'gs') AmThanh.nhac(false), $('dvRadio') && $('dvRadio').classList.remove('bat');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -425,6 +426,7 @@ const Phong = (() => {
   let daChao = false;
   function chaoGS() {
     veTui();
+    if (window.Truyen && window.Truyen.vaoGS()) { daChao = true; return; } // cốt truyện nói thay lời chào
     const truyen = window.BanDo && window.BanDo.loiChao && window.BanDo.loiChao(); // lần đầu: kể chuyện tấm bản đồ
     if (truyen) { daChao = true; setTimeout(() => noiGS(truyen, 'ngai', { giu: 9000 }), 350); return; }
     if (!daChao) { daChao = true; setTimeout(() => noiGS('À, em đến phòng tôi à. Ngồi đi. Muốn hỏi gì thì hỏi, có thuốc gì pha được thì... đưa tôi thử. Tôi tin em. Một chút.', 'vui'), 350); }
@@ -515,13 +517,21 @@ const Phong = (() => {
         const id = el.dataset.cam;
         if (trong($('gsKhung'), x, y)) {
           if (id === 'bong') { su('bong'); noiGS(chon(['Đội đầu! Bàn thắng!', 'Xem tôi tâng bóng này... một, hai, ba... vẫn còn phong độ!', 'Bóng đây rồi! Hồi xưa tôi đánh đầu ghi bàn như cơm bữa!']), 'meMan'); el.classList.add('tung'); AmThanh.bop(); setTimeout(() => { AmThanh.bop(); el.classList.remove('tung'); roi(el); }, 900); return; }
-          if (id === 'coc') { noiGS(DO_VAT_PHONG.coc.noi, 'vui'); el.classList.add('uong'); AmThanh.tom(); setTimeout(() => { el.classList.remove('uong'); el.style.left = '30%'; el.style.top = '58%'; }, 2500); return; }
+          if (id === 'coc') { noiGS(DO_VAT_PHONG.coc.noi, 'vui'); el.classList.add('uong'); AmThanh.tom(); setTimeout(() => { el.classList.remove('uong'); datCoc(); }, 2500); return; }
         }
         roi(el);
       }
     });
     el.addEventListener('click', () => { if (el.dataset.vuaKeo) return; const dv = DO_VAT_PHONG[el.dataset.cam]; noiGS(dv.noi + ' (Kéo thả nó vào thầy thử xem.)', dv.bc); });
   });
+  // cốc cà phê đứng ở mép trước bàn (toạ độ trong tranh), dù phòng cao thấp khác nhau
+  function datCoc() {
+    const el = sanGS.querySelector('[data-cam="coc"]'), m = sanGS.querySelector('svg.nen-gs').getScreenCTM(), s = sanGS.getBoundingClientRect();
+    if (!el || !m || !s.height) return;
+    el.style.left = '30%'; el.style.top = ((m.f + 268 * m.d - s.top) / s.height * 100) + '%';
+  }
+  let cocDaCam = false; sanGS.addEventListener('pointerdown', (e) => { if (e.target.closest('[data-cam="coc"]')) cocDaCam = true; });
+  if (window.ResizeObserver) new ResizeObserver(() => { if (!cocDaCam) datCoc(); }).observe(sanGS);
   function roi(el) { el.classList.add('roi'); el.style.top = '86%'; AmThanh.bop(); }
   GS2.el.addEventListener('click', () => noiGS(chon(['Sao em chọc vào tôi?', 'Có chuyện gì thế?', 'Hỏi gì thì hỏi đi, đừng nhìn tôi chằm chằm thế.', 'Tôi đang suy nghĩ về phản ứng tiếp theo đấy.']), chon(['nghiNgo', 'ngacNhien', 'ngai', 'binhThuong'])));
   // sổ biểu cảm
