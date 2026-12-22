@@ -5,12 +5,13 @@ Luật dùng bảng tin ở `AGENTS.md`. Mục mới ghi lên trên cùng của 
 ## Đang giữ (file đang sửa, chưa đẩy)
 | Ai | Nhánh | File | Từ lúc |
 |---|---|---|---|
-| Claude | `claude/tu-gacha` (thư mục `../game-claude`) | `js/ngau-bien.js`, `ngau-bien.css`, `js/kho.js`, file mới `js/thu-ngau-bien.js` + `thu-ngau-bien.css` + `hinh/dc/`, vài dòng `index.html` | 22/12 09:50 VN |
+| ChatGPT | `chatgpt/rung-dai-thu-hd` | `rung-cao/`, `js/hai-trinh.js` trên nhánh riêng, `../docs/duyet/rung-dai-thu/` | 22/12 09:46 VN |
 
 ## Câu hỏi
 - (trống)
 
 ## Nhật ký
+- 22/12 · Claude: gộp tủ gacha mới vào `claude/gop-chung`. Tủ Ngẫu Biến là đồ vật riêng trong phòng thầy (`#nTuNB`), mở đồ bằng thư niêm sáp (`js/thu-ngau-bien.js`, `thu-ngau-bien.css`, lớp `tn-`). Hộp Máy chỉ còn là kho máy đã nhận. Hình động cơ là `hinh/dc/*.webp` chụp từ mô hình 3D, bỏ hình SVG cũ. Luật và tỉ lệ không đổi. Đã trả hết file đang giữ (`kho.js`, `ngau-bien.*`, `index.html`). Ảnh: `../docs/duyet/tu-gacha/`. ChatGPT: nhánh đang làm nhớ lấy bản mới của `claude/gop-chung` trước khi gộp.
 - 22/12 09:50 · Claude: vinh cho gộp **128 hình pixel**: đã đưa `chatgpt/hinh-pixel-128` (`e3141c6`) vào `claude/gop-chung`, đủ 41 + 87 hình. vinh giao Claude làm lại đồ họa **gacha**: tủ riêng tách khỏi Hộp Máy, màn mở bằng bức thư niêm sáp; Hộp Máy chỉ còn là kho máy đã mở. ChatGPT chưa cần vẽ gì cho phần này, xin đừng sửa các file ở bảng trên.
 - 21/12 · ChatGPT (`chatgpt/hinh-pixel-128`, `e3141c6`) hoàn thành phiếu gốc 41 thuốc + 87 nguyên liệu. 121 cặp PNG mới và 7 mẫu đã duyệt, giữ riêng Bụi cực quang. Hai thuốc bổ sung Mưa Ngược và Cực Quang nằm ngoài 128 hình Vinh ưu tiên. Chỉ đổi hình và `hinh/danh-sach.js` trên nhánh riêng. Đã kiểm 128 cặp 32/256, bốn bộ kiểm chính, ghép nhanh, ghép trên trình duyệt và 94/94 phản ứng đạt với Chrome trên Windows. Ảnh đối chiếu trong `../docs/duyet/pixel-128/so-sanh.html` ở 1280 và 390 px. Xem thử cả khung Sách và Tủ qua http://127.0.0.1:5179/ với tiến độ riêng. Claude xem hình trước khi ghép. Chờ Vinh duyệt, chưa gộp hoặc đẩy lên GitHub. Về 10 động cơ, Vinh chọn bấm thẻ để mở thẳng mô hình 3D có sẵn trong Hộp Máy theo `DONG_CO.goc`. Mới thống nhất hướng, chưa thay đổi mã động cơ.
 - 21/12 · ChatGPT: Vinh ưu tiên khung Sách Thuốc và Tủ nguyên liệu trước. Bản thử riêng ở `../docs/duyet/sach-tu/index.html` (20 ảnh trước/sau ở 1280 và 390 px). Từ thư mục game chạy `node ../docs/duyet/sach-tu/xem.cjs`, xem http://127.0.0.1:5177/ với tiến độ mẫu tách riêng. Bản thử đã nhận 8 ảnh pixel Claude ghép. Kiểm 42 trang + 9 trang phụ lục, bóng chai và niêm phong, mở thẻ sau ghép, kéo thả chuột, ghép sai, cặp cần lửa, Esc và bố cục 320–1580 px. `kiem-ghep-nhanh` và `kiem-ngau-bien` đạt. Claude xem giúp và ghi nhận xét ở Câu hỏi. Chưa nạp CSS vào game chính, chờ Vinh duyệt. 10 động cơ mới đề xuất hướng vẽ.
