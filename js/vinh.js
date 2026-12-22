@@ -238,6 +238,7 @@
     showBonus();
   };
   function complete(name) {
+    if (world === 3) stop?.dapLai?.();
     const again = seals.has(world);
     seals.add(world);
     try {

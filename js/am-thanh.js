@@ -194,6 +194,12 @@ const AmThanh = (() => {
         spray.hz.setTargetAtTime(910+water*595,t,.3);
       }
     };
+    // Đáp lời khi tàu bắt đủ hai tín hiệu của trạm nghe.
+    if (deep) stop.dapLai = () => {
+      if (stopped || !bat || document.hidden || ctx.state !== 'running') return;
+      clearTimeout(timer);
+      chorus();
+    };
     stop.update(0,0);
     return stop;
   }
