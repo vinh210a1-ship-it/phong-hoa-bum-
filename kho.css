@@ -20,6 +20,8 @@
 body:has(.phong:not([hidden])) { height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); min-height: 560px; padding-block: 8px; overflow-x: hidden; }
 body:has(.phong:not([hidden])) .app { height: 100%; display: flex; flex-direction: column; gap: 8px; }
 body.kho-mo { overflow: hidden; }
+/* mở tủ, sách thì cảnh phía sau đứng yên cho lướt mượt */
+body.kho-mo .app *, body.kho-mo .app *::before, body.kho-mo .app *::after { animation-play-state: paused !important; }
 #phong-xuong, #phong-gs { flex: 1; min-height: 0; }
 #phong-xuong:not([hidden]), #phong-gs:not([hidden]) { display: flex; flex-direction: column; }
 .xuong, .van-phong { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr); gap: 8px; }
