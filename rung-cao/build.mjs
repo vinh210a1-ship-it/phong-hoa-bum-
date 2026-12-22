@@ -10,6 +10,12 @@ const b = await rolldown({
   plugins: [
     {
       name: 'three-local',
+      // Bỏ khoảng trắng thừa do các chuỗi GLSL nhiều dòng để lại trong gói.
+      generateBundle(_, bundles) {
+        for (const b of Object.values(bundles)) {
+          if (b.type === 'chunk') b.code = b.code.replace(/[ \t]+(?=\r?\n)/g, '').replace(/^ +(?=\t)/gm, '');
+        }
+      },
       resolveId(id) {
         if (id === 'three') return path.join(path.dirname(require.resolve('three')), 'three.module.js');
         if (id.startsWith('three/addons/')) return require.resolve(id);

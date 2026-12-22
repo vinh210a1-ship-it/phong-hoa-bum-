@@ -67,10 +67,10 @@ function e_(){let e=null,t=!1,n=null,r=null;function i(t,a){r=e.requestAnimation
 #endif`,aomap_fragment:`#ifdef USE_AOMAP
 	float ambientOcclusion = ( texture2D( aoMap, vAoMapUv ).r - 1.0 ) * aoMapIntensity + 1.0;
 	reflectedLight.indirectDiffuse *= ambientOcclusion;
-	#if defined( USE_CLEARCOAT ) 
+	#if defined( USE_CLEARCOAT )
 		clearcoatSpecularIndirect *= ambientOcclusion;
 	#endif
-	#if defined( USE_SHEEN ) 
+	#if defined( USE_SHEEN )
 		sheenSpecularIndirect *= ambientOcclusion;
 	#endif
 	#if defined( USE_ENVMAP ) && defined( STANDARD )
@@ -464,7 +464,7 @@ vec4 sRGBTransferOETF( in vec4 value ) {
 		#define ENV_WORLDPOS
 	#endif
 	#ifdef ENV_WORLDPOS
-		
+
 		varying vec3 vWorldPosition;
 	#else
 		varying vec3 vReflect;
@@ -1179,17 +1179,17 @@ void RE_Direct_Physical( const in IncidentLight directLight, const in vec3 geome
 		clearcoatSpecularDirect += ccIrradiance * BRDF_GGX_Clearcoat( directLight.direction, geometryViewDir, geometryClearcoatNormal, material );
 	#endif
 	#ifdef USE_SHEEN
- 
- 		sheenSpecularDirect += irradiance * BRDF_Sheen( directLight.direction, geometryViewDir, geometryNormal, material.sheenColor, material.sheenRoughness );
- 
- 		float sheenAlbedoV = IBLSheenBRDF( geometryNormal, geometryViewDir, material.sheenRoughness );
- 		float sheenAlbedoL = IBLSheenBRDF( geometryNormal, directLight.direction, material.sheenRoughness );
- 
- 		float sheenEnergyComp = 1.0 - max3( material.sheenColor ) * max( sheenAlbedoV, sheenAlbedoL );
- 
- 		irradiance *= sheenEnergyComp;
- 
- 	#endif
+
+		sheenSpecularDirect += irradiance * BRDF_Sheen( directLight.direction, geometryViewDir, geometryNormal, material.sheenColor, material.sheenRoughness );
+
+		float sheenAlbedoV = IBLSheenBRDF( geometryNormal, geometryViewDir, material.sheenRoughness );
+		float sheenAlbedoL = IBLSheenBRDF( geometryNormal, directLight.direction, material.sheenRoughness );
+
+		float sheenEnergyComp = 1.0 - max3( material.sheenColor ) * max( sheenAlbedoV, sheenAlbedoL );
+
+		irradiance *= sheenEnergyComp;
+
+	#endif
 	vec3 specularBRDF = BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );
 	#ifdef USE_RETROREFLECTION
 		vec3 retroViewDir = reflect( - geometryViewDir, geometryNormal );
@@ -1242,7 +1242,7 @@ void RE_IndirectSpecular_Physical( const in vec3 radiance, const in vec3 irradia
 	#endif
 	#ifdef USE_SHEEN
 		sheenSpecularIndirect += irradiance * material.sheenColor * IBLSheenBRDF( geometryNormal, geometryViewDir, material.sheenRoughness ) * RECIPROCAL_PI;
- 	#endif
+	#endif
 	vec3 singleScatteringDielectric = vec3( 0.0 );
 	vec3 multiScatteringDielectric = vec3( 0.0 );
 	vec3 singleScatteringMetallic = vec3( 0.0 );
@@ -1811,7 +1811,7 @@ float viewZToOrthographicDepth( const in float viewZ, const in float near, const
 }
 float orthographicDepthToViewZ( const in float depth, const in float near, const in float far ) {
 	#ifdef USE_REVERSED_DEPTH_BUFFER
-	
+
 		return depth * ( far - near ) - far;
 	#else
 		return depth * ( near - far ) - near;
@@ -1821,7 +1821,7 @@ float viewZToPerspectiveDepth( const in float viewZ, const in float near, const 
 	return ( ( near + viewZ ) * far ) / ( ( far - near ) * viewZ );
 }
 float perspectiveDepthToViewZ( const in float depth, const in float near, const in float far ) {
-	
+
 	#ifdef USE_REVERSED_DEPTH_BUFFER
 		return ( near * far ) / ( ( near - far ) * depth - near );
 	#else
@@ -1984,7 +1984,7 @@ gl_Position = projectionMatrix * mvPosition;`,dithering_fragment:`#ifdef DITHERI
 				#else
 					float hard_shadow = step( shadowCoord.z, mean );
 				#endif
-				
+
 				if ( hard_shadow == 1.0 ) {
 					shadow = 1.0;
 				} else {
@@ -3584,10 +3584,10 @@ void main() {
 	#include <transmission_fragment>
 	vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;
 	#ifdef USE_SHEEN
- 
+
 		outgoingLight = outgoingLight + sheenSpecularDirect + sheenSpecularIndirect;
- 
- 	#endif
+
+	#endif
 	#ifdef USE_CLEARCOAT
 		float dotNVcc = saturate( dot( geometryClearcoatNormal, geometryViewDir ) );
 		vec3 Fcc = F_Schlick( material.clearcoatF0, material.clearcoatF90, dotNVcc );
@@ -4474,7 +4474,7 @@ uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uDem;`).replace(`#incl
 
 					#include <tonemapping_fragment>
 					#include <colorspace_fragment>
-					#include <fog_fragment>	
+					#include <fog_fragment>
 				}`},j=new sp({name:A.name,uniforms:ip.clone(A.uniforms),vertexShader:A.vertexShader,fragmentShader:A.fragmentShader,lights:!0,side:h,fog:g});j.uniforms.mirrorSampler.value=k.texture,j.uniforms.textureMatrix.value=D,j.uniforms.alpha.value=o,j.uniforms.time.value=s,j.uniforms.normalSampler.value=c,j.uniforms.sunColor.value=d,j.uniforms.waterColor.value=f,j.uniforms.sunDirection.value=l,j.uniforms.distortionScale.value=m,j.uniforms.eye.value=p,n.material=j,n.onBeforeRender=function(e,t,r){if(y.setFromMatrixPosition(n.matrixWorld),b.setFromMatrixPosition(r.matrixWorld),x.extractRotation(n.matrixWorld),v.set(0,0,1),v.applyMatrix4(x),w.subVectors(y,b),w.dot(v)>0)return;w.reflect(v).negate(),w.add(y),x.extractRotation(r.matrixWorld),S.set(0,0,-1),S.applyMatrix4(x),S.add(b),T.subVectors(y,S),T.reflect(v).negate(),T.add(y),O.position.copy(w),O.up.set(0,1,0),O.up.applyMatrix4(x),O.up.reflect(v),O.lookAt(T),O.far=r.far,O.updateMatrixWorld(),O.projectionMatrix.copy(r.projectionMatrix),D.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1),D.multiply(O.projectionMatrix),D.multiply(O.matrixWorldInverse),_.setFromNormalAndCoplanarPoint(v,y),_.applyMatrix4(O.matrixWorldInverse),C.set(_.normal.x,_.normal.y,_.normal.z,_.constant);let i=O.projectionMatrix;E.x=(Math.sign(C.x)+i.elements[8])/i.elements[0],E.y=(Math.sign(C.y)+i.elements[9])/i.elements[5],E.z=-1,E.w=(1+i.elements[10])/i.elements[14],C.multiplyScalar(2/C.dot(E)),i.elements[2]=C.x,i.elements[6]=C.y,i.elements[10]=C.z+1-a,i.elements[14]=C.w,p.setFromMatrixPosition(r.matrixWorld);let o=e.getRenderTarget(),s=e.xr.enabled,c=e.shadowMap.autoUpdate;n.visible=!1,e.xr.enabled=!1,e.shadowMap.autoUpdate=!1,e.setRenderTarget(k),e.state.buffers.depth.setMask(!0),e.autoClear===!1&&e.clear(),e.render(t,O),n.visible=!0,e.xr.enabled=s,e.shadowMap.autoUpdate=c,e.setRenderTarget(o);let l=r.viewport;l!==void 0&&e.state.viewport(l)}}};function i8(t=256){let n=tb(99),r=[];for(let e=0;e<48;e++){let e,t;do e=Math.round(n.khoang(-14,14)),t=Math.round(n.khoang(-14,14));while(e*e+t*t<2);let i=Math.hypot(e,t);r.push([e,t,1/i**1.25,n()*Math.PI*2])}let o=new Float32Array(t*t);for(let e=0;e<t;e++)for(let n=0;n<t;n++){let i=0;for(let[a,o,s,c]of r)i+=s*Math.sin(2*Math.PI*(a*n+o*e)/t+c);o[e*t+n]=i}let s=new Uint8Array(t*t*4),c=.9;for(let e=0;e<t;e++)for(let n=0;n<t;n++){let r=o[e*t+(n+1)%t]-o[e*t+(n-1+t)%t],i=o[(e+1)%t*t+n]-o[(e-1+t)%t*t+n],a=new W(-r*c,-i*c,1).normalize(),l=(e*t+n)*4;s[l]=(a.x*.5+.5)*255,s[l+1]=(a.y*.5+.5)*255,s[l+2]=(a.z*.5+.5)*255,s[l+3]=255}let l=new ul(s,t,t);return l.wrapS=l.wrapT=e,l.magFilter=i,l.minFilter=a,l.generateMipmaps=!0,l.needsUpdate=!0,l}let a8={cao:1024,vua:512,thap:256};function o8(e){let t=new pf(9e3,9e3),n=a8[e]??a8.vua,r=new r8(t,{textureWidth:n,textureHeight:n,waterNormals:i8(),sunDirection:new W(0,1,0),sunColor:0xffd2a0,waterColor:404016,distortionScale:1.6,fog:!0});r.rotation.x=-Math.PI/2,r.material.uniforms.size.value=3.2,r.receiveShadow=!0;let i=r.onBeforeRender;return r.onBeforeRender=function(e,t,n){ib.uPhanChieu.value=1;try{i.call(this,e,t,n)}finally{ib.uPhanChieu.value=0}},r}function s8(e,t){let n=new mr,r=tb(77);for(let i of t){let t=new us({map:e,color:i.mau||0xffffff,transparent:!0,opacity:i.do||.35,depthWrite:!1,fog:!0}),a=new oc(t);a.position.set(i.x,i.y,i.z),a.scale.set(i.co,i.co*(i.det||.55),1),a.material.rotation=r()*Math.PI*2,a.userData={goc:a.position.clone(),toc:r.khoang(.05,.2),pha:r()*10,quay:r.khoang(-.03,.03),doGoc:t.opacity},a.renderOrder=6,n.add(a)}return n.userData.capNhat=e=>{for(let t of n.children){let n=t.userData;t.position.x=n.goc.x+Math.sin(e*n.toc+n.pha)*3,t.position.y=n.goc.y+Math.sin(e*n.toc*.7+n.pha)*.8,t.material.rotation+=n.quay*.016}},n}function c8(e={}){let t=new up({color:e.mau||0xc8923e,metalness:1,roughness:e.nham??.3,clearcoat:.25,clearcoatRoughness:.4});t.envMapIntensity=1.15;let n=e.gi??.5;return t.onBeforeCompile=e=>{Object.assign(e.uniforms,ib),e.vertexShader=e.vertexShader.replace(`#include <common>`,`#include <common>
 varying vec3 vDW; varying vec3 vDN;`).replace(`#include <project_vertex>`,`#include <project_vertex>
 				{ mat4 dm = modelMatrix;
