@@ -58,9 +58,33 @@ const FS_GHEP = /* glsl */ `
 		gl_FragColor = goc;
 	}`;
 
+// Chỉ cảnh hình học cần lấy nhiều mẫu ở cạnh. Không lấy lại MSAA cho từng lớp ảnh toàn màn hình.
+class PassCanh extends RenderPass {
+  constructor(canh, camera, samples) {
+    super(canh, camera);
+    if (samples) {
+      this.target = new THREE.WebGLRenderTarget(1, 1, {
+        type: THREE.HalfFloatType,
+        samples,
+        resolveDepthBuffer: false,
+      });
+    }
+  }
+  setSize(w, h) {
+    this.target?.setSize(w, h);
+  }
+  render(renderer, write, read, dt, mask) {
+    super.render(renderer, write, this.target ?? read, dt, mask);
+  }
+  dispose() {
+    this.target?.dispose();
+  }
+}
+
 class PassTia extends Pass {
-  constructor() {
+  constructor(sceneTarget) {
     super();
+    this.sceneTarget = sceneTarget;
     this.uniforms = {
       tDiffuse: { value: null },
       tTia: { value: null },
@@ -88,7 +112,7 @@ class PassTia extends Pass {
   }
   render(renderer, writeBuffer, readBuffer) {
     const u = this.uniforms;
-    u.tDiffuse.value = readBuffer.texture;
+    u.tDiffuse.value = (this.sceneTarget ?? readBuffer).texture;
     u.uCoTia.value = u.uManh.value > 0.001 ? 1 : 0;
     if (u.uCoTia.value) {
       this.quad.material = this.matTia;
@@ -156,11 +180,12 @@ export function taoHauKy(renderer, canh, camera, w, h, o = {}) {
   const pr = renderer.getPixelRatio();
   const rt = new THREE.WebGLRenderTarget(w * pr, h * pr, {
     type: THREE.HalfFloatType,
-    samples: o.msaa ?? 0,
+    depthBuffer: !o.msaa,
   });
   const composer = new EffectComposer(renderer, rt);
-  composer.addPass(new RenderPass(canh, camera));
-  const tia = new PassTia();
+  const scenePass = new PassCanh(canh, camera, o.msaa);
+  composer.addPass(scenePass);
+  const tia = new PassTia(scenePass.target);
   composer.addPass(tia);
   const bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.3, 0.45, 1.2);
   // Lọc sáng "đầu gối mềm": chỉ phần sáng VƯỢT ngưỡng mới loè, nên bầu trời sáng vừa không làm mờ cả cảnh.
@@ -185,9 +210,23 @@ export function taoHauKy(renderer, canh, camera, w, h, o = {}) {
     tia,
     bloom,
     mau,
+    // Biên dịch với cùng đích HDR như lúc vẽ, tránh tạo thêm một bộ shader cho màn hình.
+    async chuanBi(signal) {
+      if (!renderer.extensions.has('KHR_parallel_shader_compile')) return;
+      const target = renderer.getRenderTarget();
+      let compiling;
+      try {
+        renderer.setRenderTarget(scenePass.target ?? composer.readBuffer);
+        compiling = renderer.compileAsync(canh, camera);
+      } finally {
+        renderer.setRenderTarget(target);
+      }
+      await compiling;
+      signal.throwIfAborted();
+    },
     capNhatTia(sunDir, manh) {
       tam.copy(camera.position).addScaledVector(sunDir, 3000).project(camera);
-      const truoc = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).dot(sunDir);
+      const truoc = -camera.matrixWorld.elements[8] * sunDir.x - camera.matrixWorld.elements[9] * sunDir.y - camera.matrixWorld.elements[10] * sunDir.z;
       tia.uniforms.uSun.value.set(tam.x * 0.5 + 0.5, tam.y * 0.5 + 0.5);
       const trongKhung = Math.max(
         0,

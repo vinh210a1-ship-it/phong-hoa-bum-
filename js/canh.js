@@ -129,7 +129,7 @@ const Canh = (() => {
     dtKhung = dt || 1 / 60;
     tg += dt;
     capNhat(dt);
-    if (cv.offsetParent) ve(now); // đang ở phòng khác thì khỏi vẽ
+    if (!document.getElementById("vBay")?.open && cv.offsetParent) ve(now); // vẫn cập nhật thời gian khi bị che
   }
   function vongSong(x, y, o = {}) { hat({ x, y, kieu: 'vong', song: o.song || 0.6, co: 10, lon: o.lon || 520, mau: o.mau || 'rgba(255,255,255,0.9)', day: o.day || 10 }); }
   function chu(text, o = {}) {
