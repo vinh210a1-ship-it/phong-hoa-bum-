@@ -2,7 +2,7 @@
 // 1) mọi chất trong công thức đều có trên kệ; 2) đúng công thức thì máy chọn đúng phản ứng đó;
 // 3) đi lần lượt từ đầu (khóa mở dần) thì khám phá được cả 94; 4) liệt kê các cặp cùng bộ chất (dễ nhầm)
 import fs from 'fs'; import vm from 'vm'; import path from 'path';
-const goc = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'js');
+const goc = path.join(import.meta.dirname, '..', 'js');
 const ctx = { window: {}, console }; vm.createContext(ctx);
 vm.runInContext(['du-lieu.js', 'du-lieu-2.js'].map((f) => fs.readFileSync(path.join(goc, f), 'utf8')).join('\n;\n') + '\n;globalThis.__d={PHAN_UNG,CHAT,NHOM_NUOC,NGUON};', ctx);
 const { PHAN_UNG, CHAT, NHOM_NUOC, NGUON } = ctx.__d;

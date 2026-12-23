@@ -1,8 +1,8 @@
 // Phép kiểm cây chế tạo: món tồn tại, công thức không trùng, mọi món đều làm ra được, đếm số bước
 import fs from 'fs'; import vm from 'vm'; import path from 'path';
-const goc = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'js');
+const goc = path.join(import.meta.dirname, '..', 'js');
 const ctx = { window: {}, console }; vm.createContext(ctx);
-vm.runInContext(['du-lieu.js', 'du-lieu-2.js', 'du-lieu-3.js', 'du-lieu-4.js', 'du-lieu-5.js', 'du-lieu-6.js'].map((f) => fs.readFileSync(path.join(goc, f), 'utf8')).join('\n;\n') + '\n;globalThis.__d={NGUYEN_LIEU,CONG_THUC,THUOC,NHIEM_VU,DO_HIEM};', ctx);
+vm.runInContext(['du-lieu.js', 'du-lieu-2.js', 'du-lieu-3.js', 'du-lieu-4.js', 'du-lieu-5.js', 'du-lieu-6.js', 'du-lieu-7.js', 'du-lieu-8.js'].map((f) => fs.readFileSync(path.join(goc, f), 'utf8')).join('\n;\n') + '\n;globalThis.__d={NGUYEN_LIEU,CONG_THUC,THUOC,NHIEM_VU,DO_HIEM};', ctx);
 const { NGUYEN_LIEU, CONG_THUC, THUOC, NHIEM_VU } = ctx.__d;
 const loi = []; const NL = new Map(NGUYEN_LIEU.map((n) => [n.id, n]));
 if (NL.size !== NGUYEN_LIEU.length) loi.push('trùng id nguyên liệu');

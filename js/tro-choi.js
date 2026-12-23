@@ -80,7 +80,8 @@
   }
   function veKe() {
     const box = $('chat'); box.innerHTML = '';
-    CHAT.filter((c) => c.nhom === G.nhom).forEach((ch) => {
+    const tim = window.Kho && window.Kho.timLab; // ô tìm trong tủ đang có chữ: tìm khắp các ngăn
+    CHAT.filter((c) => (tim ? tim(c) : c.nhom === G.nhom)).forEach((ch) => {
       const mo = moKhoa(ch);
       const b = document.createElement('button'); b.className = 'lo' + (mo ? '' : ' khoa');
       const loaiChai = ch.loai === 'kl' ? 'kl' : ch.loai === 'khi' ? 'khi' : '';
@@ -173,9 +174,15 @@
   }
   function donCoc() { G.coc = []; G.gram = []; Canh.lamMoi(); veCoc(); }
 
+  const nhanDoan = { no: 'nổ hoặc cháy', bot: 'bọt, khói hoặc khí', mau: 'đổi màu hoặc phát sáng', khong: 'diễn biến êm' };
+  let nhanXet = '';
   function chamDoan(loai) {
+    nhanXet = '';
     if (!G.doan) return;
-    if (G.doan === loai) { G.diem += 20; toast('Đoán đúng! +20 điểm lab'); AmThanh.dung(); }
+    nhanXet = G.doan === loai
+      ? 'Đúng rồi! Bạn nhận 20 điểm vì đã đoán ra hiện tượng ' + nhanDoan[loai] + '.'
+      : 'Bạn đoán ' + nhanDoan[G.doan] + '. Lần này là ' + nhanDoan[loai] + '.';
+    if (G.doan === loai) { G.diem += 20; toast('Đoán đúng! +20 điểm lab'); AmThanh.dung(); luu(); }
     else toast('Đoán trật. Không sao, xem tiếp nào!');
     G.doan = null; document.querySelectorAll('.doan button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
     capNhatSo();
@@ -183,7 +190,7 @@
 
   async function chay(pu) {
     G.dangChay = true; khoaNut(true);
-    chamDoan(pu.doan);
+    $('nhac').textContent = 'Quan sát trong cốc…'; chamDoan(pu.doan);
     const moi = !G.khamPha.has(pu.id);
     const tong = G.gram.reduce((a, b) => a + b, 0) || 10;
     Canh.heSo = 1 + 0.35 * Math.log10(tong / 20);
@@ -285,6 +292,10 @@
   function moKhoaDungCu() { G.dungCuBan = false; document.querySelectorAll('.cc').forEach((b) => (b.disabled = false)); }
   function ketThucSuCo() {
     clearInterval(nhip); AmThanh.tatBaoDong();
+    // Hạ đèn khi rời chế độ sự cố để lần kế tiếp bắt đầu với cốc sạch.
+    Canh.st.lua = false;
+    $('nLua').setAttribute('aria-pressed', 'false');
+    $('nLua').title = 'Đèn khí (lửa)';
     Canh.datSuCo(null); $('cv').classList.remove('mo-mat'); $('tu').classList.remove('bao'); document.body.classList.remove('co-su-co');
     Canh.lauGiotMan(0.5);
   }
@@ -338,7 +349,9 @@
     // đợt 5: bớt chữ. Hiện tên, phương trình, vùng kiến thức, ngoài đời, mức nguy hiểm; phần còn lại gấp vào "Thêm".
     h.innerHTML = `${laMoi ? '<span class="mac">KHÁM PHÁ MỚI! +100</span>' : ''}<h2>${pu.ten}</h2>
       <div class="pt">${pu.pt}</div>
-      ${vung.length ? `<div class="the-vung" aria-label="Vùng kiến thức trên bản đồ">${vung.map((v) => { const mo = laMoi && window.BanDo.laMoi(v.id), hoi = window.BanDo.coHoi(v.id); return `<button class="vung-chip${mo ? ' moi' : ''}${hoi ? ' co-hoi' : ''}" data-vung="${v.id}" style="--m:${v.mau}" title="${hoi ? 'Liko có câu hỏi về vùng này' : 'Mở trang bách khoa trên bản đồ'}"><i class="ic" data-ic="${v.ic}" aria-hidden="true"></i>${v.ten}${mo ? '<em>mới</em>' : ''}${hoi ? '<b aria-label="Liko có câu hỏi">?</b>' : ''}</button>`; }).join('')}</div>` : ''}
+      ${laMoi && nhanXet ? '<p class="liko-nhan-xet"><b>Liko</b> ' + nhanXet + '</p>' : ''}
+      ${!vung.length ? '<button id="nPhuBan" class="nut">Góc vật liệu · Bản đồ</button>' : ""}
+      ${vung.length ? `<div class="the-vung" aria-label="Vùng kiến thức trên bản đồ">${vung.map((v) => { const mo = laMoi && window.BanDo.laMoi(v.id), hoi = window.BanDo.coHoi(v.id); return `<button class="vung-chip${mo ? ' moi' : ''}${hoi ? ' co-hoi' : ''}" data-vung="${v.id}" style="--m:${v.mau}" title="${hoi ? 'Liko có câu hỏi về vùng này' : 'Mở trang bách khoa trên bản đồ'}"><i class="ic" data-ic="${v.ic}" aria-hidden="true"></i>${v.ten} · ${v.ds.filter(id=>G.khamPha.has(id)).length}/${v.ds.length}${mo ? '<em>mới</em>' : ''}${hoi ? '<b aria-label="Liko có câu hỏi">?</b>' : ''}</button>`; }).join('')}</div>` : ''}
       <div class="muc"><h3>Ngoài đời</h3><p><span class="nhan-ng ${pu.nhan}">${tenNhan}</span>${pu.ngoaiDoi}</p></div>
       <div class="muc muc-nguy"><h3>Nguy hiểm ngoài đời <small>tự chấm, 1–5</small></h3><div class="nguy">${nguy}<b style="margin-left:6px">${pu.nguyHiem}/5</b></div></div>
       <details class="them"><summary>Thêm</summary>
@@ -349,9 +362,11 @@
         <p class="ghi-nho">Mức nguy hiểm do Claude tự chấm theo nguồn, thang 1–5. Thẻ này để biết, không phải hướng dẫn làm.</p>
       </details>
       <div class="canh-bao"><i class="ic" data-ic="canhBao" aria-hidden="true"></i><b>Đừng làm thử ngoài đời.</b></div>
-      <div class="hang-nut"><button class="tron" id="nDong" style="font-size:20px">Tiếp tục</button></div>`;
+      <div class="hang-nut">${laMoi && G.khamPha.size<=3 ? `<button class="nut" id="buocDau">Buổi đầu ở lab · ${G.khamPha.size}/3</button>` : ""}<button class="tron" id="nDong" style="font-size:20px">Tiếp tục</button></div>`;
     $('manThe').hidden = false; $('nDong').onclick = dongThe; $('nDong').focus();
     h.querySelectorAll('[data-vung]').forEach((b) => (b.onclick = () => window.BanDo.mo(b.dataset.vung)));
+    if ($('nPhuBan')) $('nPhuBan').onclick=()=>{ dongThe(); BanDo.mo(); document.querySelector('.phu-ban').open=true; };
+    if ($('buocDau')) $('buocDau').onclick = () => { dongThe(); CheTao.moNhiemVu(); };
     if (laMoi) { AmThanh.khamPha(); Canh.chu('KHÁM PHÁ!', { co: 60, mau: '#8be33d', vien: '#2b1a4a', y: 120 }); }
   }
   function dongThe() {

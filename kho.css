@@ -1,9 +1,27 @@
+/* Xưởng • dòng đối lưu, ánh lò phản lên thân gang và huy hiệu đồng */
+#xNoiSvg .xoay-long, #xNoiSvg .bot-noi, #xNoiSvg .hoi-noi { display:none }
+#xpHong { opacity:0;transition:opacity .35s }
+#xNoiSvg.xpNong #xpHong { opacity:1 }
+#xNoiSvg.phut .phut-may circle { fill:var(--toe,#fff);fill-opacity:.22 }
+#xNoiSvg #xpNgoc { transition:fill .45s }
+#xMuoi:not(.dang) { animation:none; transform:translate(-50%,-20%) rotate(24deg) }
+#xMuoi { will-change:translate }
+#xKetQua .xpHiem { padding-left:10px;border-left:4px double var(--h) }
+@media(prefers-reduced-motion:no-preference){
+  #xKetQua .xpHiem { animation:xpLoDien .82s ease-out }
+  #xNoiSvg.xpNong #xpHong { animation:xpLoLua 1.4s ease-in-out alternate infinite }
+}
+@keyframes xpLoDien {from{opacity:.4;transform:translateY(7px);background:var(--h)}to{opacity:1;transform:none;background:transparent}}
+@keyframes xpLoLua { 0%,72%{opacity:.76} 22%,62%,100%{opacity:1} 45%{opacity:.61} }
+
 /* PHÒNG HÓA BÙM! — LỚP TỦ GỖ (đợt 3): mỗi phòng vừa một màn hình, nguyên liệu cất trong tủ, phòng thầy bỏ khung chat. */
 
 /* ---------- mọi phòng đều vừa một màn hình ---------- */
 body:has(.phong:not([hidden])) { height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); min-height: 560px; padding-block: 8px; overflow-x: hidden; }
 body:has(.phong:not([hidden])) .app { height: 100%; display: flex; flex-direction: column; gap: 8px; }
 body.kho-mo { overflow: hidden; }
+/* mở tủ, sách thì cảnh phía sau đứng yên cho lướt mượt */
+body.kho-mo .app *, body.kho-mo .app *::before, body.kho-mo .app *::after { animation-play-state: paused !important; }
 #phong-xuong, #phong-gs { flex: 1; min-height: 0; }
 #phong-xuong:not([hidden]), #phong-gs:not([hidden]) { display: flex; flex-direction: column; }
 .xuong, .van-phong { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -83,6 +101,11 @@ body.kho-mo { overflow: hidden; }
 .hop-may-lop { padding: 0; display: block; background: #0c0805; }
 .hop-may-lop .hm-khung { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #0c0805; }
 .hop-may-lop .hm-cho { position: absolute; inset: 0; display: grid; place-items: center; color: #e8d6a8; font: italic 600 22px "Cormorant Garamond", Georgia, serif; }
+.hop-may-lop .hm-trong { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; background: radial-gradient(circle at 50% 45%, #3a2010, #0c0805 65%); color: #f0e2c4; }
+.hop-may-lop .hm-trong svg { width: 190px; }
+.hop-may-lop .hm-trong button { font: 600 16px/1.2 "Be Vietnam Pro", sans-serif; }
+.hop-may-lop .hm-trong b { font: italic 600 36px/1.15 "Cormorant Garamond", serif; color: #f6e2a0; }
+.hop-may-lop .hm-trong p { max-width: 44ch; margin: 0; font: 400 16px/1.55 "Be Vietnam Pro", sans-serif; }
 .hop-may-lop .hm-dong { position: absolute; z-index: 3; left: 10px; top: max(10px, env(safe-area-inset-top)); font-size: 14px; padding: 6px 12px; background: linear-gradient(180deg, #7a1e12, #4c1008); color: #fbe9c4; border: 2px solid #1c0804; border-radius: 4px; }
 
 @media (max-width: 600px) {
@@ -111,4 +134,25 @@ body.kho-mo { overflow: hidden; }
 .hop-may-lop .hm-dong { top: 6px; z-index: 3; }
 @media (max-width: 860px) {
   #phong-lab:has(.tu.mo) { grid-template-rows: auto minmax(200px, 1fr) auto auto; grid-template-areas: "viec" "san" "dk" "ke"; }
+}
+
+/* ---------- ô tìm nhanh trong tủ (kính lúp) — lớp kt- ---------- */
+.kt-khung { flex: 0 1 230px; min-width: 150px; position: relative; display: flex; align-items: center; height: 36px; border-radius: 18px; padding: 0 8px 0 34px; cursor: text;
+  background: linear-gradient(180deg, #1c0f07, #2e1a0d); border: 2px solid #2a1608; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 245, 210, .55); }
+.kt-khung:focus-within { border-color: #f2d98c; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .7), 0 0 0 2px rgba(242, 217, 140, .35); }
+.kt-lup { position: absolute; left: 9px; top: 50%; width: 19px; height: 19px; transform: translateY(-50%); fill: rgba(242, 217, 140, .12); stroke: #e0b868; stroke-width: 2.4; stroke-linecap: round; pointer-events: none; }
+.kt-lup .kt-loe { fill: none; stroke: #fff6d8; stroke-opacity: .6; stroke-width: 1.4; }
+.kt-o { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: #fbe9c4; font: 600 15px var(--f-chu); padding: 0; }
+.kt-o::placeholder { color: #b89a68; font-weight: 500; opacity: 1; }
+.kt-o::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.kt-xoa { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 0; padding: 0; background: rgba(242, 217, 140, .18); color: #f2d98c; font: 700 17px/24px var(--f-chu); cursor: pointer; }
+.kt-xoa[hidden] { display: none; }
+.kho .kt-an { display: none !important; }
+.kho.kt-dang .tab { opacity: .5; }
+.kt-trong { margin: 6px 4px; color: #e4cfa2; font: italic 500 16px/1.5 var(--f-chu); }
+.kt-trong[hidden] { display: none; }
+@media (max-width: 600px) {
+  .kho-dau { flex-wrap: wrap; row-gap: 6px; padding-left: 12px; }
+  .kt-khung { order: 3; flex: 1 1 100%; height: 34px; }
+  .kt-o { font-size: 16px; } /* 16px để iPhone không tự phóng to khi bấm vào ô */
 }

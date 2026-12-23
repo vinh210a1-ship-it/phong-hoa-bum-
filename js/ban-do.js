@@ -139,10 +139,15 @@ window.BanDo = (() => {
   function moBanDo(chonId, o = {}) {
     const ds = dangHoi();
     chonId = chonId || (ds[0] || VUNG.find((v) => tt(v) === 'mo') || VUNG[0]).id;
+    const phuLuc = PHAN_UNG.filter(p=>!vungCua(p.id).length);
+    const khoMau = phuLuc.filter(p=>P.G.khamPha.has(p.id));
+    const phuBan=`<details class="phu-ban"><summary>Góc vật liệu · ${khoMau.length}/${phuLuc.length}</summary>
+      <div class="bd-pu">${phuLuc.map(p=>P.G.khamPha.has(p.id)?`<button class="bd-chip" data-pu="${p.id}">${esc(p.ten)}</button>`:`<span class="bd-con">${esc(p.goiY)}</span>`).join('')}</div></details>`;
     const h = moHop(`<div class="bd-tieu"><p class="dg-latin">Sphaera Chemica</p><h2>Bản đồ của thầy</h2><p class="bd-dem"><b>${soManh()}</b>/12 mảnh</p></div>
-      <div class="bd-khung">${svgBanDo(chonId, o.moiGhep)}</div>
+      <div class="bd-khung">${svgBanDo(chonId, o.moiGhep)}${phuBan}</div>
       <div class="bd-the" id="bdThe" aria-live="polite">${veThe(VM[chonId])}</div>
-      <div class="hang-nut"><button class="nut" id="nDongBD">Đóng</button></div>`, 'bd-hop');
+      <div class="hang-nut"><button class="nut" id="bd3D">Thám hiểm 3D · ${window.CheTao?.D.khaoSat||0}/4</button><button class="nut" id="nDongBD">Đóng</button></div>`, 'bd-hop');
+    $('bd3D').onclick=()=>{dong();$('vExplore').click()};
     const chonO = (id) => {
       h.querySelectorAll('.bd-o').forEach((g) => g.classList.toggle('chon', g.dataset.v === id));
       $('bdThe').innerHTML = veThe(VM[id]); ganThe();

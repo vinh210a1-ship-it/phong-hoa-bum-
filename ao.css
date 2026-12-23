@@ -9,8 +9,8 @@
 
 /* ================= 1. Bảng màu ================= */
 :root {
-  --f-to: "Cormorant Garamond", "EB Garamond", Georgia, "Times New Roman", serif;
-  --f-chu: "EB Garamond", Georgia, "Times New Roman", serif;
+  --f-to: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --f-chu: "Be Vietnam Pro", system-ui, "Segoe UI", sans-serif; /* phông gói kèm, đủ dấu tiếng Việt; EB Garamond không gói nên rơi về Georgia, vỡ dấu */
   /* giấy ngà (mặc định cho mọi thứ ngoài .app: hộp nổi, thông báo) */
   --nga: #f1e4c4; --nga2: #e7d6ad; --nga-the: #fbf3df; --nga-muc: #3a2614; --nga-mo: #6f5a40; --nga-vien: #8a6a40; --nga-nhan: #a8321e;
   --muc: var(--nga-muc); --giay: var(--nga); --mo: var(--nga-mo);

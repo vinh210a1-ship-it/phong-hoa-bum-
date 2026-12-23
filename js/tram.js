@@ -116,6 +116,8 @@ window.Tram = (() => {
         <button class="nut" data-ad="nl">${ic('noi')}Mở nguyên liệu chế bom</button>
         <button class="nut" data-ad="het">${ic('noi')}Mở toàn bộ thuốc</button>
         <button class="nut" data-ad="tuiHet">${ic('tui')}Bỏ mỗi loại thuốc 1 lọ vào túi</button>
+        <button class="nut" data-ad="banhRang">${ic('sao')}Cho 100 bánh răng (Tủ Ngẫu Biến)</button>
+        <button class="nut" data-ad="dongCo">${ic('sao')}Mở cả 10 động cơ</button>
         <button class="nut" data-ad="tat">${ic('khoa')}Tắt admin</button>
       </div><p class="ad-dong"><button class="nut nho" id="adDong">Đóng</button></p>`;
     $('adDong').onclick = dongAD;
@@ -126,6 +128,8 @@ window.Tram = (() => {
       else if (k === 'nl') { const n = moNguyenLieuBom(true); toast(n ? `Đã mở ${n} nguyên liệu. Vào Xưởng nấu chuỗi bom.` : 'Nguyên liệu chế bom đã mở hết rồi.', 3500); }
       else if (k === 'het') { const n = moHetThuoc(); toast(n.nl || n.ct ? `Đã mở ${n.nl} nguyên liệu và ${n.ct} công thức. Vào Xưởng nấu được mọi thuốc.` : 'Mọi nguyên liệu và công thức đã mở rồi.', 4000); }
       else if (k === 'tuiHet') { const n = boHetThuocVaoTui(); toast(`Đã bỏ ${n} lọ thuốc vào túi đồ.`, 3000); veO(); }
+      else if (k === 'banhRang') { if (window.NgauBien) { const n = window.NgauBien.admin.banhRang(100); toast(`Đã cho 100 bánh răng đồng. Đang có ${n}.`, 3000); } }
+      else if (k === 'dongCo') { if (window.NgauBien) { const n = window.NgauBien.admin.moHetDongCo(); toast(n ? `Đã mở ${n} động cơ. Xem ở Hộp Máy.` : 'Cả 10 động cơ đã có rồi.', 3500); } }
       else if (k === 'tat') { admin = false; ghiLS('phb:admin', ''); capNhat(); dongAD(); toast('Đã tắt chế độ admin.', 2500); }
     }));
     setTimeout(() => { const b = h.querySelector('[data-ad]'); if (b) b.focus(); }, 30);
@@ -270,18 +274,34 @@ window.Tram = (() => {
   let W = 0, H = 0, DPR = 1, LS = 1, G = {};
   const DOI = 0.3; // máy quay ngẩng lên tối đa 0,3 U trong lúc nấm mây bốc cao
 
+  // Tạo sẵn bản đồ mật độ để mỗi cụm khói tự đổ bóng trên bề mặt cuộn.
   function taoSprite(seed) {
-    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const r = mb32(seed * 977);
-    for (let i = 0; i < 8; i++) {
-      const a = r() * 6.283, d = i ? 10 + r() * 18 : 0, rr = i ? 18 + r() * 12 : 32;
-      const x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d * 0.8;
-      const gr = g.createRadialGradient(x - rr * 0.25, y - rr * 0.3, rr * 0.1, x, y, rr);
-      gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.62, 'rgba(236,236,242,0.72)'); gr.addColorStop(1, 'rgba(210,210,222,0)');
-      g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, 6.283); g.fill();
+    const size=128,c=document.createElement('canvas');
+    c.width=c.height=size;
+    const g=c.getContext('2d'), r=mb32(seed*997);
+    const grid=Float32Array.from({length:4096},()=>r());
+    function val(x,y) { return grid[(x&63)+64*(y&63)]; }
+    function noise(x,y) {
+      const a=Math.floor(x),b=Math.floor(y),u=ez(0,1,x-a),v=ez(0,1,y-b);
+      return (1-v)*((1-u)*val(a,b)+u*val(a+1,b))+v*((1-u)*val(a,b+1)+u*val(a+1,b+1));
     }
-    g.globalCompositeOperation = 'source-atop';
-    const lg = g.createLinearGradient(0, 34, 0, 116); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(62,62,90,0.6)');
-    g.fillStyle = lg; g.fillRect(0, 0, 128, 128);
+    const field=new Float32Array(size*size);
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++) {
+      const d=Math.hypot(x-64,y-64);
+      let a=0;
+      for(let f=2;f<=32;f*=2)a+=Math.abs(noise(x/f,y/f)-.5)*Math.pow(f,.84);
+      field[x+y*size]=Math.max(0,1-d*d/2520+a*.046-.26);
+    }
+    const pixels=g.createImageData(size,size);
+    for(let i=0;i<field.length;i++) {
+      const h=field[i];if(h<=0)continue;
+      const delta=(field[i+size*2+1]||0)-(field[i-size*2-1]||0);
+      const l=kep(.58+delta*1.17+.22*h-.33*((i>>7)/size-.4),.22,1);
+      const idx=4*i;
+      pixels.data[idx]=255*l;pixels.data[idx+1]=245*l;
+      pixels.data[idx+2]=224*l+28;pixels.data[idx+3]=255*ez(0,.31,h);
+    }
+    g.putImageData(pixels,0,0);
     return c;
   }
   function taoRem() { // một dải rèm cực quang
@@ -325,18 +345,44 @@ window.Tram = (() => {
     g.fillStyle = tr; g.beginPath(); g.arc(mx + mr * 0.45, my - mr * 0.2, mr * 0.92, 0, 6.283); g.fill();
     const qg = g.createRadialGradient(mx, my, mr * 0.6, mx, my, mr * 5); qg.addColorStop(0, 'rgba(220,230,255,0.2)'); qg.addColorStop(1, 'rgba(220,230,255,0)');
     g.fillStyle = qg; g.fillRect(mx - mr * 5, my - mr * 5, mr * 10, mr * 10);
-    // núi xa
-    const nui = (cao, mau, vien, pha) => {
-      g.beginPath(); g.moveTo(0, ct + 1);
-      for (let x = 0; x <= W + 6; x += 5) {
-        const h = U * cao * (0.6 + 0.4 * Math.sin(x * 0.009 + pha) + 0.35 * Math.sin(x * 0.023 + pha * 2) + 0.18 * Math.sin(x * 0.061 + pha * 3));
-        g.lineTo(x, ct - Math.max(0, h));
+    // Ba dãy băng hà dựng theo lát cắt, giữ nguyên hình khi thay đổi kích thước.
+    const valley = g.createLinearGradient(0, ct - U * .65, 0, ct);
+    valley.addColorStop(0,'#095d8600'); valley.addColorStop(.74,'#4284a86b'); valley.addColorStop(1,'#d2a4adac');
+    g.fillStyle=valley; g.fillRect(0,ct-U*.65,W,U*.65);
+    const ridge = (layer,depth,shade,sun,snow) => {
+      const random = mb32(60+layer);
+      const row = Array.from({length: 2049},()=>0);
+      for(let step=256;step>=1;step/=2) {
+        for(let x=0;x<2048;x+=step) {
+          const a=(random()-.5)*Math.pow(step/256,.72);
+          for(let j=0;j<step;j++) row[x+j]+=a*(1-Math.abs(j/step-.5)*2);
+        }
       }
-      g.lineTo(W, ct + 1); g.closePath(); g.fillStyle = mau; g.fill();
-      if (vien) { g.strokeStyle = vien; g.lineWidth = 1.1; g.stroke(); }
+      const edge = row.map((h,i)=>{
+        const f=i/2048, side=Math.abs(f-.5)*2;
+        const elev=(.08+.88*side+.1*Math.sin(f*34+layer)+h*.74);
+        return ct-U*depth*Math.max(.04,elev);
+      });
+      const dx=W/2048;
+      g.save(); g.beginPath();g.moveTo(0,ct+1); edge.forEach((y,i)=>g.lineTo(i*dx,y));g.lineTo(W,ct+1);g.closePath();
+      g.fillStyle=shade;g.fill();g.clip();
+      for(let i=0;i<2048;i+=2) {
+        const x=i*dx, y=edge[i], h=ct-y, s=(i>1024?-1:1);
+        const lit=(edge[i+2]-y)*s>0;
+        const sz=h*(.24+.52*random());
+        g.fillStyle=lit?sun:shade;
+        g.beginPath();g.moveTo(x,y-2);g.lineTo(x+dx*3,edge[i+2]-2);
+        g.lineTo(x+sz*s*.46,ct);g.lineTo(x+sz*s*.35,ct);g.globalAlpha=.44;g.fill();
+        g.fillStyle=snow;g.globalAlpha=lit ? .23 : .04;
+        g.beginPath();g.moveTo(x,y-1);g.lineTo(x+dx*3,edge[i+2]-1);
+        g.lineTo(x+s*sz*.19,y+sz*(.15+.75*random()));g.fill();
+        g.globalAlpha=1;
+      }
+      g.restore();
     };
-    nui(0.05, '#0c1630', 'rgba(150,172,210,0.28)', 1.3);
-    nui(0.026, '#111d38', 'rgba(170,190,225,0.22)', 4.1);
+    ridge(1,.32,'#455676','#758eaf','#d7f1ff');
+    ridge(2,.22,'#263858','#40557a','#9dcff3');
+    ridge(3,.14,'#111f3e','#213957','#669cb7');
     // đồng tuyết
     const dg = g.createLinearGradient(0, ct, 0, H + doi);
     dg.addColorStop(0, '#2a3a5a'); dg.addColorStop(0.22, '#3b4e70'); dg.addColorStop(1, '#8195b8');
@@ -347,6 +393,43 @@ window.Tram = (() => {
       g.strokeStyle = `rgba(210,225,250,${0.05 + f * 0.1})`; g.lineWidth = 0.6 + f * 1.4;
       const x0 = r() * W, l = W * (0.08 + r() * 0.25) * (0.4 + f);
       g.beginPath(); g.moveTo(x0, y); g.quadraticCurveTo(x0 + l / 2, y - 1 - f * 3, x0 + l, y); g.stroke();
+    }
+    // Vệt tuyết do gió vun và phản chiếu sắc trời trên bề mặt băng.
+    for(let i=0;i<4800;i++){
+      const f=r(),x=r()*W, y=ct+U*f*f*.46;
+      g.fillStyle=r()<.56?'rgba(203,222,255,.11)':'rgba(0,18,44,.09)';
+      g.fillRect(x,y,.5+f*f*U*.075*r(),.35+f*.8);
+    }
+    for(let side of [-1,1]) {
+      for(let i=0;i<35;i++) {
+        const x=G.gx+side*(.13+r()*.35)*k.w,y=ct+3+r()*U*.045;
+        const h=(.004+r()*.028)*U;
+        g.fillStyle='#12223d';g.fillRect(x,y-h,h*2,h);
+        g.fillStyle='#8facd7';g.fillRect(x,y-h-1,h*2,1);
+        g.fillStyle=r()<.3?'#a5e2ff':'#ffbc6d';g.fillRect(x+.6,y-h*.65,Math.max(.7,h*.25),1);
+      }
+    }
+    const haze=g.createLinearGradient(0,ct-U*.08,0,ct+U*.11);
+    haze.addColorStop(0,'#89bdf600'); haze.addColorStop(.47,'#9bb9ed49'); haze.addColorStop(1,'#6e9bd900');
+    g.fillStyle=haze;g.fillRect(0,ct-U*.08,W,U*.19);
+    // Mạn sườn hai tháp quan sát. Cáp, cầu thang và giàn thép cùng thu nhỏ theo khoảng cách.
+    for(const side of [-1,1]) {
+      const ht=Math.min(U*.25,k.w*.1);
+      const tx=G.gx+side*k.w*.389,ty=ct+U*.135;
+      g.save();g.translate(tx,ty);g.scale(side*ht/100,ht/100);
+      g.fillStyle='rgba(5,16,41,.39)';g.beginPath();g.moveTo(-15,0);g.lineTo(15,0);g.lineTo(95,16);g.lineTo(52,15);g.fill();
+      g.strokeStyle='#0d213a';g.fillStyle='#11233a';g.lineWidth=1.5;
+      g.beginPath();g.moveTo(-3,-81);g.quadraticCurveTo(54,-54,177,-89);g.stroke();
+      g.beginPath();g.moveTo(-4,-81);g.lineTo(-10,0);g.lineTo(10,0);g.lineTo(4,-81);g.closePath();g.stroke();
+      for(let j=0;j<7;j++) {
+        const b=10-j*.8, y=-j*11;
+        g.beginPath();g.moveTo(-b,y);g.lineTo(b-.8,y-11);g.lineTo(.8-b,y-11);g.lineTo(b,y);g.stroke();
+      }
+      g.fillRect(-14,-77,28,4);g.fillRect(-8,-88,16,13);g.fillRect(-1,-103,2,16);
+      g.fillStyle='#eaa867';g.fillRect(-7,-85,7,4);g.fillRect(2,-85,4,4);
+      g.fillStyle='#91bbdb';g.fillRect(-10,-89,20,1);g.fillRect(-14,-78,28,1);g.fillRect(-1.5,-102,1,13);
+      g.fillStyle='#ff654d';g.fillRect(-1.7,-104,3.4,3.4);
+      g.restore();
     }
   }
   function veTuong() {
@@ -421,7 +504,7 @@ window.Tram = (() => {
     return {
       Hc: 0.12 + G.Hmax * caoNam(t),
       r: 0.035 + 0.11 * (1 - Math.exp(-Math.max(0, t) / 0.35)) + 0.06 * ez(1.5, 13, t),
-      R: 0.01 + 0.33 * ez(1.1, 13, t),
+      R: 0.01 + Math.min(.43, G.k.w/G.U*.24)*ez(1.1, 13, t),
       det: 0.8 - 0.18 * ez(4, 14, t)
     };
   }
@@ -486,13 +569,13 @@ window.Tram = (() => {
     lx.globalAlpha = 1; lx.globalCompositeOperation = 'source-atop';
     // đêm: phủ xanh tím (lửa càng sáng càng ít phủ)
     const h = nong(t);
-    lx.fillStyle = `rgba(30,34,62,${0.6 - 0.3 * h})`; lx.fillRect(0, 0, W, H);
+    lx.fillStyle = `rgba(30,34,62,${0.34 - 0.16 * h})`; lx.fillRect(0, 0, W, H);
     // lửa bên trong mũ, nguội dần: trắng → vàng → cam → đỏ → nâu
     const tl = kep(1.15 - t / 11, 0, 1);
     if (tl > 0) {
       const [fx, fy] = chieu(0, n.Hc, 0), rr = (n.R + n.r) * U * 1.3 + 8, c = mauLua(h);
       const gr = lx.createRadialGradient(fx, fy + n.r * U * 0.35, 0, fx, fy, rr);
-      gr.addColorStop(0, `rgba(${c},${0.96 * tl})`); gr.addColorStop(0.5, `rgba(${c},${0.72 * tl})`); gr.addColorStop(1, `rgba(${c},0)`);
+      gr.addColorStop(0, `rgba(${c},${0.71 * tl})`); gr.addColorStop(0.5, `rgba(${c},${0.59 * tl})`); gr.addColorStop(1, `rgba(${c},0)`);
       lx.fillStyle = gr; lx.fillRect(0, 0, W, H);
     }
     // ánh lửa còn le lói dưới mũ (lâu hơn)
@@ -500,8 +583,22 @@ window.Tram = (() => {
     if (tl2 > 0) {
       const [fx, fy] = chieu(0, n.Hc - n.r * 0.5, 0), rr = n.R * U * 1.1 + 6;
       const gr = lx.createRadialGradient(fx, fy, 0, fx, fy, rr);
-      gr.addColorStop(0, `rgba(255,110,60,${0.45 * tl2})`); gr.addColorStop(1, 'rgba(255,110,60,0)');
+      gr.addColorStop(0, `rgba(255,110,60,${0.61 * tl2})`); gr.addColorStop(1, 'rgba(255,110,60,0)');
       lx.fillStyle = gr; lx.fillRect(0, 0, W, H);
+    }
+    // Vùng sáng ấm nằm sau các cuộn khói phía trước, tắt khi khói nguội.
+    if(t<16) {
+      const burn=(1-ez(5,16,t))*ez(.4,2,t)*(ST.giam ? .38 : .72);
+      for(let i=0;i<48;i++) {
+        const a=i*2.39996+t*.13, ph=i*67.79-t*(.3+.12*Math.sin(i*39));
+        const radius=(n.R+n.r*.64*Math.cos(ph));
+        const [x,y]=chieu(Math.cos(a)*radius,n.Hc+n.r*(Math.sin(ph)*.63-.49),Math.sin(a)*radius);
+        const glow=lx.createRadialGradient(x,y,0,x,y,n.r*U*.52);
+        const heat=burn*(.19+.18*Math.sin(ph))*(.72+.28*Math.cos(i*38+t*.77));
+        glow.addColorStop(0,'rgba(255,193,94,'+heat+')');glow.addColorStop(.35,'rgba(252,89,26,'+heat*.87+')');glow.addColorStop(1,'rgba(153,28,0,0)');
+        lx.fillStyle=glow;
+        lx.fillRect(x-n.r*U,y-n.r*U,n.r*U*2,n.r*U*2);
+      }
     }
     // bụi thân, chân: nâu xám từ mặt đất lên
     const [, cy] = chieu(0, n.Hc * 0.75, 0);
@@ -530,7 +627,7 @@ window.Tram = (() => {
   /* ---------- vết nứt kính ---------- */
   function taoNut() {
     const { k } = G, r = mb32((Math.random() * 1e9) | 0), L = Math.min(k.w, k.h);
-    const px = k.x + k.w * (0.2 + r() * 0.22), py = k.y + k.h * (0.18 + r() * 0.25), n = 8 + Math.floor(r() * 4), tia = [];
+    const px = k.x + k.w * (0.115 + r() * 0.11), py = k.y + k.h * (0.18 + r() * 0.25), n = 8 + Math.floor(r() * 4), tia = [];
     for (let i = 0; i < n; i++) {
       let a = (i / n) * 6.283 + (r() - 0.5) * 0.5, x = px, y = py, d = 0; const pts = [[x, y]], len = L * (0.18 + r() * 0.45);
       while (d < len) { const s = L * (0.025 + r() * 0.035); a += (r() - 0.5) * 0.45; x += Math.cos(a) * s; y += Math.sin(a) * s; d += s; pts.push([x, y]); }
@@ -565,21 +662,55 @@ window.Tram = (() => {
     c.clearRect(0, 0, W, H);
     const s = t >= 0 ? DOI * U * caoNam(t) : 0; chanTroi = G.chanTroi0 + s;
     c.save(); c.beginPath(); daGiac(c, k, G.catK); c.clip();
+    // Máy quay ngắm qua kính, thay tiêu cự theo diễn biến. Khung kính luôn đứng yên.
+    c.save();
+    const countdown = TT.trang === 'dem' ? ez(0, 9, tg-TT.tDem) : 0;
+    const lead = TT.trang === 'no' && t < 0 ? ez(-1.6,0,t) : countdown;
+    const focus = ST.giam ? 0 : t < 0 ? lead : 1-ez(.4,3,t);
+    const zoom = 1 + (TT.trang === 'no' && TT.phatLai ? .68 : .28)*focus;
+    const pivot = G.chanTroi0 - .08*U;
+    c.translate(G.gx,pivot); c.scale(zoom,zoom); c.translate(-G.gx,-pivot);
     c.drawImage(nen, 0, 0, nen.width, nen.height, 0, -DOI * U + s, W, H + DOI * U);
     // cực quang: tắt lịm khi chớp, hiện lại chậm
-    const aCQ = t < 0 ? 1 : 0.15 + 0.85 * ez(30, 60, t);
+    const aCQ = t < 0 ? 1 : 1 - .85*ez(0, ST.giam ? 1.3 : .3,t)*(1-ez(12,26,t));
     c.globalCompositeOperation = 'lighter';
-    const M = W < 600 ? 44 : 70, bw = k.w / M;
-    for (let i = 0; i < M; i++) {
-      const y = k.y + k.h * 0.3 + s + Math.sin(i * 0.16 + tg * 0.35) * k.h * 0.05 + Math.sin(i * 0.05 + tg * 0.13) * k.h * 0.07;
-      const hh = k.h * (0.16 + 0.07 * Math.sin(i * 0.31 + tg * 0.8));
-      c.globalAlpha = aCQ * 0.3 * (0.55 + 0.45 * Math.sin(i * 0.23 + tg * 1.1));
-      c.drawImage(REM, k.x + i * bw, y - hh, bw * 1.7, hh);
+    const M = Math.min(330,Math.ceil(k.w/3.2)), bw=k.w/M;
+    for(let band=0;band<2;band++) {
+      for (let i=0;i<M;i++) {
+        const u=i/M, f=3.5*u+tg*.074+band*2;
+        const curl=Math.sin(f*3+.53*Math.sin(f*4));
+        const y=k.y+k.h*(.22+band*.12+.075*curl+.04*Math.sin(f*5+band)) + s;
+        const hh=k.h*(.15+.07*Math.sin(f*4)+.05*Math.cos(f*14+1)+.03*Math.sin(i*.73));
+        c.globalAlpha=aCQ*(.17+.13*Math.sin(f*3))*(.82+.18*Math.sin(i*91));
+        c.drawImage(REM,k.x+i*bw,y-hh,bw*1.38,hh);
+      }
     }
     // sao lấp lánh
     const r = mb32(3);
     for (let i = 0; i < 26; i++) { const x = k.x + r() * k.w, y = k.y + r() * (chanTroi - k.y) * 0.8; c.globalAlpha = 0.25 + 0.6 * Math.abs(Math.sin(tg * (0.8 + r() * 1.6) + i)); c.fillStyle = '#fff'; c.fillRect(x, y, 1.4, 1.4); }
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    // Hai hàng đèn theo phối cảnh, sóng tới đâu tuyết che đèn tới đó.
+    c.save();
+    for (let i = 0; i < 10; i++) {
+      const q = i / 9, z = .03 + 1.63 * q*q, h = U * (.014 + q*q*.066);
+      for (const side of [-1,1]) {
+        const [x,y] = chieu(side*(.19 + z*.78), 0, z);
+        const gap = socD(t) - Math.hypot((x-G.gx)/U,z);
+        const vis = 1-ez(-.08,.15,gap);
+        if (vis <= 0) continue;
+        c.globalAlpha = vis;
+        c.fillStyle='#20354c'; c.fillRect(x-h*.034,y-h,Math.max(1,h*.068),h);
+        c.fillRect(x-h*.19,y-h*.1,h*.38,h*.13);
+        c.fillStyle='#c5d7db';c.fillRect(x-h*.03,y-h*.75,h*.06,h*.16);
+        c.save();c.translate(x,y-h);c.scale(1,.95);
+        const rad = Math.max(3,h*.58);
+        const halo=c.createRadialGradient(0,0,0,0,0,rad);
+        halo.addColorStop(0,'#fffada');halo.addColorStop(.28,'#ffb64eab');halo.addColorStop(1,'#ff9c3200');
+        c.fillStyle=halo;c.fillRect(-rad,-rad,rad*2,rad*2);c.restore();
+        c.fillStyle='rgba(255,192,96,.15)';c.beginPath();c.ellipse(x,y,h*.78,h*.11,0,0,Math.PI*2);c.fill();
+      }
+    }
+    c.restore();
     // bóng bay treo bom (trước khi nổ)
     if (t < 0) {
       const [bx, by] = chieu(0, 0.12, 0), [, gy] = chieu(0, 0, 0), br = Math.max(3, U * 0.012);
@@ -610,6 +741,19 @@ window.Tram = (() => {
         c.beginPath(); c.ellipse(G.gx, gy, d * U, d * U * 0.16, 0, 0, 6.283); c.ellipse(G.gx, gy, Math.max(1, (d - 0.14) * U), Math.max(1, (d - 0.14) * U * 0.16), 0, 0, 6.283);
         c.fillStyle = `rgba(150,138,140,${0.38 * a})`; c.fill('evenodd');
         c.beginPath(); c.ellipse(G.gx, gy, d * U, d * U * 0.16, 0, 0, 6.283); c.lineWidth = 2.4; c.strokeStyle = `rgba(232,240,255,${0.6 * a})`; c.stroke(); c.restore();
+        // Tường tuyết cuốn theo vòng sóng, che dần các cột đèn.
+        c.save();
+        c.beginPath();c.rect(k.x,chanTroi,k.w,k.h);c.clip();
+        for(let j=0;j<85;j++) {
+          const ang=j*Math.PI/84, z=d*Math.sin(ang), x=G.gx+Math.cos(ang)*d*U;
+          const f=.5+.5*Math.sin(j*193);
+          const size=U*(.045+.061*f)*ez(0,.47,d);
+          const y=gy+z*U*.16-size*.17;
+          if(size<1||x<k.x-size||x>k.x+k.w+size)continue;
+          c.globalAlpha=.54*a;
+          c.drawImage(SP[j%SP.length],x-size,y-size*.57,2*size,size*.88);
+        }
+        c.restore();
       }
       veMay(t);
       // lõi cầu lửa chói
@@ -625,16 +769,40 @@ window.Tram = (() => {
       if (aBui > 0.01) { const lg = c.createLinearGradient(0, k.y + k.h, 0, k.y + k.h * 0.25); lg.addColorStop(0, `rgba(122,104,96,${aBui})`); lg.addColorStop(1, 'rgba(122,104,96,0)'); c.fillStyle = lg; c.fillRect(k.x, k.y, k.w, k.h); }
     }
     // tuyết rơi (sau sóng: gió thổi ngang)
-    const gio = t > T_DAP ? 1 - ez(T_DAP, T_DAP + 5, t) : 0;
+    const gio = t > T_DAP ? ezRa(T_DAP,T_DAP+4,t)*(ST.giam ? .18 : 1) : 0;
     c.fillStyle = 'rgba(240,245,255,0.7)';
     for (const f of TUYET) {
-      const y = k.y + ((f.y + tg * f.v) % 1) * k.h, x = k.x + ((f.x + Math.sin(tg * 0.7 + f.p) * 0.01 + gio * tg * 0.9) % 1 + 1) % 1 * k.w;
+      const y = k.y + ((f.y + tg * f.v) % 1) * k.h, x = k.x + ((f.x + Math.sin(tg * 0.7 + f.p) * 0.01 + gio * .74 * f.s) % 1 + 1) % 1 * k.w;
       c.globalAlpha = 0.35 + 0.4 * (f.s / 1.9); c.fillRect(x, y, f.s, f.s);
     }
     c.globalAlpha = 1;
+    c.restore();
     if (NUT && t >= T_DAP) veNut(ez(T_DAP, T_DAP + 0.35, t));
     c.restore();
     c.drawImage(tuong, 0, 0, tuong.width, tuong.height, 0, 0, W, H);
+    // Vạch ngắm khắc trên kính phía trước ống kính.
+    
+    c.save();
+    c.fillStyle='rgba(176,238,246,.56)';
+    for(let i=-15;i<=15;i++) {
+      const x=G.gx+i*k.w*.018;
+      c.fillRect(x,k.y+5,1,i%5?3:8);
+    }
+    const left=k.x+Math.max(15,G.catK), top=k.y+Math.max(14,G.catK);
+    c.font=(W<600?'10':'12')+'px Consolas, monospace';c.textBaseline='middle';
+    c.fillStyle='#d6ecf5';
+    c.fillText(TT.trang==='no'?(TT.phatLai?'CAM 02   /   PHÁT LẠI':'CAM 01   /   ĐANG GHI'):'CAM 01   /   BẮC CỰC',left,top);
+    c.fillStyle=TT.trang==='cho'?'#91ffd5':'#ff975a';
+    c.beginPath();c.arc(left-8,top,2.5,0,Math.PI*2);c.fill();
+    if(TT.trang==='no') {
+      c.textAlign='right';c.fillText('T+'+Math.max(0,t).toFixed(1)+' s',k.x+k.w-Math.max(15,G.catK),top);
+    }
+    for(const side of [-1,1]) {
+      const x=G.gx+side*(k.w*.5-12);
+      c.fillStyle='#c1e0f4aa';
+      for(let j=-8;j<=8;j++)c.fillRect(x,k.y+k.h*(.5+j*.021),-side*(j%4?4:10),1);
+    }
+    c.restore();
     // tường được ánh lửa hắt vào
     if (t >= 0) {
       const a = (ST.giam ? 0.4 : 1) * (0.35 * nong(t) + 0.08 * ez(0, 1, t) * (1 - ez(8, 20, t)));
@@ -673,14 +841,14 @@ window.Tram = (() => {
       if (TT.coBom && typeof Phong !== 'undefined') { const mon = Phong.TUI.find((m) => m.thuoc === 'bomSaHoang'); if (mon) Phong.xoaTui(mon); if (window.CheTao) window.CheTao.su('tramNo'); }
       ST.no++; luu(); veO();
     }
-    TT.trang = 'no'; TT.xong = false; TT.t0 = tg; TT.suKien = 0; HAT = taoHat(); NUT = null;
+    TT.phatLai = xemLai2; TT.trang = 'no'; TT.xong = false; TT.t0 = tg; TT.suKien = 0; HAT = taoHat(); NUT = null;
     $('tDem').textContent = '0'; $('tHuy').hidden = true; $('tLai').hidden = true;
     datLaiNguoi();
     sr('Nổ! Chớp sáng, rồi nấm mây khổng lồ bốc lên.');
   }
   // Diễn xong (sau 20 giây) mà mở nắp lần nữa: dựng lại cảnh chờ (bom mới treo lên, kính mới), mờ dần cho khỏi giật.
   function veLaiCanh() {
-    TT.trang = 'cho'; TT.xong = false; HAT = null; NUT = null; datLaiNguoi(); $('tLai').hidden = true;
+    TT.trang = 'cho'; TT.xong = false; TT.phatLai = false; HAT = null; NUT = null; datLaiNguoi(); $('tLai').hidden = true;
     const s = $('tramSan'); if (s) { s.classList.remove('doi-canh'); void s.offsetWidth; s.classList.add('doi-canh'); }
   }
   function xemLai() { if (TT.trang !== 'no') return; noi('gs', TRAM.xemLai, 'vui', 2000); kichNo(performance.now() / 1000 + 1.6, true); }
@@ -691,7 +859,11 @@ window.Tram = (() => {
   }
   const SU_KIEN = [
     [0, () => { if (GS) GS.bieuCam('soHai'); }],
+    [.72, () => am('vu')],
     [1.4, () => am('bumLon')],
+    [3.28, () => am('dap')],
+    [4.1, () => am('leng', 4)],
+    [6.2, () => am('quat', 6)],
     [T_DAP, () => {
       NUT = taoNut(); am('dapKinh'); am('gio', 4.5);
       if (GS) { GS.bienHinh('tocAfro', 11); GS.bieuCam('choang'); }
@@ -736,8 +908,8 @@ window.Tram = (() => {
     if (t < T_DAP) bien = 2.2 * ez(1.4, 1.8, t);
     else bien = 15 * Math.exp(-(t - T_DAP) / 0.55) + 2.2 * (1 - ez(T_DAP, 9, t));
     if (bien < 0.15) { if (rung.style.transform) rung.style.transform = ''; return; }
-    const r = Math.random;
-    rung.style.transform = `translate(${((r() - 0.5) * 2 * bien).toFixed(1)}px, ${((r() - 0.5) * 2 * bien).toFixed(1)}px) rotate(${((r() - 0.5) * bien * 0.05).toFixed(2)}deg)`;
+    const dt=t-T_DAP;
+    rung.style.transform = `translate(${(Math.sin(dt*41)*bien*.62).toFixed(1)}px, ${(Math.cos(dt*29)*bien*.79).toFixed(1)}px) rotate(${(Math.sin(dt*21)*bien*.025).toFixed(2)}deg)`;
   }
 
   /* =================== 5. NGĂN KÉO: NGOÀI ĐỜI, GÓC PHÓNG XẠ =================== */
@@ -806,7 +978,7 @@ window.Tram = (() => {
         g.strokeStyle = `rgba(235,240,255,${a})`; g.lineWidth = v.w + tuoi * 2.2;
         g.beginPath(); g.moveTo(v.pts[0][0], v.pts[0][1] + tuoi * 4); for (let j = 1; j <= m; j++) g.lineTo(v.pts[j][0], v.pts[j][1] + tuoi * 4); g.stroke();
       }
-      if (!bat) { g.fillStyle = 'rgba(240,230,200,0.5)'; g.font = '14px "EB Garamond", serif'; g.textAlign = 'center'; g.fillText('Bật đèn để soi', 160, 80); }
+      if (!bat) { g.fillStyle = 'rgba(240,230,200,0.5)'; g.font = '14px "Be Vietnam Pro", sans-serif'; g.textAlign = 'center'; g.fillText('Bật đèn để soi', 160, 80); }
     };
     if (!giamHT()) pxRaf = requestAnimationFrame(veMay2); else veMay2(performance.now());
     $('pxMayNut').onclick = () => { bat = !bat; $('pxMayNut').lastChild.textContent = bat ? 'Tắt đèn' : 'Bật đèn soi'; if (bat) { ghi('may'); for (let i = 0; i < 3; i++) taoVet(); if (!pxRaf) veMay2(performance.now()); } };

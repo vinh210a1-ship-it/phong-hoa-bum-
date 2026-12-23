@@ -114,19 +114,19 @@ const Phong = (() => {
     if (t.bom) return { ten: t.ten, mau: t.mau, nhan: hiemHTML(t.hiem) + '<span class="nhan-kt">KHÔNG CÓ THẬT</span>', phu: 'Chỉ dùng ở Trạm thử nghiệm', t, hiem: t.hiem, bom: true };
     return { ten: t.ten, mau: t.mau, nhan: hiemHTML(t.hiem) + (t.nhan === 'that' ? '<span class="nhan-ct">CÓ THẬT</span>' : '<span class="nhan-kt">KHÔNG CÓ THẬT</span>'), phu: `${mon.g} g · độ mạnh ${MANH(mon.g).ten}${Array.isArray(t.bh) ? ' · biến hình kết hợp ' + t.bh.length : ''}`, t, hiem: t.hiem };
   }
-  const chaiHTML = (mau) => `<span class="chai-thuoc" style="--m:${mau}"></span>`;
+  const chaiHTML = (mau, id) => { const p = window.PX && PX.thuoc(id); return p ? `<img class="chai-thuoc px" src="${p}" alt="" draggable="false">` : `<span class="chai-thuoc" style="--m:${mau}"></span>`; };
   function veTui() {
     for (const [id, coDua] of [['tuiX', false], ['tuiGS', true]]) {
       const box = $(id); if (!box) continue;
       if (!TUI.length) { box.innerHTML = `<p class="tui-trong">Túi trống. ${coDua ? 'Pha thuốc ở Xưởng rồi mang sang đây.' : 'Thuốc pha xong nằm ở đây.'}</p>`; continue; }
-      box.innerHTML = TUI.map((m) => { const d = moTa(m); return `<div class="mon${d.bom ? ' mon-bom' : ''}" data-ma="${m.ma}">${chaiHTML(d.mau)}<div class="mon-chu"><b>${d.ten}</b>${d.nhan}<small>${d.phu}</small></div>${d.bom ? `<span class="nut-dua"><button class="nut nho nut-tram" data-tram="${m.ma}"><i class="ic" data-ic="nam" aria-hidden="true"></i>Mang ra Trạm</button></span>` : coDua ? `<span class="nut-dua"><button class="nut nho" data-dua="${m.ma}">Đưa thầy</button>${window.CheTao ? `<button class="nut nho lk" data-dua-liko="${m.ma}">Đưa Liko</button>` : ''}</span>` : ''}</div>`; }).join('');
+      box.innerHTML = TUI.map((m) => { const d = moTa(m); return `<div class="mon${d.bom ? ' mon-bom' : ''}" data-ma="${m.ma}">${chaiHTML(d.mau, m.thuoc)}<div class="mon-chu"><b>${d.ten}</b>${d.nhan}<small>${d.phu}</small></div>${d.bom ? `<span class="nut-dua"><button class="nut nho nut-tram" data-tram="${m.ma}"><i class="ic" data-ic="nam" aria-hidden="true"></i>Mang ra Trạm</button></span>` : coDua ? `<span class="nut-dua"><button class="nut nho" data-dua="${m.ma}">Đưa thầy</button>${window.CheTao ? `<button class="nut nho lk" data-dua-liko="${m.ma}">Đưa Liko</button>` : ''}</span>` : ''}</div>`; }).join('');
       box.querySelectorAll('[data-tram]').forEach((b) => (b.onclick = () => (window.Tram ? window.Tram.mo({ tuTui: true }) : P.toast('Trạm thử nghiệm chưa mở.'))));
       if (coDua) {
         box.querySelectorAll('[data-dua]').forEach((b) => (b.onclick = () => duaThay(b.dataset.dua)));
         box.querySelectorAll('[data-dua-liko]').forEach((b) => (b.onclick = () => window.CheTao && window.CheTao.duaLiko(b.dataset.duaLiko)));
         box.querySelectorAll('.mon').forEach((el) => keo(el, {
           chiChuot: true,
-          batDau: (e) => bongKeo(chaiHTML(moTa(TUI.find((t) => t.ma === el.dataset.ma)).mau), e.clientX, e.clientY),
+          batDau: (e) => bongKeo((() => { const m = TUI.find((t) => t.ma === el.dataset.ma); return chaiHTML(moTa(m).mau, m.thuoc); })(), e.clientX, e.clientY),
           di: (x, y, g) => { dat(g, x, y); $('gsKhung').classList.toggle('nhan-do', trong($('gsKhung'), x, y)); const lk = $('likoKhung'); if (lk) lk.classList.toggle('nhan-do', trong(lk, x, y)); },
           tha: (x, y, g) => { g.remove(); $('gsKhung').classList.remove('nhan-do'); const lk = $('likoKhung'); if (lk) lk.classList.remove('nhan-do'); if (trong($('gsKhung'), x, y)) duaThay(el.dataset.ma); else if (lk && trong(lk, x, y) && window.CheTao) window.CheTao.duaLiko(el.dataset.ma); }
         }));
@@ -139,21 +139,33 @@ const Phong = (() => {
   const X = { noi: [], lua: false, khuay: 0, ban: false };
   const NL = Object.fromEntries(NGUYEN_LIEU.map((n) => [n.id, n]));
   const coNL = (n) => (window.CheTao ? window.CheTao.coNL(n.id) : !n.mo && !n.che);
-  function theNL(n) { return `<button class="lo nl" data-nl="${n.id}" style="--h:${DO_HIEM[n.hiem || 1].mau}"><span class="nl-hinh h-${n.hinh}" style="--m:${n.mau}"></span><span class="tn"><b>${n.ten}</b></span><span class="${n.that ? 'nhan-ct' : 'nhan-kt'} nho">${n.that ? 'CÓ THẬT' : 'HƯ CẤU'}</span>${hiemHTML(n.hiem || 1)}</button>`; }
+  function theNL(n) { return `<button class="lo nl" data-nl="${n.id}" style="--h:${DO_HIEM[n.hiem || 1].mau}">${nlHinh(n)}<span class="tn"><b>${n.ten}</b></span><span class="${n.that ? 'nhan-ct' : 'nhan-kt'} nho">${n.that ? 'CÓ THẬT' : 'HƯ CẤU'}</span>${hiemHTML(n.hiem || 1)}</button>`; }
   function veNguyenLieu() {
     const box = $('xNL');
-    const nhom = [['Nguyên liệu', (n) => n.tang === 1 || !n.tang], ['Bán thành phẩm (tự chế)', (n) => n.tang === 2], ['Tinh chất (tự chế)', (n) => n.tang === 3]];
+    const nhom = [['Nguyên liệu', (n) => (n.tang === 1 || !n.tang) && !n.la], ['Bán thành phẩm (tự chế)', (n) => n.tang === 2], ['Tinh chất (tự chế)', (n) => n.tang === 3], ['Chất lạ (Tủ Ngẫu Biến)', (n) => !!n.la]];
     const coTat = NGUYEN_LIEU.filter(coNL);
     box.innerHTML = nhom.map(([ten, f]) => { const ds = coTat.filter(f).sort((a, b) => (a.hiem || 1) - (b.hiem || 1)); return ds.length ? `<h3 class="nhom-nl">${ten} <small>${ds.length}</small></h3>` + ds.map(theNL).join('') : ''; }).join('')
-      + `<p class="nhom-nl khoa-nl"><i class="ic" data-ic="khoa" aria-hidden="true"></i> Còn ${NGUYEN_LIEU.length - coTat.length} món chưa mở <button class="lien" data-mo-cay>Xem cây chế tạo</button></p>`;
+      + `<p class="nhom-nl khoa-nl"><i class="ic" data-ic="khoa" aria-hidden="true"></i> Còn ${NGUYEN_LIEU.filter((n) => !n.la).length - coTat.filter((n) => !n.la).length} món chưa mở <button class="lien" data-mo-cay>Xem cây chế tạo</button></p>`;
     const nCay = box.querySelector('[data-mo-cay]'); if (nCay) nCay.onclick = () => window.CheTao && window.CheTao.moCay();
     box.querySelectorAll('.nl').forEach((b) => {
       b.onclick = () => { if (b.dataset.vuaKeo) return; choVaoNoi(b.dataset.nl); };
       keo(b, {
         chiChuot: true,
-        batDau: (e) => bongKeo(`<span class="nl-hinh h-${NL[b.dataset.nl].hinh}" style="--m:${NL[b.dataset.nl].mau}"></span>`, e.clientX, e.clientY),
-        di: (x, y, g) => { dat(g, x, y); $('sanXuong').classList.toggle('nhan-do', trong($('sanXuong'), x, y)); },
-        tha: (x, y, g) => { g.remove(); $('sanXuong').classList.remove('nhan-do'); if (trong($('sanXuong'), x, y)) choVaoNoi(b.dataset.nl); }
+        batDau: (e) => bongKeo(nlHinh(NL[b.dataset.nl]), e.clientX, e.clientY),
+        di: (x, y, g) => {
+          dat(g, x, y);
+          // Gói 2: kéo lên một lọ khác = ghép nhanh; kéo vào nồi như cũ
+          const dich = window.GhepNhanh && document.elementFromPoint(x, y)?.closest('#xNL .nl');
+          box.querySelectorAll('.nl.gn-dich').forEach((e) => e !== dich && e.classList.remove('gn-dich'));
+          if (dich && dich !== b) dich.classList.add('gn-dich');
+          $('sanXuong').classList.toggle('nhan-do', !dich && trong($('sanXuong'), x, y));
+        },
+        tha: (x, y, g) => {
+          g.remove(); $('sanXuong').classList.remove('nhan-do'); box.querySelectorAll('.gn-dich').forEach((e) => e.classList.remove('gn-dich'));
+          const dich = window.GhepNhanh && document.elementFromPoint(x, y)?.closest('#xNL .nl');
+          if (dich && dich !== b) { window.GhepNhanh.ghep(b.dataset.nl, dich.dataset.nl); return; }
+          if (trong($('sanXuong'), x, y)) choVaoNoi(b.dataset.nl);
+        }
       });
     });
   }
@@ -163,6 +175,7 @@ const Phong = (() => {
     const n = NL[id];
     const g = await hoiGram(n.ten, 'xuong'); if (g == null) return;
     X.noi.push({ id, g }); X.khuay = 0;
+    matNoi.them(n.mau);
     AmThanh.tom(); $('xNoiSvg').classList.remove('toe'); void $('xNoiSvg').offsetWidth; $('xNoiSvg').classList.add('toe');
     veNoi();
     if (g >= 3000) noiNho('Hơn 3 ký?! Cái nồi này không phải nồi lẩu đâu!', 'ngacNhien');
@@ -173,7 +186,110 @@ const Phong = (() => {
     for (const m of X.noi) { const c = parseInt(NL[m.id].mau.slice(1), 16); const k = Math.log10(m.g + 1.5); r += ((c >> 16) & 255) * k; gg += ((c >> 8) & 255) * k; b += (c & 255) * k; w += k; }
     return `rgb(${Math.round(r / w)},${Math.round(gg / w)},${Math.round(b / w)})`;
   }
+  // Mặt nồi dùng cùng hệ tọa độ với SVG để dòng nước khớp với mép đồng.
+  const matNoi = (() => {
+    const svg = $('xNoiSvg'), muoi = $('xMuoi');
+    $('xLong').insertAdjacentHTML('afterend', `
+      <defs>
+        <radialGradient id="xpLua" cy=".9" r=".6">
+          <stop stop-color="#ffca50" stop-opacity=".8"/><stop offset=".42" stop-color="#f0521d" stop-opacity=".48"/><stop offset="1" stop-color="#f04414" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <path id="xpHong" d="M34 154 Q150 194 266 154 Q244 234 150 238 Q56 232 34 154Z" fill="url(#xpLua)"/>
+      <g transform="translate(150 173)" fill="#1b1b22" stroke="url(#dongX)">
+        <circle r="21" stroke-width="3"/><circle r="17" stroke-width=".9"/>
+        <path d="M0 -14 Q3 -2 13 0 Q3 2 0 14 Q-3 2 -13 0 Q-3 -2 0 -14Z" fill="#d69c56" stroke-width="1"/>
+        <circle id="xpNgoc" r="4" stroke="#ffdf99"/>
+      </g>
+      <path d="M55 174 Q64 214 143 233 M245 174 Q236 214 157 233" stroke="#f0bb6080" stroke-width="1" fill="none"/>
+      <foreignObject x="26" y="-24" width="248" height="151" pointer-events="none" aria-hidden="true">
+        <canvas xmlns="http://www.w3.org/1999/xhtml" id="xpNuoc" width="744" height="453" style="display:block;width:248px;height:151px"></canvas>
+      </foreignObject>`);
+    const c = $('xpNuoc').getContext('2d'), tau = Math.PI*2, slow = matchMedia('(prefers-reduced-motion: reduce)');
+    const sin = Math.sin, cos = Math.cos;
+    let frame=0, last=0, goc=0, toc=0, them=-10, ket=-10, thanhPham=null, gocMuoi=0, quay=0;
+    function draw(ms) {
+      frame=0;
+      if (phongHienTai !== 'xuong') return;
+      const t=ms/1000, dt=Math.min(.1,t-last);
+      if (dt < .032) { start(); return; }
+      last=t;
+      if (!slow.matches && (X.lua || Math.abs(toc)>.012 || t-them<2 || t-ket<1.8 || quay>0)) start();
+      c.setTransform(3,0,0,3,372,366); c.clearRect(-124,-122,248,151);
+      toc*=Math.exp(-dt*1.65); goc+=toc*dt;
+      const doXoay = Math.min(1,Math.abs(toc)/5), co = X.noi.length>0;
+      c.save(); c.beginPath(); c.ellipse(0,0,114,20,0,0,tau); c.clip();
+      c.scale(1,20/114);
+      const shade=c.createRadialGradient(-5,8,2,0,0,115);
+      shade.addColorStop(0,'rgba(8,10,20,'+(.14+.53*doXoay)+')'); shade.addColorStop(.36,'#eafffc28');
+      shade.addColorStop(.73,'#120d271c'); shade.addColorStop(.96,'#0d111881');shade.addColorStop(1,'#fedfad9c');
+      c.fillStyle=shade; c.fillRect(-115,-115,230,230);
+      c.lineCap='round';
+      for(let i=0;i<20;i++){
+        const a=goc+i*2.4, r=15+(i*31)%91;
+        c.strokeStyle=co && i%2===0 ? NL[X.noi[i%X.noi.length].id].mau : '#fff6d3';
+        c.globalAlpha=co ? .3+.32*doXoay : .17; c.lineWidth=i%2?1.1:4;
+        c.beginPath();
+        for(let j=0;j<18;j++){
+          const p=a+j*.043, s=r-j*doXoay*.81;
+          c.lineTo(s*cos(p),s*sin(p));
+        }
+        c.stroke();
+      }
+      const f=t-them;
+      if(co && f<1.35){
+        c.globalAlpha=.92*(1-f/1.35);c.strokeStyle='#fffbd6';c.lineWidth=3;
+        c.beginPath();c.arc(0,0,9+104*f,0,tau);c.stroke();
+        c.fillStyle=NL[X.noi[X.noi.length-1].id].mau;c.beginPath();c.arc(0,0,11+30*f,0,tau);c.fill();
+      }
+      c.restore();
+      if(co) for(let i=0;i<(X.lua?25:8);i++){
+        const a=i*3.83+goc*.74, r=24+((i*47)%76), x=r*cos(a), y=r*sin(a)*.17;
+        const age=(t*(X.lua ? .94 : .41)+i*.37)%1, b=(X.lua?3.8:1.95)*sin(age*Math.PI);
+        c.fillStyle='#3d303444';c.strokeStyle='#ffffecac';c.lineWidth=.58;
+        c.beginPath();c.arc(x,y-b*.42,b,0,tau);c.fill();c.stroke();
+        c.fillStyle='#fffde9';c.beginPath();c.arc(x-.22*b,y-.76*b,b*.27,0,tau);c.fill();
+      }
+      if(X.lua && co){
+        for(let i=0;i<6;i++){
+          const f=(t*.46+i*.62)%1;
+          c.strokeStyle='rgba(243,255,231,'+(.28*sin(f*Math.PI))+')';c.lineWidth=1+f*4;
+          c.beginPath();
+          for(let j=0;j<22;j++){
+            const h=76*f+j;
+            c.lineTo(-77+29*i+sin(i+h*.09-t*2)*(h*.12),-h);
+          }
+          c.stroke();
+        }
+      }
+      if(quay>0 && !muoi.classList.contains('dang')){
+        const d=Math.min(quay,dt*11);quay-=d;gocMuoi+=d;
+        if(!quay || slow.matches) muoi.style.translate='';
+        else muoi.style.translate=((cos(gocMuoi)-1)*57*svg.clientWidth/300)+'px '+(sin(gocMuoi)*12*svg.clientWidth/300)+'px';
+      }
+      const k=(t-ket)/1.55;
+      if(thanhPham && k<1){
+        c.globalAlpha=sin(Math.PI*k);
+        for(let i=1;i<=18;i++){
+          const a=i*2.4+k*3, x=cos(a)*(80-55*k), y=-k*(60+(i*19)%50)+8*sin(a);
+          c.fillStyle=i%2?thanhPham.mau:'#fff1be';
+          c.beginPath();c.moveTo(x,y-4);c.lineTo(x+1.8,y);c.lineTo(x,y+4);c.lineTo(x-1.8,y);c.fill();
+        }
+        c.globalAlpha=1;
+      }
+    }
+    function start(){if(!frame)frame=requestAnimationFrame(draw)}
+    return {start,
+      them(mau){them=performance.now()/1000;svg.style.setProperty('--toe',mau);start()},
+      khuay(d){toc=d;start()},
+      bam(){quay=Math.min(tau*2,quay+tau);toc=9;start()},
+      lay(t){if(t.hiem>=4){thanhPham=t;ket=performance.now()/1000;toc=12;start()}}
+    };
+  })();
   function veNoi() {
+    $('xpNgoc').setAttribute('fill', mauNoi());
+    $('xNoiSvg').classList.toggle('xpNong', X.lua);
+    matNoi.start();
     $('xLong').setAttribute('fill', mauNoi());
     $('xLua').style.display = X.lua ? '' : 'none';
     $('xNoiSvg').classList.toggle('soi', X.lua && X.noi.length > 0);
@@ -186,7 +302,10 @@ const Phong = (() => {
   $('xLuaNut').onclick = () => { X.lua = !X.lua; if (X.lua) AmThanh.vu(); veNoi(); };
   $('xDo').onclick = () => { if (X.ban) return; X.noi = []; X.khuay = 0; veNoi(); P.toast('Đã đổ nồi.'); };
   function khuay1() { if (!X.noi.length) { P.toast('Nồi trống, khuấy không khí à?'); return; } X.khuay++; AmThanh.xeo(0.3); $('xNoiSvg').style.setProperty('--xoay', (X.khuay * 120) + 'deg'); veNoi(); if (X.khuay === 3) P.toast('Đủ 3 vòng! Bấm "Múc ra chai".'); }
-  $('xKhuayNut').onclick = khuay1;
+  $('xKhuayNut').onclick = () => {
+    if (X.ban) return;
+    khuay1(); if (X.noi.length) matNoi.bam();
+  };
   // kéo muôi quanh nồi để khuấy
   (() => {
     const m = $('xMuoi'); let gocCu = null, tich = 0;
@@ -194,11 +313,12 @@ const Phong = (() => {
       khongCuon: true,
       batDau: () => { gocCu = null; tich = 0; m.classList.add('dang'); return null; },
       di: (x, y) => {
-        const r = $('xNoiSvg').getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height * 0.42;
+        const r = $('xNoiSvg').getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height * 98/270;
+        m.style.translate='';
         const s = $('sanXuong').getBoundingClientRect();
         m.style.left = (x - s.left) + 'px'; m.style.top = (y - s.top) + 'px';
         const g = Math.atan2(y - cy, x - cx);
-        if (gocCu != null) { let d = g - gocCu; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; tich += Math.abs(d); if (tich >= Math.PI * 2) { tich -= Math.PI * 2; khuay1(); } }
+        if (gocCu != null) { let d = g - gocCu; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; matNoi.khuay(Math.min(10,Math.max(-10,d*50))); tich += Math.abs(d); if (tich >= Math.PI * 2) { tich -= Math.PI * 2; khuay1(); } }
         gocCu = g; $('xNoiSvg').style.setProperty('--xoay', (g * 57.3) + 'deg');
       },
       tha: () => { m.classList.remove('dang'); m.style.left = ''; m.style.top = ''; }
@@ -212,43 +332,62 @@ const Phong = (() => {
     const ids = X.noi.map((m) => m.id), tong = X.noi.reduce((s, m) => s + m.g, 0);
     const bo = new Set(ids);
     let ct = CONG_THUC.filter((c) => c.can.length === bo.size && c.can.every((k) => bo.has(k)) && (!c.lua || X.lua)).sort((a, b) => b.can.length - a.can.length)[0];
-    if (ct && ct.vat) { await lamVat(ct.vat); return; }
+    // Gói 2: thuốc bậc cao còn niêm phong (cửa ải theo bậc) thì giữ nguyên nồi, báo còn thiếu gì
+    const niem = ct && ct.thuoc && window.SachThuoc ? window.SachThuoc.khoa(ct.thuoc) : null;
+    if (niem) { X.ban = false; noiNho(niem.loi, 'nghiNgo'); P.toast(niem.loi + ' Mở Sách Thuốc để xem tiến độ.', 5000); return; }
+    if (ct && ct.vat) {
+      matNoi.lay(NL[ct.vat]);
+      const s = $('xNoiSvg'); s.classList.add('phut'); AmThanh.phut(); AmThanh.leng(10);
+      await new Promise((r) => setTimeout(r, 900)); s.classList.remove('phut');
+      raVat(ct.vat);
+      X.noi = []; X.khuay = 0; veNoi(); X.ban = false; return;
+    }
     const thuoc = ct ? ct.thuoc : 'thatBai';
+    matNoi.lay(THUOC[thuoc]);
     const thieuLua = !ct && CONG_THUC.some((c) => c.can.length === bo.size && c.can.every((k) => bo.has(k)) && c.lua && !X.lua);
     const s = $('xNoiSvg'); s.classList.add('phut'); AmThanh.phut(); AmThanh.leng(8);
     await new Promise((r) => setTimeout(r, 900));
     s.classList.remove('phut');
-    const g = Math.round(tong * 10) / 10;
+    raThuoc(thuoc, Math.round(tong * 10) / 10, { thieuLua });
+    X.noi = []; X.khuay = 0; veNoi(); X.ban = false;
+  };
+  // Ra một thuốc (dùng chung cho nồi và bàn ghép nhanh): bỏ vào túi, ghi công thức đã làm, báo kết quả.
+  // o.nhanh: làm ở bàn ghép nhanh (không nói câu nồi). Trả true nếu là lần đầu chế thuốc này.
+  function raThuoc(thuoc, g, o = {}) {
     themTui({ loai: 'thuoc', thuoc, g });
     const t = THUOC[thuoc];
     const moi = !DA_LAM.has(thuoc); DA_LAM.add(thuoc); ghiLS('phb:cong-thuc', [...DA_LAM]);
     su('che', thuoc);
+    if (thuoc === 'muaNguoc') window.Vinh?.moKhoa();
     if (t.bom) noiNho(TRAM.xuong, 'soHai');
     else if ((t.hiem || 0) >= 5) noiNho(`Bậc ${DO_HIEM[t.hiem].ten}?! Đưa tôi xem nào... à không, đưa tôi UỐNG nào!`, 'meMan');
-    $('xKetQua').innerHTML = `<div class="kq" style="--h:${DO_HIEM[t.hiem || 1].mau}">${chaiHTML(t.mau)}<div><span class="mac">${moi && thuoc !== 'thatBai' ? 'CÔNG THỨC MỚI!' : 'Xong!'}</span><b>${t.ten}</b> ${hiemHTML(t.hiem)}${t.nhan === 'that' ? '<span class="nhan-ct">CÓ THẬT</span>' : '<span class="nhan-kt">KHÔNG CÓ THẬT</span>'}<small>${g} g · độ mạnh ${MANH(g).ten}. Đã cho vào túi đồ. ${thuoc === 'thatBai' ? (thieuLua ? 'Gợi ý: công thức này cần bật lửa dưới nồi.' : 'Không khớp công thức nào. Xem Sổ công thức.') : t.bom ? 'Mang ra Trạm thử nghiệm (nút trong túi đồ)!' : 'Mang sang phòng giáo sư để đưa thầy thử!'}</small></div></div>`;
+    $('xKetQua').innerHTML = `<div class="kq" style="--h:${DO_HIEM[t.hiem || 1].mau}">${chaiHTML(t.mau, thuoc)}<div><span class="mac">${moi && thuoc !== 'thatBai' ? 'CÔNG THỨC MỚI!' : 'Xong!'}</span><b>${t.ten}</b> ${hiemHTML(t.hiem)}${t.nhan === 'that' ? '<span class="nhan-ct">CÓ THẬT</span>' : '<span class="nhan-kt">KHÔNG CÓ THẬT</span>'}<small>${g} g · độ mạnh ${MANH(g).ten}. Đã cho vào túi đồ. ${thuoc === 'thatBai' ? (o.thieuLua ? 'Gợi ý: công thức này cần bật lửa dưới nồi.' : 'Không khớp công thức nào. Xem Sổ công thức.') : thuoc === 'muaNguoc' ? 'Bấm Vịnh Mưa Ngược để dịch chuyển cả phòng!' : t.bom ? 'Mang ra Trạm thử nghiệm (nút trong túi đồ)!' : 'Mang sang phòng giáo sư để đưa thầy thử!'}</small></div></div>`;
     $('xKetQua').hidden = false;
+    if (t.hiem >= 4) $('xKetQua').firstElementChild.classList.add('xpHiem');
     if (t.that) setTimeout(() => P.toast(t.that, 7000), 400);
-    X.noi = []; X.khuay = 0; veNoi(); X.ban = false;
-  };
-  async function lamVat(id) {
+    if (moi && thuoc !== 'thatBai' && window.SachThuoc) window.SachThuoc.khamPha(thuoc, g);
+    return moi;
+  }
+  // Ra một bán thành phẩm hoặc tinh chất (dùng chung cho nồi và bàn ghép nhanh). Trả true nếu là món mới.
+  function raVat(id) {
     const n = NL[id];
-    const s = $('xNoiSvg'); s.classList.add('phut'); AmThanh.phut(); AmThanh.leng(10);
-    await new Promise((r) => setTimeout(r, 900)); s.classList.remove('phut');
     const moi = window.CheTao ? window.CheTao.moNL(id, 'che') : true;
     su('che', id);
-    $('xKetQua').innerHTML = `<div class="kq" style="--h:${DO_HIEM[n.hiem].mau}"><span class="nl-hinh h-${n.hinh}" style="--m:${n.mau}"></span><div><span class="mac">${moi ? 'CHẾ ĐƯỢC NGUYÊN LIỆU MỚI!' : 'Chế lại xong!'}</span><b>${n.ten}</b> ${hiemHTML(n.hiem)}<span class="nhan-kt">KHÔNG CÓ THẬT</span><small>${n.tang === 3 ? 'Tinh chất' : 'Bán thành phẩm'}: từ giờ dùng mãi trong xưởng, nằm ở mục "${n.tang === 3 ? 'Tinh chất' : 'Bán thành phẩm'}" bên dưới.</small></div></div>`;
+    $('xKetQua').innerHTML = `<div class="kq" style="--h:${DO_HIEM[n.hiem].mau}">${nlHinh(n)}<div><span class="mac">${moi ? 'CHẾ ĐƯỢC NGUYÊN LIỆU MỚI!' : 'Chế lại xong!'}</span><b>${n.ten}</b> ${hiemHTML(n.hiem)}<span class="nhan-kt">KHÔNG CÓ THẬT</span><small>${n.tang === 3 ? 'Tinh chất' : 'Bán thành phẩm'}: từ giờ dùng mãi trong xưởng, nằm ở mục "${n.tang === 3 ? 'Tinh chất' : 'Bán thành phẩm'}" bên dưới.</small></div></div>`;
     $('xKetQua').hidden = false;
     if (moi) noiNho(n.hiem >= 6 ? `${n.ten}! Bậc ${DO_HIEM[n.hiem].ten}! Tôi run tay luôn đây này!` : n.hiem >= 4 ? `Ồ, ${n.ten}. Bậc ${DO_HIEM[n.hiem].ten}. Khá lắm!` : `Được ${n.ten} rồi. Tiếp tục nào!`, n.hiem >= 6 ? 'ngacNhien' : 'vui');
-    X.noi = []; X.khuay = 0; veNoi(); veNguyenLieu(); X.ban = false;
+    veNguyenLieu();
+    return moi;
   }
   function moSoCongThuc() {
     const h = $('hopThe');
     const nl = (id) => `<span class="the-coc">${NL[id].ten}${NL[id].that ? '' : ' <i>(hư cấu)</i>'}</span>`;
     h.innerHTML = `<h2>Sổ hướng dẫn tạo đồ</h2>
       <div class="canh-bao" style="margin-top:6px"><b>Đọc trước:</b> thuốc có nhãn KHÔNG CÓ THẬT chỉ tồn tại trong game, nguyên liệu như "Hạt tiêu cơ bắp" là đồ bịa. Ba món CÓ THẬT là đồ bếp quen thuộc; ngoài đời vẫn cần người lớn và cẩn thận nhiệt. Số gram trong game chỉ để chơi.</div>
-      <div class="muc"><h3>Cách làm chung trong xưởng</h3><p>1. Bật lửa dưới nồi nếu công thức cần. 2. Kéo từng nguyên liệu vào nồi (hoặc bấm vào nó), cho bao nhiêu gram tùy thích: càng nhiều gram thuốc càng mạnh, tác dụng càng lâu. 3. Cho đúng đủ các nguyên liệu, không thừa không thiếu. 4. Kéo cái muôi vòng quanh nồi 3 vòng (hoặc bấm Khuấy 3 lần). 5. Bấm "Múc ra chai". 6. Sang phòng Mr. Vinh Messi, kéo chai vào thầy hoặc bấm "Đưa thầy".</p></div>
+      <div class="muc"><h3>Cách làm chung trong xưởng</h3><p><b>Ghép nhanh:</b> món chỉ cần 2 nguyên liệu và không cần lửa thì mở Tủ nguyên liệu, kéo lọ này thả lên lọ kia (trên điện thoại: chạm lọ này rồi chạm lọ kia). Ghép sai không mất gì.</p><p><b>Nồi</b> (món cần lửa hoặc 3–4 nguyên liệu): 1. Bật lửa dưới nồi nếu công thức cần. 2. Kéo từng nguyên liệu vào nồi (hoặc bấm vào nó), cho bao nhiêu gram tùy thích: càng nhiều gram thuốc càng mạnh, tác dụng càng lâu. 3. Cho đúng đủ các nguyên liệu, không thừa không thiếu. 4. Kéo cái muôi vòng quanh nồi 3 vòng (hoặc bấm Khuấy 3 lần). 5. Bấm "Múc ra chai". 6. Sang phòng Mr. Vinh Messi, kéo chai vào thầy hoặc bấm "Đưa thầy".</p></div>
       <p style="margin:8px 0 0"><b>Muốn xem cả cây (bán thành phẩm, tinh chất, thuốc bậc cao, nhiệm vụ mở khóa)</b>: bấm "Cây chế tạo" ở thanh trên.</p>
-      <div class="ds-ct">${CONG_THUC.filter((c) => c.thuoc && (THUOC[c.thuoc].hiem || 1) <= 4).map((c) => { const t = THUOC[c.thuoc]; return `<div class="ct-o ${DA_LAM.has(c.thuoc) ? 'da' : ''}">${chaiHTML(t.mau)}<div><b>${t.ten}</b> ${t.nhan === 'that' ? '<span class="nhan-ct">CÓ THẬT</span>' : '<span class="nhan-kt">KHÔNG CÓ THẬT</span>'}${DA_LAM.has(c.thuoc) ? ' <span class="da-lam">✓ đã làm</span>' : ''}<div class="ct-nl">${c.can.map(nl).join(' + ')}${c.lua ? ' <span class="the-coc lua">+ lửa</span>' : ''}</div>${t.that ? `<small>${t.that}</small>` : ''}</div></div>`; }).join('')}</div>
+      <p style="margin:8px 0 0"><b>Dưới đây là công thức nhập môn và những thuốc em đã chế.</b> Các thuốc khác nằm trong <b>Sách Thuốc</b> dưới dạng câu đố; ghép thử hoặc đổi Điểm lab lấy gợi ý.</p>
+      <div class="ds-ct">${CONG_THUC.filter((c) => c.thuoc && ((THUOC[c.thuoc].hiem || 1) <= 2 || DA_LAM.has(c.thuoc) || (window.Tram && window.Tram.laAdmin()))).map((c) => { const t = THUOC[c.thuoc]; return `<div class="ct-o ${DA_LAM.has(c.thuoc) ? 'da' : ''}">${chaiHTML(t.mau)}<div><b>${t.ten}</b> ${t.nhan === 'that' ? '<span class="nhan-ct">CÓ THẬT</span>' : '<span class="nhan-kt">KHÔNG CÓ THẬT</span>'}${DA_LAM.has(c.thuoc) ? ' <span class="da-lam">✓ đã làm</span>' : ''}<div class="ct-nl">${c.can.map(nl).join(' + ')}${c.lua ? ' <span class="the-coc lua">+ lửa</span>' : ''}</div>${t.that ? `<small>${t.that}</small>` : ''}</div></div>`; }).join('')}</div>
       <div class="hang-nut"><button class="tron" id="nDong" style="font-size:20px">Đóng</button></div>`;
     $('manThe').hidden = false; $('nDong').onclick = () => ($('manThe').hidden = true); $('nDong').focus();
   }
@@ -315,7 +454,7 @@ const Phong = (() => {
     const d = moTa(mon);
     ghiLog('ban', 'Đưa thầy: ' + d.ten);
     const k = $('gsKhung');
-    const chai = document.createElement('div'); chai.className = 'chai-bay'; chai.innerHTML = chaiHTML(d.mau); $('sanGS').appendChild(chai);
+    const chai = document.createElement('div'); chai.className = 'chai-bay'; chai.innerHTML = chaiHTML(d.mau, mon.thuoc); $('sanGS').appendChild(chai);
     await new Promise((r) => setTimeout(r, 650)); chai.remove();
     if (mon.loai === 'mau') {
       const pu = d.pu; const nguy = pu && pu.nguyHiem >= 4;
@@ -405,6 +544,6 @@ const Phong = (() => {
   $('soBC') && ($('soBC').textContent = DA_THAY.size);
   // Admin: đánh dấu mọi công thức là đã biết (Sổ công thức hiện hết). Gọi từ tram.js.
   function moHetCongThuc() { let n = 0; CONG_THUC.forEach((c) => { if (c.thuoc && !DA_LAM.has(c.thuoc)) { DA_LAM.add(c.thuoc); n++; } }); ghiLS('phb:cong-thuc', [...DA_LAM]); return n; }
-  return { moHetCongThuc, keo, bongKeo, dat, trong, hoiGram, gramMacDinh, ghiGram(g) { su('gram', g); }, themTui, diToi, get phong() { return phongHienTai; }, noiGS, ghiLog, veNguyenLieu, veTui, moTa, chaiHTML, MANH, hiemHTML, GS2, boDau, chon, get TUI() { return TUI; }, xoaTui(mon) { TUI = TUI.filter((x) => x !== mon); luuTui(); veTui(); }, daThay: () => DA_THAY.size, rutGon: (t) => rutGon(t) };
+  return { raThuoc, raVat, daLam: (id) => DA_LAM.has(id), NL, moHetCongThuc, keo, bongKeo, dat, trong, hoiGram, gramMacDinh, ghiGram(g) { su('gram', g); }, themTui, diToi, get phong() { return phongHienTai; }, noiGS, ghiLog, veNguyenLieu, veTui, moTa, chaiHTML, MANH, hiemHTML, GS2, boDau, chon, get TUI() { return TUI; }, xoaTui(mon) { TUI = TUI.filter((x) => x !== mon); luuTui(); veTui(); }, daThay: () => DA_THAY.size, rutGon: (t) => rutGon(t) };
 })();
 window.__phb.veKe(); // gắn kéo thả cho kệ hóa chất (sau khi Phong đã có)

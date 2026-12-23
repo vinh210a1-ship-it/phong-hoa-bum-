@@ -1,3 +1,75 @@
+
+/* Sau năm việc, dời chính bốn nút đoán sang thẻ của Liko. */
+.viec.liko-lab { gap:8px; }
+.liko-lab .viec-chu small, .liko-nhan-xet b { color:#075d56; font:700 14px var(--f-chu); }
+.liko-lab .doan { background:#24352e; border:1px solid #645031; padding:5px 8px; }
+.liko-lab .doan .nhan-doan { display:inline; color:#ffe0a7; font-size:14px; }
+.liko-lab .doan button { color:#fff3ce; padding:7px 8px; }
+.liko-lab .doan button[aria-pressed=true] { background:#ffd77b; color:#21170b; }
+#phong-lab #nDoiCau { background:none; border:1px solid #92643c; color:#492f16; box-shadow:none; }
+.liko-nhan-xet { color:#21352f; font-size:14px; line-height:1.55; padding:6px 12px; border-left:3px solid #24746c; background:#27776914; margin:6px 0; }
+.liko-nhan-xet b { margin-right:6px; }
+@media (max-width:1040px) {
+  .viec.liko-lab { flex-wrap:wrap; padding:7px; gap:6px; }
+  .liko-lab .viec-chu { flex-basis:100%; }
+  .liko-lab .doan { flex:1; padding:4px; justify-content:space-around; }
+  #phong-lab .liko-lab .nut { padding:5px 8px; min-height:34px; font-size:12px; }
+}
+@media(max-width:620px) {
+  .liko-lab .doan .nhan-doan,.liko-lab .doan button .ic { display:none; }
+  .liko-lab .doan { gap:2px; }
+  .liko-lab .doan button { padding:7px 4px; font-size:12px; min-width:28px; flex:1; justify-content:center; }
+  .liko-lab .viec-chu b { font-size:14px; }
+  .liko-lab .viec-chu small { font-size:12px; }
+}
+@media(max-width:360px) {
+  .liko-lab .doan { flex-basis:100%; }
+}
+@media(prefers-reduced-motion:reduce) { .goi-y { animation:none; } }
+
+/* Sổ nhiệm vụ */
+#nSoTay[data-ghim] { position:relative }
+#nSoTay[data-ghim]::after { content:attr(data-ghim); position:absolute; right:-5px; bottom:-4px; border-radius:5px; padding:1px 4px; background:#164337; color:#ffeabe; border:1px solid #d0ac68; font:600 10px/1.15 var(--f-chu) }
+#nNV .chu-muc { min-width:0; text-align:left }
+#nNV .nv-goi { display:block; max-width:128px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#ebd396; font:500 11px var(--f-chu) }
+.hop.so-nv-lab { display:flex; flex-direction:column; height:min(800px,100%); overflow:hidden; min-width:0; gap:10px }
+#nvTieu,#nvLoc,#nvLoc>div,#nvTheo,.nv-cuoi { display:flex; flex-shrink:0; align-items:center; gap:8px }
+#nvTieu>small { color:#66422d; font-weight:700 }
+#nvTieu #nDongCT { margin-left:auto }
+#nvLoc { justify-content:space-between; flex-wrap:wrap }
+#nvLoc>div { gap:5px }
+#nvLoc button,.nv-ghim { background:#fff8e35e; font:600 13px var(--f-chu); color:#573619; border:1px solid #a78755; border-radius:4px; cursor:pointer; padding:6px 10px }
+#nvLoc button:hover,.nv-ghim:hover { background:#ffedbd }
+#nvLoc button[aria-pressed=true],.nv-ghim[aria-pressed=true] { background:#184739; color:#fff2cd; border-color:#184739 }
+#nvTim { font:500 14px var(--f-chu); border:1px solid #a78755; padding:7px 10px; background:#fff9e4; border-radius:4px; min-width:110px; width:260px; color:#382612 }
+#nvTheo { flex-shrink:0; font:500 13px var(--f-chu); min-height:34px; padding:4px 8px; border-block:1px solid #b59a6a }
+#nvTheo span { font-weight:700; color:#185244 }
+#nvTheo button { margin-left:auto; flex:none }
+#nvTheo small { font-size:13px }
+#nvDanhSach { overflow-y:auto; min-height:0; padding-right:5px; scrollbar-color:#b79461 transparent; overscroll-behavior:contain }
+#nvDanhSach .muc:first-child { margin-top:0 }
+#nvDanhSach .muc h3 { font-size:18px; letter-spacing:.6px; margin-bottom:8px }
+#nvDanhSach .ds-nv { grid-template-columns:repeat(auto-fill,minmax(min(252px,100%),1fr)) }
+#nvDanhSach .nv { display:flex; flex-direction:column; gap:6px; padding:12px; font:500 14px/1.36 var(--f-chu) }
+#nvDanhSach .nv b { font-weight:700 }
+#nvDanhSach .nv small { color:#573f26 }
+#nvDanhSach .nv:has([aria-pressed=true]) { border-color:#256755; box-shadow:inset 3px 0 #256755 }
+#nvDanhSach .nv-cuoi,#nvDanhSach .nv.an button { margin-top:auto }
+.nv-ghim { margin-left:auto; font-size:12px; padding:4px 9px }
+.nv-trong { text-align:center; margin:40px auto }
+@media(max-width:760px) {
+  .hop.so-nv-lab { padding:15px; gap:7px }
+  #nvTieu h2 { font-size:22px }
+  #nvTim { width:100% }
+  #nvLoc>div { width:100%; gap:3px }
+  #nvLoc button { flex:1 0 auto; padding:7px 4px; font-size:12px }
+  #nvTheo { font-size:12px; min-height:0; padding:3px 0 }
+  #nvTheo span { display:none }
+  #nvTheo small { font-size:12px }
+  #nvTieu #nDongCT { padding:5px 8px; font-size:13px }
+}
+@media(max-width:370px){#nvLoc button small { display:none }}
+
 /* LỚP GỌN: phòng lab vừa một màn hình. Điện thoại là bản chính; màn rộng đưa kệ sang phải. */
 body:has(#phong-lab:not([hidden])) { height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); min-height: 560px; padding-block: 8px; overflow-x: hidden; }
 body.co-su-co { padding-bottom: 8px; }

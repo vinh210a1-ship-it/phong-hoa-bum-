@@ -1,0 +1,32 @@
+/* PHÒNG HÓA BÙM! — GÓI 7: hiệu ứng thuốc bậc 5–8 (tiền tố hu-). Nạp sau sach-thuoc.css. */
+.hu-lop { position: fixed; inset: 0; z-index: 34; cursor: pointer; overflow: hidden; opacity: var(--mo, 1); transition: opacity .25s; }
+.hu-lop.tat { opacity: 0; pointer-events: none; }
+.hu-ve { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hu-giua { position: absolute; left: 50%; top: 42%; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; will-change: transform; }
+.hu-lop.b8:has(.hu-nv) .hu-giua { top: 34%; }
+.hu-chai .st-chai { width: 116px; height: 158px; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--m) 70%, #fff)) drop-shadow(0 8px 10px rgba(0, 0, 0, .5)); }
+.hu-ten { font: italic 700 clamp(26px, 4.4vw, 40px)/1.05 "Cormorant Garamond", Georgia, serif; color: #fff8e0; text-shadow: 0 2px 10px rgba(0, 0, 0, .7); text-align: center; padding: 0 12px;
+  clip-path: inset(-10% calc((1 - var(--chu, 1)) * 100%) -10% 0); }
+.hu-lop.b6 .hu-ten, .hu-lop.b7 .hu-ten, .hu-lop.b8 .hu-ten { background: linear-gradient(100deg, #a97a34, #fff1b0 30%, #d4a85a 50%, #fff6d0 70%, #a97a34); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .8)); }
+.hu-bac { font: 800 12px/1 var(--f-chu); letter-spacing: 3px; color: var(--h); background: rgba(10, 6, 2, .7); border: 1px solid var(--h); padding: 4px 10px; border-radius: 99px; opacity: var(--chu, 1); }
+.hu-lop.b8 .hu-bac { color: #fff; background: linear-gradient(90deg, #d42a2a, #d97a00, #b89400, #1f9a4a, #1a78b8, #5a38e0, #c4206a); border-color: #fff; }
+.hu-nv { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 3vw; pointer-events: none; }
+.hu-ng { width: min(28%, 230px); display: flex; flex-direction: column-reverse; align-items: center; gap: 6px; transform: translateY(115%); transition: transform .7s cubic-bezier(.2, 1.3, .4, 1); }
+.hu-lk { width: min(24%, 190px); }
+.hu-lop.nv-hien .hu-ng { transform: none; }
+.hu-khung { width: 100%; }
+.hu-khung svg { width: 100%; height: auto; display: block; }
+.hu-loi { margin: 0; max-width: 260px; padding: 8px 12px; border-radius: 10px; background: #fbf3df; color: #3a2614; border: 2px solid #3a2614; font: italic 600 15px/1.3 var(--f-chu); box-shadow: 0 4px 10px rgba(0, 0, 0, .5); opacity: 0; transition: opacity .4s .5s; }
+.hu-lop.nv-hien .hu-loi { opacity: 1; }
+.hu-nut { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 8px; z-index: 2; }
+.hu-lop:has(.hu-nv) .hu-nut { top: 12px; bottom: auto; }
+.hu-nut button { font: 700 14px/1 var(--f-to); padding: 8px 12px; border-radius: 4px; border: 1.5px solid rgba(240, 208, 138, .7); background: rgba(20, 12, 6, .75); color: #f0e2c4; cursor: pointer; }
+.hu-nut .hu-giam[aria-pressed="true"] { background: #f0d08a; color: #2a1608; }
+.hu-nut button:focus-visible { outline: 3px solid #f0d08a; outline-offset: 2px; }
+.st-xem-lai { align-self: center; }
+@media (max-width: 620px) {
+  .hu-ng { width: 40%; } .hu-lk { width: 34%; }
+  .hu-loi { font-size: 13px; padding: 6px 9px; }
+  .hu-chai .st-chai { width: 96px; height: 130px; }
+  .hu-nut button { font-size: 13px; padding: 7px 9px; }
+}

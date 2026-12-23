@@ -45,10 +45,173 @@ const AmThanh = (() => {
     o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
   }
 
+  // Cảnh ngoài buồng kính. Mỗi chuyến có một đường âm riêng đi qua master.
+  const cacCanh = new Set();
+  function theGioi(id) {
+    if (!ctx || !master || !noiseBuf) return Object.assign(() => {}, { update() {} });
+    const bus = ctx.createGain(), sources = new Set();
+    const cuaSo = (n) => Math.min(1, Math.max(0, Number(n) || 0));
+    const ran = (a, b) => a + (b - a) * Math.random();
+    let stopped = false, timer, speed = -1, water = -1;
+    bus.gain.value = 0;
+    bus.connect(master);
+    const mute = () => bus.gain.setTargetAtTime(bat ? .77 : 0, ctx.currentTime, bat ? .32 : .025);
+    cacCanh.add(mute);
+    mute();
+
+    function start(src, t = ctx.currentTime, duration = 0) {
+      sources.add(src);
+      src.onended = () => {
+        src.disconnect();
+        sources.delete(src);
+        if (stopped && !sources.size) bus.disconnect();
+      };
+      if (src.buffer) src.start(t, ran(0, 1.95));
+      else src.start(t);
+      if (duration) src.stop(t + duration);
+      return src;
+    }
+    function pan(src, val) {
+      if (!ctx.createStereoPanner) { src.connect(bus); return; }
+      const p = ctx.createStereoPanner();
+      p.pan.value = val; src.connect(p).connect(bus);
+    }
+    function mod(param, rate, depth) {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.frequency.value = rate; g.gain.value = depth;
+      osc.connect(g).connect(param);
+      start(osc);
+      return osc.frequency;
+    }
+    function air(frequency, level, side, q, sway) {
+      const src = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), g = ctx.createGain();
+      src.buffer = noiseBuf; src.loop = true; src.playbackRate.value = ran(.81, 1.1);
+      filter.type = 'bandpass'; filter.frequency.value = frequency; filter.Q.value = q;
+      g.gain.value = level;
+      src.connect(filter).connect(g);
+      pan(g, side);
+      mod(filter.frequency, sway, frequency * .19);
+      start(src);
+      return { hz: filter.frequency, vol: g.gain };
+    }
+    function hum(hz, level, rate) {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.frequency.value = hz; g.gain.value = level;
+      osc.connect(g).connect(bus);
+      start(osc);
+      return mod(g.gain, rate, level * .46);
+    }
+    // Gió lướt trên kính và lớp nền phía xa, điều chế chậm, lệch pha.
+    const deep = id === 3;
+    const motion = air(deep ? 140 : 360, 0, 0, .8, .23);
+    air([280, 410, 195, 105][id], [.23, .18, .18, .26][id], .45, .81, .091);
+    air([1260, 1670, 670, 350][id], [.074, .047, .079, .062][id], -.51, 1.4, .146);
+    const spray = id === 0 ? air(900, 0, -.37, .64, .183) : null;
+    const motor = id === 2 ? hum(72, .036, 2.2) : null;
+    if (motor) { hum(108, .016, 2.17); hum(144.3, .009, 4.48); }
+    if (deep) { hum(56, .023, .121); hum(84.3, .014, .127); }
+
+    function call(delay, seconds, notes, level, side, attack = .24) {
+      const t = ctx.currentTime + delay, osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.frequency.setValueAtTime(notes[0], t);
+      for (let j = 1; j < notes.length; j++)
+        osc.frequency.exponentialRampToValueAtTime(notes[j], t + seconds * j / (notes.length - 1));
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(level, t + seconds * attack);
+      g.gain.exponentialRampToValueAtTime(.0001, t + seconds);
+      osc.connect(g); pan(g, side);
+      start(osc, t, seconds + .02);
+    }
+    function chorus() {
+      if (stopped) return;
+      // Dừng lập lịch âm mới khi khóa màn hình hoặc tắt tiếng.
+      if (!bat || ctx.state !== 'running' || document.hidden) {
+        timer = setTimeout(chorus, 950);
+        return;
+      }
+      const side = ran(-.74, .74), p = ran(.91, 1.12);
+      if (id === 0) {
+        // Hải âu kêu kéo dài, sau đó một tiếng đáp ở phía đối diện.
+        const a = [560, 890, 1110, 1030, 950, 780, 580].map(n => n*p);
+        call(0, .95, a, .031, side, .34);
+        call(0, .86, a.map(n => n*2.01), .006, side, .31);
+        call(ran(.65, 1.3), .54, a.map(n => n*.87), .017, -side);
+      } else if (id === 1) {
+        // Chim rừng đổi độ cao và nhịp trả lời.
+        const pitch = p*ran(1080, 1520);
+        call(0, .32, [pitch,1.54*pitch,1.35*pitch], .026, side);
+        const count = Math.floor(ran(2, 6));
+        for (let i=0; i<count; i++) {
+          const n = pitch*ran(.92, 1.11);
+          call(.32+i*.14, .125, [1.39*n, n, 1.18*n], .018, side*.87);
+        }
+        call(1.8,.4,[pitch*.91,pitch*1.1,pitch*.72],.012,-side);
+      } else if (id === 2) {
+        // Chuông đồng có họa âm lệch nhẹ và tiếng van xả hơi.
+        const tone = Math.random()<.5 ? 294 : 392;
+        [1,2.01,2.76,4.08].forEach((n,j) => call(0, 2.5/(1+j*.33), [tone*n,tone*n*.997], .03/(1+j), side, .009));
+        const hiss = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        hiss.buffer = noiseBuf; f.type='bandpass'; f.Q.value=.71;
+        const t = ctx.currentTime+1.3;
+        f.frequency.setValueAtTime(1770,t); f.frequency.exponentialRampToValueAtTime(320,t+1.4);
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.16,t+.13);
+        g.gain.exponentialRampToValueAtTime(.0001,t+1.5);
+        hiss.loop=true; hiss.connect(f).connect(g); pan(g,-side); start(hiss,t,1.52);
+      } else {
+        // Cá voi luyến dài, tiếng vọng và bọt nước ngắn bay lên.
+        const a = [95,132,191,205,209,183,160,107].map(n => n*p);
+        call(0,4.3,a,.072,side,.37);
+        call(.08,3.9,a.map(n=>n*1.995),.017,side,.41);
+        call(.73,4.6,a.map(n=>n*.985),.018,-side,.33);
+        for (let j=0;j<7;j++) {
+          const n = ran(210,550);
+          call(2+j*.17+ran(0,.1),ran(.08,.19),[n,n*1.8],.021,-side,.074);
+        }
+      }
+      timer = setTimeout(chorus, id===1 ? ran(3800,8800) : ran(8200,16000));
+    }
+    timer = setTimeout(chorus, ran(1150,2200));
+
+    function stop() {
+      if (stopped) return;
+      stopped = true; clearTimeout(timer); cacCanh.delete(mute);
+      const t = ctx.currentTime;
+      bus.gain.setTargetAtTime(0,t,.022);
+      for (const src of sources) src.stop(t+.145);
+    }
+    stop.update = (v, w) => {
+      if (stopped) return;
+      const targetV=cuaSo(v), targetW=cuaSo(w), t=ctx.currentTime;
+      if (Math.abs(speed-targetV) > .008) {
+        speed = targetV;
+        motion.vol.setTargetAtTime(.029+speed*.19,t,.17);
+        motion.hz.setTargetAtTime((deep?140:350)*(1+speed*.95),t,.22);
+        if (motor) motor.setTargetAtTime(2.2+speed*1.5,t,.27);
+      }
+      if (spray && Math.abs(water-targetW)>.008) {
+        water=targetW;
+        spray.vol.setTargetAtTime(.044+water*.24,t,.24);
+        spray.hz.setTargetAtTime(910+water*595,t,.3);
+      }
+    };
+    stop.update(0,0);
+    return stop;
+  }
+
   return {
     khoiDong,
+    theGioi,
+    tiengVinh(n) { ton('sine', n, n*.995, 1.7, .18); ton('sine', n*2.01, n*2, .56, .055); },
+    thac() {
+      if(!san()) return () => {};
+      const src=ctx.createBufferSource(), loc=ctx.createBiquadFilter(), g=ctx.createGain();
+      src.buffer=noiseBuf; src.loop=true; loc.type='lowpass'; loc.frequency.value=1100;
+      g.gain.value=0; g.gain.setTargetAtTime(.21,ctx.currentTime,.5);
+      src.connect(loc).connect(g).connect(master); src.start();
+      return () => {g.gain.setTargetAtTime(0,ctx.currentTime,.04);src.stop(ctx.currentTime+.25)};
+    },
     get bat() { return bat; },
-    set bat(v) { bat = v; if (!v) this.tatBaoDong(); },
+    set bat(v) { bat = v; cacCanh.forEach(apply=>apply()); if (!v) this.tatBaoDong(); },
     no(p = 1) { // tiếng nổ, p 0.5..7
       const s = Math.min(p, 6);
       nhieu(0.5 + s * 0.35, 'lowpass', 2800 + s * 600, 0.7, Math.min(1, 0.35 + s * 0.12), 60);

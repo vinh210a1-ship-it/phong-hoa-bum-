@@ -1,8 +1,8 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Phòng Hóa Bùm</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600;1,700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ctext y=%2226%22 font-size=%2226%22%3E🧪%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="phong-chu.css">
 <style>
 /* Bố cục: sân khấu phòng lab lớn ở giữa, tủ cấp cứu đỏ bên phải, kệ hóa chất bên dưới. Phong cách hoạt hình: viền đậm, bóng đổ cứng, màu bão hòa. */
 :root {
@@ -520,6 +520,10 @@ svg.gs .bong-den { animation: nhapNhay .6s infinite alternate; }
 <link rel="stylesheet" href="ao.css">
 <link rel="stylesheet" href="gon.css">
 <link rel="stylesheet" href="kho.css">
+<link rel="stylesheet" href="sach-thuoc.css">
+<link rel="stylesheet" href="hieu-ung.css">
+<link rel="stylesheet" href="ngau-bien.css">
+<link rel="stylesheet" href="thu-ngau-bien.css">
 
 <div class="app">
   <header class="dau">
@@ -545,7 +549,7 @@ svg.gs .bong-den { animation: nhapNhay .6s infinite alternate; }
     <button class="cua-phong" data-phong="lab" aria-pressed="true" title="Phòng thí nghiệm"><i class="ic" data-ic="binhCau" aria-hidden="true"></i><span>Phòng lab</span></button>
     <button class="cua-phong" data-phong="xuong" aria-pressed="false" title="Xưởng bào chế"><i class="ic" data-ic="noi" aria-hidden="true"></i><span>Xưởng</span></button>
     <button class="cua-phong" data-phong="gs" aria-pressed="false" title="Phòng Mr. Vinh Messi"><i class="ic" data-ic="thienCau" aria-hidden="true"></i><span>Phòng thầy</span></button>
-    <div class="an-toan" id="anToan"><button class="chip-at" id="nAnToan" aria-expanded="false" aria-controls="atChu"><i class="ic" data-ic="canhBao" aria-hidden="true"></i><span class="chu-chip">Chỉ trong game</span></button><div class="at-chu" id="atChu" hidden>Hiệu ứng được phóng đại cho vui. Ngoài đời các phản ứng này gây bỏng, mù mắt, nổ thật: đừng làm thử ở nhà hay ở trường. Thuốc ghi <i class="nhan-kt">KHÔNG CÓ THẬT</i> là đồ bịa; món ghi <i class="nhan-ct">CÓ THẬT</i> là chuyện có thật.</div></div>
+    <button id="vExplore" class="cua-phong" title="Thám hiểm thế giới 3D">✧ 3D</button><div class="an-toan" id="anToan"><button class="chip-at" id="nAnToan" aria-expanded="false" aria-controls="atChu"><i class="ic" data-ic="canhBao" aria-hidden="true"></i><span class="chu-chip">Chỉ trong game</span></button><div class="at-chu" id="atChu" hidden>Hiệu ứng được phóng đại cho vui. Ngoài đời các phản ứng này gây bỏng, mù mắt, nổ thật: đừng làm thử ở nhà hay ở trường. Thuốc ghi <i class="nhan-kt">KHÔNG CÓ THẬT</i> là đồ bịa; món ghi <i class="nhan-ct">CÓ THẬT</i> là chuyện có thật.</div></div>
     <span class="so tui-so" title="Túi đồ"><i class="ic" data-ic="tui" aria-hidden="true"></i><span class="an-chu">Túi đồ </span><b id="soTui">0</b></span>
   </nav>
 
@@ -630,7 +634,7 @@ svg.gs .bong-den { animation: nhapNhay .6s infinite alternate; }
           <rect x="318" y="180" width="164" height="42" rx="3" fill="url(#dongBien)" stroke="#2a1206" stroke-width="1.5"/>
           <rect x="321.5" y="183.5" width="157" height="35" rx="2" fill="none" stroke="rgba(255,225,185,.45)" stroke-width=".8"/>
           <g fill="#f3c89a"><circle cx="324" cy="186" r="1.6"/><circle cx="476" cy="186" r="1.6"/><circle cx="324" cy="216" r="1.6"/><circle cx="476" cy="216" r="1.6"/></g>
-          <text x="400" y="203" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-weight="700" font-size="18" fill="#2a1206">Xưởng Thuốc Kỳ Quặc</text>
+          <text x="400" y="203" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-weight="700" font-size="18" fill="#2a1206" textLength="144" lengthAdjust="spacingAndGlyphs">Xưởng Thuốc Kỳ Quặc</text>
           <text x="400" y="214.5" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-weight="600" font-size="8" letter-spacing="2.4" fill="#3a1a08">OFFICINA · ALCHYMICA</text>
           <!-- củi bên lò -->
           <g stroke="#140c06" stroke-width="1.2"><rect x="226" y="384" width="40" height="13" rx="6.5" fill="#4a3020"/><rect x="232" y="372" width="38" height="13" rx="6.5" fill="#5a3a24"/><circle cx="232" cy="390.5" r="6" fill="#a8845a"/><circle cx="238" cy="378.5" r="6" fill="#b8946a"/></g>
@@ -824,8 +828,8 @@ svg.gs .bong-den { animation: nhapNhay .6s infinite alternate; }
             <rect x="5" y="5" width="140" height="86" fill="#efe0bc"/>
             <rect x="10" y="10" width="130" height="76" fill="none" stroke="#a8843a" stroke-width=".8"/><rect x="12.5" y="12.5" width="125" height="71" fill="none" stroke="#a8843a" stroke-width=".4"/>
             <text x="75" y="36" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-weight="700" font-size="16" letter-spacing="1" fill="#3a2614">GIẤY KHEN</text>
-            <text x="75" y="54" text-anchor="middle" font-family="EB Garamond, Georgia, serif" font-style="italic" font-size="12" fill="#3a2614">Mr. Vinh Messi</text>
-            <text x="75" y="69" text-anchor="middle" font-family="EB Garamond, Georgia, serif" font-size="8.6" fill="#6f5a40">Vua phá lưới giải giảng viên</text>
+            <text x="75" y="54" text-anchor="middle" font-family="Cormorant Garamond, serif" font-weight="600" font-style="italic" font-size="13.5" fill="#3a2614">Mr. Vinh Messi</text>
+            <text x="75" y="69" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="7.4" fill="#6f5a40">Vua phá lưới giải giảng viên</text>
             <path d="M114 74l-5 18 7-4 4 7 2-17ZM122 74l5 18-7-4-4 7-2-17Z" fill="#7a1a14"/>
             <circle cx="118" cy="76" r="9" fill="#a8321e" stroke="#6e1a10" stroke-width="1.2"/><circle cx="118" cy="76" r="5.5" fill="none" stroke="#d65a40" stroke-width=".8"/>
           </g>
@@ -962,7 +966,7 @@ svg.gs .bong-den { animation: nhapNhay .6s infinite alternate; }
       <span><i class="ic" data-ic="thienCau" aria-hidden="true"></i>Gặp thầy</span>
     </div>
     <p class="dg-luu"><i class="ic" data-ic="canhBao" aria-hidden="true"></i>Hiệu ứng phóng đại. Đừng làm thử ngoài đời.</p>
-    <button class="tron vao-lab" id="nVao">Vào lab</button>
+    <button class="tron vao-lab" id="nVao">Vào lab</button><button id="vIntro">✧　Thám hiểm 3D</button>
   </div>
 </div>
 <div class="man" id="manThe" hidden><div class="hop" id="hopThe" role="dialog" aria-modal="true"></div></div>
@@ -984,11 +988,16 @@ svg.gs .bong-den { animation: nhapNhay .6s infinite alternate; }
 <script src="js/du-lieu-4.js"></script>
 <script src="js/du-lieu-5.js"></script>
 <script src="js/du-lieu-6.js"></script>
+<script src="js/du-lieu-7.js"></script>
+<script src="js/du-lieu-8.js"></script>
+<script src="js/ngau-bien-loi.js"></script>
 <script src="js/am-thanh.js"></script>
 <script src="js/canh.js"></script>
 <script src="js/giao-su.js"></script>
 <script src="js/liko.js"></script>
 <script src="js/tro-choi.js"></script>
+<script src="hinh/danh-sach.js"></script>
+<script src="js/hinh-px.js"></script>
 <script src="js/phong.js"></script>
 <script src="js/che-tao.js"></script>
 <script src="js/ao.js"></script>
@@ -996,5 +1005,19 @@ svg.gs .bong-den { animation: nhapNhay .6s infinite alternate; }
 <script src="js/tram.js"></script>
 <script src="js/gon.js"></script>
 <script src="js/kho.js"></script>
+<script src="js/sach-thuoc.js"></script>
+<script src="js/hieu-ung.js"></script>
+<script src="js/ghep-nhanh.js"></script>
+<script src="js/thu-ngau-bien.js"></script>
+<script src="js/ngau-bien.js"></script>
+<link rel="stylesheet" href="vinh.css">
+<script src="js/three.min.js"></script>
+<script src="js/bau-troi.js"></script>
+<script src="js/kien-truc.js"></script>
+<script src="js/dia-hinh.js"></script>
+<script src="js/bien.js"></script>
+<script src="js/sinh-vat.js"></script>
+<script src="js/hai-trinh.js"></script>
+<script src="js/vinh.js"></script>
 
 </body></html>
