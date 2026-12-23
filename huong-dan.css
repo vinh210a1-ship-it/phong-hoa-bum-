@@ -1,0 +1,20 @@
+/* PHÒNG HÓA BÙM! — dấu chấm than chỉ đường cho người mới (js/huong-dan.js). Tiền tố hd-. */
+.hd-dau { position: fixed; left: 0; top: 0; z-index: 34; width: 0; height: 0; pointer-events: none; }
+.hd-dau[hidden] { display: none; }
+.hd-ghim { position: absolute; left: -21px; bottom: 0; width: 42px; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .55)) drop-shadow(0 0 9px rgba(255, 205, 90, .55)); animation: hdNhun 1.1s cubic-bezier(.4, 0, .6, 1) infinite alternate; }
+.hd-ghim svg { display: block; width: 100%; height: auto; overflow: visible; }
+.hd-duoi .hd-ghim { bottom: auto; top: 0; animation-name: hdNhunDuoi; }
+.hd-duoi .hd-giot { transform: rotate(180deg); transform-origin: 24px 30px; }
+.hd-duoi .hd-than { transform: translateY(14px); }
+.hd-chu { position: absolute; bottom: 62px; left: 0; display: flex; align-items: center; gap: 8px; width: max-content; max-width: min(300px, calc(100vw - 16px)); padding: 7px 6px 7px 13px; border: 1px solid #8a6a40; border-radius: 6px; background: linear-gradient(180deg, #fbf3df, #ecdab0); color: #3a2614; font: 600 15px/1.35 var(--f-chu); box-shadow: 0 5px 14px rgba(0, 0, 0, .5); }
+.hd-duoi .hd-chu { bottom: auto; top: 62px; }
+.hd-tat { flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 4px; background: none; color: #6f5a40; font: 700 19px/1 var(--f-chu); cursor: pointer; pointer-events: auto; }
+.hd-tat:hover { background: rgba(138, 106, 64, .2); color: #3a2614; }
+.hd-tat:focus-visible { outline: 2px solid #a8321e; outline-offset: 1px; }
+.hd-moi .hd-chu { animation: hdHien .28s ease-out; }
+.so-tay .hd-ic { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #a8261a; color: #fff4d6; font: 700 15px/1 var(--f-to); }
+@keyframes hdNhun { from { transform: translateY(0); } to { transform: translateY(-9px); } }
+@keyframes hdNhunDuoi { from { transform: translateY(0); } to { transform: translateY(9px); } }
+@keyframes hdHien { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hd-ghim, .hd-moi .hd-chu { animation: none; } }
+@media print { .hd-dau { display: none; } }

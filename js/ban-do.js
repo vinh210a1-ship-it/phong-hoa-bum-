@@ -226,8 +226,8 @@ window.BanDo = (() => {
       veVong(v.id); // ô trên tường lóe sáng khi hộp đóng
       const moc = TRUYEN.moc[n];
       noiThay(moc || v.manh, moc ? (n === 12 ? 'tuHao' : 'nghiNgo') : 'vui');
-      if (n === 12 && window.CheTao) setTimeout(() => window.CheTao.noiLiko(TRUYEN.likoMoc12, 'cuoiLon'), 2600);
-      if (n === 1 && window.CheTao) setTimeout(() => window.CheTao.noiLiko('Mảnh đầu tiên! Anh nhìn lên tường kìa, quanh đồng hồ ấy!', 'vui'), 2200);
+      if (n === 12 && window.CheTao) setTimeout(() => window.CheTao.noiLiko(TRUYEN.likoMoc12, 'cuoiLon', { cho: true }), 2600);
+      if (n === 1 && window.CheTao) setTimeout(() => window.CheTao.noiLiko('Mảnh đầu tiên! Anh nhìn lên tường kìa, quanh đồng hồ ấy!', 'vui', { cho: true }), 2200);
     };
   }
   function noiThay(chu, bc) {
@@ -269,7 +269,7 @@ window.BanDo = (() => {
   function loiChao() {
     if (S.truyen.gt) return null;
     S.truyen.gt = 1; luu();
-    if (window.CheTao) setTimeout(() => window.CheTao.noiLiko(TRUYEN.likoGS, 'cuoiLon'), 3200);
+    if (window.CheTao) setTimeout(() => window.CheTao.noiLiko(TRUYEN.likoGS, 'cuoiLon', { cho: true }), 1200);
     goiVong(9000);
     return TRUYEN.chaoGS;
   }

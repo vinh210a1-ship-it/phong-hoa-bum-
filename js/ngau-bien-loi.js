@@ -14,7 +14,7 @@ const NgauBienLoi = (() => {
   /* ---------- bể món theo bậc (đọc từ dữ liệu, không gõ cứng) ---------- */
   const laChatLa = (n) => !!(n && n.mo && n.mo.ngauBien);
   // nguyên liệu thường được vào máy: không tự chế, không phải đồ riêng của Trạm, không phải chất lạ
-  const vaoMay = (n) => !n.che && !(n.mo && (n.mo.tram || n.mo.ngauBien));
+  const vaoMay = (n) => !n.che && !(n.mo && (n.mo.tram || n.mo.ngauBien || n.mo.truyen));
   const sx = (a, b) => (a.hiem || 1) - (b.hiem || 1) || a.id.localeCompare(b.id);
   const BE = {
     dong: NGUYEN_LIEU.filter((n) => vaoMay(n) && (n.hiem || 1) <= 2).sort(sx).map((n) => n.id),
