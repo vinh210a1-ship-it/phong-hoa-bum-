@@ -58,7 +58,7 @@ async function nguoiMoi(w, h) {
   if (d) await p.mouse.click(d.x, d.y); await p.waitForTimeout(300); kiem(await p.evaluate(() => !!HuongDan.S.thay.chi), `${ten}: bấm rồi mà dấu còn`);
   await p.evaluate(() => Kho.dong()); d = await dau(p, ten); kiem(d && d.id === 'soTay', `${ten}: không chỉ Sổ tay`);
   // phần 2 ở hai phòng kia: từng dấu một, bấm là hết
-  await p.evaluate(() => { ['nui-lua', 'bapcai-giam', 'bapcai-soda', 'ran-den', 'dau-chay'].forEach((x) => __phb.G.khamPha.add(x)); Truyen.S.b = 'xong2'; });
+  await p.evaluate(() => { ['nui-lua', 'bapcai-giam', 'bapcai-soda', 'ran-den', 'dau-chay'].forEach((x) => __phb.G.khamPha.add(x)); Truyen.S.b = 'xong3'; Truyen.S.ket = 'B'; });
   for (const [ph, ds] of [['xuong', ['sach']], ['gs', ['banDo', 'liko', 'tuNB']]]) {
     await p.evaluate((ph) => Phong.diToi(ph), ph); await p.waitForTimeout(900);
     for (const id of ds) {

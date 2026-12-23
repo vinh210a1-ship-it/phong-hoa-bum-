@@ -20,7 +20,7 @@ export async function moTrang(w, h, luu, ten) {
   async function docCanh(anhO = {}) {
     await doi(() => !document.querySelector('.tr-lop').hidden); const cau = [];
     for (let i = 0; i < 20; i++) {
-      if (await p.evaluate(() => document.querySelector('.tr-lop').hidden)) break;
+      if (await p.evaluate(() => { const l = document.querySelector('.tr-lop'); return l.hidden || l.classList.contains('tr-chon'); })) break; // hết cảnh, hoặc tới chỗ người chơi phải chọn
       await p.mouse.click(w / 2, h - 90); await p.waitForTimeout(60); // hiện hết câu
       cau.push(await p.evaluate(() => document.querySelector('#trTen').textContent + ': ' + document.querySelector('#trChu').textContent));
       if (anhO[i]) { await p.waitForTimeout(900); await chup(anhO[i]); }

@@ -1377,17 +1377,17 @@ const Canh = (() => {
       });
       return 3;
     },
-    // Cái đinh sắt để một tuần (cốt truyện chương 1). fx.kieu: 'nuoc' đỏ đều · 'muoi' đỏ nhanh và dày · 'dau' chỉ đỏ chỗ áo dầu bị hở
+    // Cái đinh sắt để một tuần (cốt truyện chương 1). fx.kieu: 'nuoc' đỏ đều · 'muoi' đỏ nhanh và dày · 'dau' chỉ đỏ chỗ áo dầu bị hở · 'magie' đinh sáng, dải magie mòn · 'dong' đinh đỏ rực, dây đồng nguyên
     dinh(fx) {
       const x = cx(), bd = tg, { w, h } = kichBinh(); st.muc = Math.max(st.muc, 0.72);
-      const muoi = fx.kieu === 'muoi', dau = fx.kieu === 'dau', tu = st.mau;
+      const mg = fx.kieu === 'magie', dong = fx.kieu === 'dong', muoi = fx.kieu === 'muoi' || dong, dau = fx.kieu === 'dau', sang = dau || mg, tu = st.mau;
       const L = h * 0.74, day = 7, HO = 0.62; // HO = chỗ áo dầu bị hở, tính theo chiều dài đinh
-      const vet = Array.from({ length: muoi ? 120 : dau ? 16 : 70 }, () => ({
+      const vet = Array.from({ length: muoi ? 120 : mg ? 0 : dau ? 16 : 70 }, () => ({
         u: dau ? HO + R(-0.06, 0.06) : R(0.02, 0.97), v: R(-0.95, 0.95), r: R(1.4, muoi ? 5 : 4), d: Math.random() * 0.7, m: ['#7a2f12', '#a8461c', '#c8662a', '#5a210c'][Math.floor(Math.random() * 4)] }));
       const nhanh = muoi ? 1.7 : 1;
       [['NGÀY 1', 0.5], ['NGÀY 3', 1.5], ['NGÀY 7', 2.6]].forEach(([t, s]) => hen(s, () => { chu(t, { x, y: miengY() - 34, co: 34, mau: '#ffe9b8', vien: '#2a1c12', song: 0.9 }); AmThanh.tach(0.4); }));
-      hen(3.5, () => chu(dau ? 'VẪN SÁNG!' : muoi ? 'ĐỎ RỰC!' : 'RỈ RỒI!', { x, co: 44, mau: dau ? '#e8f4ff' : '#ff9a5a', song: 1.6 }));
-      phat(3.4, (dt, k) => { st.mau = dau ? tu : tronMau(tu, '#c47a3a', Math.min(0.5, k * (muoi ? 0.55 : 0.32))); });
+      hen(3.5, () => chu(sang ? 'VẪN SÁNG!' : muoi ? 'ĐỎ RỰC!' : 'RỈ RỒI!', { x, co: 44, mau: sang ? '#e8f4ff' : '#ff9a5a', song: 1.6 }));
+      phat(3.4, (dt, k) => { st.mau = sang ? tu : tronMau(tu, '#c47a3a', Math.min(0.5, k * (muoi ? 0.55 : 0.32))); });
       vat(0, () => {
         const a = Math.max(0, Math.min(1, (tg - bd - 0.5) / 2.9)) * nhanh, gy = giaY();
         c.save(); c.translate(x - w * 0.3, gy - h * 0.7); c.rotate(-0.42); // đinh dựng chéo trong cốc
@@ -1398,6 +1398,16 @@ const Canh = (() => {
         c.save(); than(); c.clip();
         for (const q of vet) { const s = Math.min(1, Math.max(0, (a - q.d) / 0.3)); if (!s) continue; c.globalAlpha = 0.9; c.fillStyle = q.m; c.beginPath(); c.ellipse(q.v * day, q.u * L, q.r * s, q.r * s * 0.8, q.u * 9, 0, 7); c.fill(); }
         c.restore(); c.globalAlpha = 1;
+        if (mg || dong) { // dải kim loại quấn quanh thân đinh; magie mỏng dần và thủng lỗ chỗ
+          const mon = mg ? Math.max(0, Math.min(1, (tg - bd - 0.5) / 2.9)) : 0;
+          for (let i = 0; i < 6; i++) {
+            const y = L * 0.24 + i * L * 0.078, day2 = (mg ? 9 : 6) * (1 - mon * (0.45 + (i % 3) * 0.16));
+            c.lineCap = 'round'; c.strokeStyle = '#2a1c12'; c.lineWidth = day2 + 2.6; c.beginPath(); c.moveTo(-day - 2, y + 5); c.lineTo(day + 2, y - 5); c.stroke();
+            c.strokeStyle = mg ? '#eef3f7' : '#d27a3e'; c.lineWidth = day2; c.stroke();
+            if (mg) { c.fillStyle = '#7f8a92'; for (let j = 0; j < 3; j++) { const s = Math.max(0, mon - 0.25 - j * 0.16) * 3.4; if (s > 0) { c.beginPath(); c.arc((j - 1) * day * 0.7, y + (1 - j) * 3.4, s, 0, 7); c.fill(); } } }
+          }
+          c.lineCap = 'butt';
+        }
         if (dau) { // áo dầu: hai đoạn trong suốt ánh vàng, chừa một chỗ rách
           c.strokeStyle = 'rgba(255,214,70,0.38)'; c.lineWidth = day * 2 + 8;
           c.beginPath(); c.moveTo(0, 0); c.lineTo(0, L * (HO - 0.08)); c.moveTo(0, L * (HO + 0.08)); c.lineTo(0, L * 0.94); c.stroke();

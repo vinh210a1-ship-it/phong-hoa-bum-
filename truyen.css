@@ -158,7 +158,7 @@ html[data-tr-hop="lau"] .tr-hn-ri { filter: brightness(.25) saturate(.3); }
 html:is([data-tr-hop="L"], [data-tr-hop="mo"]) .tr-hn-ri { opacity: 0; }
 html:not([data-tr-hop="mo"]) .tr-hn-mo, html[data-tr-hop="mo"] .tr-hn-dong { display: none; }
 html:not([data-tr-buoc="giay"]) .tr-hn-giay { display: none; } /* giấy đã được lấy ra */
-html[data-tr-buoc="bien"] #trHopNhac, html[data-tr-buoc="ho"] [data-dv="den"], html[data-tr-buoc="cuaSo"] [data-dv="rem"] { animation: trSang 1.6s ease-in-out infinite; }
+html[data-tr-buoc="bien"] #trHopNhac, html[data-tr-buoc="ho"] [data-dv="den"], html:is([data-tr-buoc="cuaSo"], [data-tr-buoc="mat"], [data-tr-buoc="dua"]) [data-dv="rem"] { animation: trSang 1.6s ease-in-out infinite; }
 @keyframes trSang { 50% { filter: drop-shadow(0 0 7px #ffe08a) brightness(1.25); } }
 :is(#trHopNhac, [data-dv="den"], [data-dv="rem"]).tr-nhan { filter: drop-shadow(0 0 11px #fff0b8) brightness(1.45); animation: none !important; }
 /* Sổ câu hỏi nhiều trang */
@@ -168,3 +168,28 @@ html[data-tr-buoc="bien"] #trHopNhac, html[data-tr-buoc="ho"] [data-dv="den"], h
 .tr-trang button:focus-visible { outline: 3px solid #a8321e; outline-offset: 2px; }
 @media (max-width: 760px) { .tr-fe { width: 158px; left: -2px; } .tr-giay { padding: 26px 16px 20px; } .tr-giay p { font-size: 22px; } }
 @media (prefers-reduced-motion: reduce) { .tr-mua i { animation: none; bottom: auto; top: calc(var(--t) * 40); } html[data-tr-buoc] :is(#trHopNhac, [data-dv="den"], [data-dv="rem"]) { animation: none; } .tr-giay { animation: none; } }
+
+/* ================= PHẦN 3 ================= */
+/* trang Sách Thuốc cháy dở: mép dưới cháy lem nhem */
+.tr-chay { position: relative; width: min(440px, 100%); padding: 44px 34px 64px; text-align: center; color: #2e1a0c; transform: rotate(1.6deg); filter: drop-shadow(0 20px 34px rgba(0, 0, 0, .7)); animation: trThe .5s cubic-bezier(.2, 1.2, .4, 1); }
+.tr-chay::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(120% 60% at 20% 108%, #120904 0 34%, #5a2c0c 46%, transparent 62%), radial-gradient(90% 46% at 84% 104%, #120904 0 36%, #6a3410 50%, transparent 66%), radial-gradient(60% 24% at 74% -2%, #1a0d05 0 30%, #7a4418 48%, transparent 66%), linear-gradient(165deg, #f4e6c2, #dcc08a);
+  clip-path: polygon(0 2%, 22% 0, 48% 1%, 60% 6%, 72% 9%, 84% 4%, 100% 3%, 99% 60%, 100% 82%, 92% 88%, 84% 84%, 74% 95%, 63% 91%, 52% 99%, 41% 92%, 31% 97%, 22% 89%, 12% 94%, 4% 86%, 1% 60%); }
+.tr-chay p { margin: 0 0 8px; font: italic 700 25px/1.25 var(--f-to); } .tr-chay p:first-child { margin-bottom: 14px; font: 600 19px/1.35 var(--f-to); }
+.tr-lop[data-ai="trang"] .tr-mat { opacity: 0; }
+/* hai câu trả lời cho Bá tước */
+.tr-chon :is(.tr-tiep, .tr-qua) { display: none; } .tr-lop.tr-chon { cursor: default; }
+.tr-hai { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: min(760px, 100%); outline: none; }
+.tr-hai button { min-height: 116px; padding: 20px 22px; border: 2px solid #8a5a22; border-radius: 6px; background: linear-gradient(165deg, #fbf1d8, #e8d3a2); color: #3a2010; text-align: left; cursor: pointer; box-shadow: 0 14px 34px rgba(0, 0, 0, .55), inset 0 0 0 3px rgba(255, 252, 238, .5); transition: transform .16s, box-shadow .16s; animation: trThe .5s cubic-bezier(.2, 1.2, .4, 1) backwards; }
+.tr-hai button + button { animation-delay: .1s; } .tr-hai button:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0, 0, 0, .6), 0 0 22px rgba(255, 216, 140, .5); }
+.tr-hai button:focus-visible { outline: 3px solid #ffe08a; outline-offset: 3px; }
+.tr-hai b { display: block; font: 700 23px/1.25 var(--f-to); } .tr-hai small { display: block; margin-top: 9px; font: 500 14.5px/1.4 var(--f-chu); color: #6a4a24; }
+@media (min-width: 761px) { .tr-chon .tr-giua { align-items: start; padding-top: 12vh; } }
+/* ở Cổng Triều: Bá tước bước lại gần nói chuyện thì chỗ đứng dưới vòm cổng để trống */
+.cg-nguoi, .cg-nguoi + ellipse { transition: opacity .5s; } body:has(.tr-lop.tr-ngoai.tr-co-fe:not([hidden])) :is(.cg-nguoi, .cg-nguoi + ellipse) { opacity: 0; }
+/* đêm, thầy ngồi một mình */
+.tr-lop { transition: background-color 1.6s; } .tr-lop.tr-dem { background-color: rgba(4, 6, 20, .86); } .tr-lop.tr-dem .tr-lk { opacity: 0; } .tr-lop.tr-dem .tr-gs { filter: brightness(.62) saturate(.7) hue-rotate(-12deg); }
+/* cái kết A: Bá tước đứng gác trong phòng thầy */
+.tr-fe-phong { position: absolute; left: 63%; bottom: 17%; width: 168px; cursor: pointer; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .55)); } .tr-fe-phong[hidden] { display: none; }
+.tr-fe-phong:hover { filter: drop-shadow(0 0 10px #ffe08a); } .tr-fe-phong:focus-visible { outline: 3px solid #f0d08a; outline-offset: 2px; }
+@media (max-width: 760px) { .tr-fe-phong { left: 2px; bottom: 11%; width: 104px; } .tr-chay { padding: 36px 24px 54px; } .tr-chay p { font-size: 21px; } .tr-chay p:first-child { font-size: 17px; } .tr-hai { grid-template-columns: 1fr; gap: 12px; } .tr-hai button { min-height: 84px; padding: 14px 18px; } .tr-hai b { font-size: 20px; } }
+@media (prefers-reduced-motion: reduce) { .tr-chay, .tr-hai button { animation: none; } .tr-lop { transition: none; } html[data-tr-buoc] [data-dv="rem"] { animation: none; } }

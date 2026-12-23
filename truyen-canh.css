@@ -64,3 +64,8 @@
 @media (prefers-reduced-motion: reduce) { .mr-mua i, .cg-mua i, .cg-may, .mr-vao svg, .mr-rung .mr-hinh, .mr-phu .mr-hinh { animation: none; } .mr-mua i, .cg-mua i { bottom: auto; top: calc(var(--t) * 40); } .cg-tranh { transition: none; } }
 /* Bá tước ở xa, đứng ngược ánh trăng */
 .cg-nguoi .ferro { width: 124px; height: 157px; filter: brightness(.42) saturate(.75); }
+/* phần 3: mưa khựng lại, rồi đổi chiều rơi xuống; trời sáng dần */
+.cg-yen .cg-mua i { animation-play-state: paused; }
+.cg-xuoi .cg-mua i { animation-direction: reverse; animation-duration: calc(var(--t) * .8); transform-origin: center; background: linear-gradient(180deg, transparent, #d8f2f4 80%); }
+.cg-canh::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 3.4s; background: linear-gradient(180deg, rgba(255, 196, 120, .1), rgba(255, 206, 138, .42) 62%, rgba(255, 180, 110, .1)); mix-blend-mode: screen; } .cg-xuoi::after { opacity: 1; }
+.cg-nguoi .ferro { transition: filter 3s; } .cg-xuoi .cg-nguoi .ferro { filter: brightness(.78) saturate(.95); } .cg-ngay::after, .cg-ngay .cg-nguoi .ferro { transition: none; }

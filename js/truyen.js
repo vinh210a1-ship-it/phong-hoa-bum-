@@ -1,5 +1,5 @@
 /* PHÒNG HÓA BÙM! — LỚP CỐT TRUYỆN (nạp sau ghep-nhanh.js và truyen-canh.js, trước thu-ngau-bien.js; lời và dữ liệu ở du-lieu-9.js)
-   window.Truyen = { vao, vaoGS, su, viecLab, moChat, thuSai, soChuong, moSo, choiLai, xoa, dien, S }
+   window.Truyen = { vao, vaoGS, su, viecLab, moChat, thuSai, ganDung, soChuong, moSo, choiLai, xoa, dien, S }
    Mỗi phản diện là một chương (vinh chốt 22/12); chương chia thành nhiều phần, mỗi phần có một hoặc vài câu hỏi.
    ARC1.chuong[] = các ĐOẠN theo thứ tự: so = phần số mấy, cau = câu hỏi số mấy, buoc = các bước thuộc đoạn đó.
    S.b là mốc đã lưu; buoc() là bước đang chơi, tính từ mốc và tình trạng thật (túi đồ, món đã chế):
@@ -13,8 +13,13 @@
      giay                → mở mảnh giấy trong nắp hộp
      muc                 → chế mực nước chanh · 'ho' đã có mực, hơ mảnh giấy lên đèn bàn
      cua                 → 'cheMua' chế Thuốc Mưa Ngược · 'cuaSo' đã có, nhỏ lên cửa sổ để gặp Bá tước
-     xong2 (hết phần 2)  → 'xong2' chờ phần 3
-   Các phòng gọi vào đây: phong.js (vao, vaoGS), che-tao.js (su), gon.js (viecLab, moChat), tro-choi.js (moChat, thuSai), ngau-bien.js (soChuong).
+     xong2 (hết phần 2)  → 'gs3' trang sách cháy rơi xuống, đợi vào phòng thầy
+     lab3                → tìm kim loại mòn thay sắt (phản ứng dinh-magie)
+     ba3                 → gom ba thứ: 'kim' chưa có Kim đồng hồ chạy ngược · 'mat' sang Vịnh hứng nước mắt cười (S.da.mat)
+                           · 'che3' nấu Thuốc Hồi Âm · 'dua' có lọ trong túi, nhỏ lên cửa sổ
+     chon                → Ferro đã uống, chờ người chơi chọn (đóng trang giữa chừng thì vào lại là chọn tiếp)
+     xong3 (hết chương 1)→ S.ket = 'A' Ferro về phòng thầy · 'B' Ferro ở lại Cổng Triều
+   Các phòng gọi vào đây: phong.js (vao, vaoGS, ganDung), che-tao.js (su), gon.js (viecLab, moChat), tro-choi.js (moChat, thuSai), ngau-bien.js (soChuong).
    Không hẹn giờ, không thua, không mất đồ. Lưu ở phb:arc1. Lớp CSS tiền tố tr-. */
 window.Truyen = (() => {
   const $ = (id) => document.getElementById(id);
@@ -23,11 +28,11 @@ window.Truyen = (() => {
   const giam = matchMedia('(prefers-reduced-motion: reduce)');
   const am = (k, ...a) => { try { if (typeof AmThanh !== 'undefined' && AmThanh[k]) AmThanh[k](...a); } catch (e) { /* không có tiếng */ } };
   const cho = (ms) => new Promise((r) => setTimeout(r, ms));
-  const THUOC_CAN = 'dauPhuSuong', MOC = ['cho', 'lab', 'xuong', 'xong', 'lab2', 'mua', 'bien', 'giay', 'muc', 'cua', 'xong2'];
+  const THUOC_CAN = 'dauPhuSuong', MOC = ['cho', 'lab', 'xuong', 'xong', 'lab2', 'mua', 'bien', 'giay', 'muc', 'cua', 'xong2', 'lab3', 'ba3', 'chon', 'xong3'];
   const MANH = D.flatMap((c) => c.manhMoi), TAM = (b) => MOC.indexOf(b);
 
   /* ---------- trạng thái ---------- */
-  const moi = () => ({ v: 1, b: 'cho', bc: [], da: {}, goi: {}, xong: [], lai: false, bao: false, truoc: null });
+  const moi = () => ({ v: 1, b: 'cho', bc: [], da: {}, goi: {}, xong: [], lai: false, bao: false, truoc: null, ket: null });
   function doc() {
     let o; try { o = JSON.parse(localStorage.getItem('phb:arc1')); } catch (e) { /* hỏng thì làm mới */ }
     const s = moi(); if (!o || typeof o !== 'object') return s;
@@ -35,13 +40,15 @@ window.Truyen = (() => {
     if (Array.isArray(o.bc)) s.bc = o.bc.filter((x) => MANH.some((m) => m.id === x));
     if (Array.isArray(o.xong)) s.xong = [...new Set(o.xong.filter((n) => D.some((c) => c.so === n)))];
     for (const k of ['da', 'goi']) if (o[k] && typeof o[k] === 'object') s[k] = o[k];
-    s.lai = !!o.lai; s.bao = !!o.bao;
-    if (o.truoc && MOC.includes(o.truoc.b) && Array.isArray(o.truoc.bc)) s.truoc = { b: o.truoc.b, bc: o.truoc.bc.filter((x) => MANH.some((m) => m.id === x)) };
+    s.lai = !!o.lai; s.bao = !!o.bao; if (o.ket === 'A' || o.ket === 'B') s.ket = o.ket;
+    if (s.b === 'xong3' && !s.ket) s.b = 'chon'; // lưu hỏng: thiếu lựa chọn thì cho chọn lại
+    if (o.truoc && MOC.includes(o.truoc.b) && Array.isArray(o.truoc.bc)) s.truoc = { b: o.truoc.b, bc: o.truoc.bc.filter((x) => MANH.some((m) => m.id === x)), da: o.truoc.da && typeof o.truoc.da === 'object' ? o.truoc.da : {} };
     return s;
   }
   let S = doc();
   const luu = () => { try { localStorage.setItem('phb:arc1', JSON.stringify(S)); } catch (e) { /* bỏ qua */ } };
-  const chai = () => Phong.TUI.find((m) => m.thuoc === THUOC_CAN);
+  const lo = (id) => Phong.TUI.find((m) => m.thuoc === id), chai = () => lo(THUOC_CAN);
+  const coMon = (id) => !!window.CheTao && window.CheTao.coNL(id);
   const admin = () => !!(window.Tram && window.Tram.laAdmin());
   const du = () => S.lai || P.G.khamPha.size >= ARC1.canPU;
   // món từng chế lúc trước thì tính luôn; đang chơi lại thì phải chế lại cho đủ vị
@@ -53,10 +60,12 @@ window.Truyen = (() => {
       case 'xong': return 'gs2';
       case 'muc': return S.da.mucTangHinh ? 'ho' : 'muc';
       case 'cua': return daChe('muaNguoc') ? 'cuaSo' : 'cheMua';
+      case 'xong2': return 'gs3';
+      case 'ba3': return !coMon('r-kim') ? 'kim' : !S.da.mat ? 'mat' : lo('hoiAm') ? 'dua' : 'che3';
       default: return S.b;
     }
   }
-  const doan = (b = buoc()) => D.find((c) => c.buoc.includes(b)) || (b === 'xong2' ? D[2] : D[0]); // đoạn đang chơi
+  const doan = (b = buoc()) => D.find((c) => c.buoc.includes(b)) || (b === 'xong3' ? D[3] : D[0]); // đoạn đang chơi
   const co = (id) => S.bc.includes(id);
   const duBC = () => doan().manhMoi.every((m) => !m.pu || m.phu || co(m.id));
 
@@ -98,6 +107,7 @@ window.Truyen = (() => {
   }
   const theHTML = () => `<div class="tr-the"><i class="tr-dinh"></i><i class="tr-dinh"></i><b>${esc(ARC1.the.ten)}</b><small>${esc(ARC1.the.tuoc)}</small><p>${esc(ARC1.the.chu)}</p></div>`;
   const giayHTML = () => `<div class="tr-giay">${D[2].loiGiay.map((t) => `<p>${esc(t)}</p>`).join('')}</div>`;
+  const trangHTML = () => `<div class="tr-chay">${D[3].loiTrang.map((t) => `<p>${esc(t)}</p>`).join('')}</div>`;
   let idHoi = 0;
   // Huy chương dấu hỏi khắc đồng. day: 0 = rỗng, 1 = mới biết một nửa
   function hoiSVG(day) {
@@ -123,14 +133,21 @@ window.Truyen = (() => {
     nhac1() { hat(0); },
     nhac2() { hat(1); },
     muaNguoc() { if (!lop.classList.contains('tr-ngoai')) $('trMua').innerHTML = window.TruyenCanh.mua(giam.matches ? 14 : 60, 5); am('suiBot', 1.4); },
-    nhin() { window.TruyenCanh.cong.nhin(); }
+    roi() { am('cong'); am('giay'); },
+    nhin() { window.TruyenCanh.cong.nhin(); },
+    // cảnh Cổng Triều bản khác (3D) không có hai hàm này thì bỏ qua
+    yenMua() { const c = window.TruyenCanh.cong; if (c.yen) c.yen(); am('leng', 3); },
+    doiMua() { const c = window.TruyenCanh.cong; if (c.doi) c.doi(); MFE.ri(0); am('suiBot', 1.6); am('leng', 6); hat(1, 520); },
+    dem() { lop.classList.add('tr-dem'); }
   };
-  const TEN_AI = { gs: 'Mr. Vinh Messi', lk: 'Liko Ronaldo', fe: 'Bá tước Ferro', the: 'Tấm danh thiếp bằng sắt', giay: 'Mảnh giấy nước chanh' };
+  const TEN_AI = { gs: 'Mr. Vinh Messi', lk: 'Liko Ronaldo', fe: 'Bá tước Ferro', the: 'Tấm danh thiếp bằng sắt', giay: 'Mảnh giấy nước chanh', trang: 'Trang sách cháy dở' };
   const GIONG = { gs: 1.1, lk: 1.7, fe: 0.72 };
+  const KHI = { thieuKim: () => !coMon('r-kim') }; // câu chỉ nói khi đúng điều kiện
   // Diễn một danh sách câu. Bấm, Space, Enter: hiện hết câu rồi sang câu sau. Trả Promise khi xong.
   function dien(ds) {
     if (ban) return Promise.resolve(false);
-    ban = true; dungMat(); LuotLoi.xoa(); const C = doan();
+    ds = ds.filter((d) => !d.khi || KHI[d.khi]());
+    ban = true; dungMat(); LuotLoi.xoa(); const C = doan(); if (!dangCanh || !lop.classList.contains('tr-ngoai')) MFE.ri(S.b === 'xong3' ? 0 : 1); // hết chương thì Bá tước đã khỏi rỉ
     const truoc = document.activeElement;
     const chuEl = $('trChu'), tenEl = $('trTen'), giua = $('trGiua');
     lop.hidden = false; document.body.classList.add('tr-mo');
@@ -138,7 +155,7 @@ window.Truyen = (() => {
     return new Promise((xong) => {
       const tat = () => { clearInterval(go); dangGo = false; MGS.noi(false); MLK.noi(false); MFE.noi(false); };
       function het() {
-        tat(); lop.hidden = true; giua.innerHTML = ''; $('trMua').innerHTML = ''; document.body.classList.remove('tr-mo');
+        tat(); lop.hidden = true; giua.innerHTML = ''; $('trMua').innerHTML = ''; document.body.classList.remove('tr-mo'); lop.classList.remove('tr-dem');
         document.removeEventListener('keydown', phim, true); lop.onclick = null;
         ban = false; if (truoc && truoc.isConnected && truoc.focus) truoc.focus({ preventScroll: true });
         xong(true);
@@ -151,12 +168,13 @@ window.Truyen = (() => {
         if (GIONG[ai]) { if (!daMat) { daMat = true; lop.classList.add('tr-co-mat'); } }
         // người trong phòng cũng đổi nét mặt theo, để hết cảnh không còn cười toe
         if (ai === 'gs') { MGS.bieuCam(d.bc); Phong.GS2.bieuCam(d.bc); } if (ai === 'lk') { MLK.bieuCam(d.bc); if (window.CheTao.LK) window.CheTao.LK.bieuCam(d.bc); }
-        if (ai === 'fe') { MFE.bieuCam(d.bc); lop.classList.add('tr-co-fe'); } // Bá tước đứng chỗ của thầy
-        tenEl.textContent = ai === 'hoi' ? 'Câu hỏi ' + C.cau : TEN_AI[ai] || '';
+        if (ai === 'gs') lop.classList.remove('tr-co-fe'); if (ai === 'fe') { MFE.bieuCam(d.bc); lop.classList.add('tr-co-fe'); } // Bá tước và thầy đứng chung một chỗ, ai nói người đó hiện
+        tenEl.textContent = ai === 'hoi' ? 'Câu hỏi ' + (d.cau || C.cau) : TEN_AI[ai] || '';
         if (ai === 'the') { giua.innerHTML = theHTML(); am('cong'); }
         if (ai === 'giay') { giua.innerHTML = giayHTML(); am('giay'); }
+        if (ai === 'trang') { giua.innerHTML = trangHTML(); am('giay'); }
         if (ai === 'hoi') { giua.innerHTML = hoiSVG(0); am('leng', 5); }
-        const chu = ai === 'the' ? 'Lạnh ngắt, mép đã rỉ. Ai đó đặt nó ngay ngắn trên bàn.' : ai === 'giay' ? 'Nét chữ trẻ con, nghiêng ngả, màu nâu như vỏ bánh mì.' : ai === 'hoi' ? C.hoi : d.chu;
+        const chu = ai === 'the' ? 'Lạnh ngắt, mép đã rỉ. Ai đó đặt nó ngay ngắn trên bàn.' : ai === 'giay' ? 'Nét chữ trẻ con, nghiêng ngả, màu nâu như vỏ bánh mì.' : ai === 'trang' ? 'Mép giấy cháy sém. Chữ in, giống hệt chữ trong Sách Thuốc.' : ai === 'hoi' ? d.chu || C.hoi : d.chu;
         if (giam.matches) { chuEl.textContent = chu; return; }
         chuEl.textContent = ''; dangGo = true; let n = 0;
         if (GIONG[ai]) ({ gs: MGS, lk: MLK, fe: MFE })[ai].noi(true);
@@ -168,7 +186,7 @@ window.Truyen = (() => {
         dien.chu = chu;
       }
       const tiep = () => { if (dangGo) { tat(); chuEl.textContent = dien.chu; } else cau(); };
-      const boQua = () => { while (++i < ds.length) if (ds[i].lam === 'dung' || ds[i].lam === 'hopMo') LAM[ds[i].lam](); het(); };
+      const boQua = () => { while (++i < ds.length) if (['dung', 'hopMo', 'yenMua', 'doiMua'].includes(ds[i].lam)) LAM[ds[i].lam](); het(); };
       const phim = (e) => {
         if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === $('trTiep') ? $('trQua') : $('trTiep')).focus(); return; }
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); boQua(); return; }
@@ -180,6 +198,18 @@ window.Truyen = (() => {
       $('trTiep').focus({ preventScroll: true });
       cau();
     });
+  }
+
+  // Người chơi trả lời Bá tước. Không có câu sai, không hẹn giờ, không bỏ qua được. Trả 'A' hoặc 'B'.
+  function chon(C) {
+    ban = true; dungMat(); LuotLoi.xoa();
+    lop.hidden = false; lop.dataset.ai = 'fe'; lop.classList.add('tr-co-mat', 'tr-co-fe', 'tr-chon'); document.body.classList.add('tr-mo');
+    MFE.bieuCam('khoc'); $('trTen').textContent = TEN_AI.fe; $('trChu').textContent = C.chu;
+    $('trGiua').innerHTML = `<div class="tr-hai" role="group" aria-label="Bạn trả lời" tabindex="-1">${['A', 'B'].map((k) => `<button type="button" data-tr-chon="${k}"><b>${esc(C[k].chu)}</b><small>${esc(C[k].nho)}</small></button>`).join('')}</div>`;
+    $('trGiua').firstElementChild.focus({ preventScroll: true });
+    return new Promise((xong) => $('trGiua').querySelectorAll('[data-tr-chon]').forEach((b) => (b.onclick = (e) => {
+      e.stopPropagation(); am('giay'); $('trGiua').innerHTML = ''; lop.hidden = true; lop.classList.remove('tr-chon'); document.body.classList.remove('tr-mo'); ban = false; xong(b.dataset.trChon);
+    })));
   }
 
   /* ================= ĐỒ VẬT PHÒNG THẦY (vẽ thêm vào SVG) ================= */
@@ -227,7 +257,7 @@ window.Truyen = (() => {
     // danh thiếp sắt dựng trên bàn, chỉ hiện khi truyện đã bắt đầu
     const dt = nhom('<path d="M292 268L297 246L330 248L327 269Z" fill="#5d6269" stroke="#1a1c20" stroke-width="1.4"/><path d="M299 249L328 250.5" stroke="rgba(255,255,255,.5)"/><path d="M302 255H323M301 259.5H319" stroke="#23262b" stroke-width="1.3"/><path d="M292 268l4-15 3 4-2 5 5 1-2 5ZM327 269l1-8-5 3-3 5Z" fill="#a8461c"/>', { class: 'dv tr-dt', id: 'trDanhThiep', 'aria-label': 'Danh thiếp của Bá tước Ferro' });
     svg.insertBefore(dt, kinh);
-    bamDuoc(dt, () => dien([{ ai: 'the' }]));
+    bamDuoc(dt, () => (S.b === 'xong3' && S.ket === 'B' ? thamVinh() : dien([{ ai: 'the' }])));
     // đang rỉ thì đồng hồ có lời riêng (chạy trước lời thường của phong.js)
     DH.addEventListener('click', (e) => {
       if (S.b !== 'lab' && S.b !== 'xuong') return;
@@ -236,7 +266,7 @@ window.Truyen = (() => {
       am('cong'); Phong.noiGS(...ARC1.noiCho.dongHo);
     }, true);
     // đèn bàn và cửa sổ: đúng bước thì bấm thẳng vào cũng được, khỏi kéo
-    for (const b of ['ho', 'cuaSo']) KEO[b].dich().addEventListener('click', (e) => { if (buoc() === b) { e.stopImmediatePropagation(); KEO[b].lam(); } }, true);
+    for (const b of ['ho', 'cuaSo', 'mat', 'dua']) KEO[b].dich().addEventListener('click', (e) => { if (buoc() === b) { e.stopImmediatePropagation(); KEO[b].lam(); } }, true);
   }
 
   /* ---------- món cầm tay ở phòng thầy: kéo lên đúng chỗ, hoặc bấm thẳng vào chỗ đó ---------- */
@@ -247,7 +277,9 @@ window.Truyen = (() => {
     dung: { hinh: () => chaiHinh(THUOC_CAN), chu: 'Kéo lên đồng hồ', nhan: 'Chai Dầu Phủ Sương: phủ lên đồng hồ', cho: [396, 190], dich: () => DH, lam: () => phu() },
     bien: { hinh: () => window.TruyenCanh.bongSVG, chu: 'Kéo lên hộp nhạc', nhan: 'Miếng bông nước ngọt: lau biển tên trên hộp nhạc', cho: [396, 190], dich: () => $('trHopNhac'), lam: () => lauBien() },
     ho: { hinh: () => giaySVG, chu: 'Kéo lên đèn bàn', nhan: 'Mảnh giấy trắng: hơ lên đèn bàn', cho: [440, 250], dich: () => dv('den'), lam: () => hoGiay() },
-    cuaSo: { hinh: () => chaiHinh('muaNguoc'), chu: 'Kéo lên cửa sổ', cham: 'Chạm để nhỏ lên cửa sổ', nhan: 'Thuốc Mưa Ngược: nhỏ lên cửa sổ', cho: [220, 190], dich: () => dv('rem'), lam: () => toiCong() }
+    cuaSo: { hinh: () => chaiHinh('muaNguoc'), chu: 'Kéo lên cửa sổ', cham: 'Chạm để nhỏ lên cửa sổ', nhan: 'Thuốc Mưa Ngược: nhỏ lên cửa sổ', cho: [220, 190], dich: () => dv('rem'), lam: () => toiCong() },
+    mat: { hinh: () => chaiHinh('muaNguoc'), chu: 'Kéo lên cửa sổ', cham: 'Chạm để nhỏ lên cửa sổ', nhan: 'Thuốc Mưa Ngược: nhỏ lên cửa sổ', cho: [220, 190], dich: () => dv('rem'), lam: () => hungNuocMat() },
+    dua: { hinh: () => chaiHinh('hoiAm'), chu: 'Kéo lên cửa sổ', cham: 'Chạm để đem tới Cổng Triều', nhan: 'Thuốc Hồi Âm: đem tới Cổng Triều', cho: [220, 190], dich: () => dv('rem'), lam: () => duaHoiAm() }
   };
   const chaiEl = document.createElement('div');
   chaiEl.className = 'tr-chai'; chaiEl.hidden = true; chaiEl.setAttribute('role', 'button'); chaiEl.setAttribute('tabindex', '0');
@@ -279,7 +311,7 @@ window.Truyen = (() => {
     const C = D[0]; dangPhu = true; chaiEl.hidden = true; Phong.xoaTui(mon);
     // Lưu ngay: đóng trang giữa chừng thì không mất chai mà đồng hồ vẫn rỉ
     S.b = 'xong'; S.lai = false; if (!co('tinh')) S.bc.push('tinh');
-    if (S.truoc) { S.b = S.truoc.b; S.bc = [...new Set([...S.bc, ...S.truoc.bc])]; S.truoc = null; } // chơi lại phần 1 xong thì về chỗ đang dở ở phần sau
+    veChoCu();
     const lanDau = !S.xong.includes(C.so); if (lanDau) S.xong.push(C.so); luu();
     const t = trenSan(470, 80); am('xit', 1.1);
     if (!giam.matches) for (let i = 0; i < 16; i++) {
@@ -300,6 +332,11 @@ window.Truyen = (() => {
     dangPhu = false; GOC.dataset.tr = 'xong'; capNhat();
     if (window.CheTao) window.CheTao.su('truyen', C.so); // để chip bánh răng vẽ lại
     ketChuong(C, lanDau);
+  }
+
+  function veChoCu() { // chơi lại một phần cũ xong thì về chỗ đang dở ở phần sau
+    if (!S.truoc) return;
+    S.b = S.truoc.b; S.bc = [...new Set([...S.bc, ...S.truoc.bc])]; S.da = { ...S.da, ...S.truoc.da }; S.truoc = null;
   }
 
   /* ================= PHẦN 2 ================= */
@@ -349,20 +386,100 @@ window.Truyen = (() => {
   }
   async function toiCong() {
     if (buoc() !== 'cuaSo' || ban || dangCanh) return;
-    const C = D[2], canh = window.TruyenCanh.cong; dangCanh = true; veChai();
-    am('nuoc'); dv('rem').classList.add('tr-nhan'); await cho(giam.matches ? 100 : 700); dv('rem').classList.remove('tr-nhan');
-    document.body.classList.add('tr-mo'); canh.mo(); await cho(giam.matches ? 100 : 1400);
-    lop.classList.add('tr-ngoai'); await dien(C.cong); lop.classList.remove('tr-ngoai');
-    S.b = 'xong2'; S.lai = false; S.bc = [...new Set([...S.bc, 'ferro', 'aoXam'])];
-    const lanDau = !S.xong.includes(2); if (lanDau) S.xong.push(2); luu();
-    await canh.dong(); await dien(C.cuoi); dangCanh = false; capNhat();
+    const C = D[2]; let lanDau = false;
+    await sangVinh(async () => {
+      await dien(C.cong);
+      S.b = 'xong2'; S.lai = false; S.bc = [...new Set([...S.bc, 'ferro', 'aoXam'])]; veChoCu();
+      lanDau = !S.xong.includes(2); if (lanDau) S.xong.push(2); luu();
+    });
+    await dien(C.cuoi); dangCanh = false; capNhat();
     if (window.CheTao) window.CheTao.su('truyen', 2);
     ketChuong(C, lanDau);
+  }
+  // Mở Cổng Triều, diễn các cảnh trong lam(), rồi đóng cổng. khoi: Bá tước đã khỏi rỉ, mưa đã rơi xuống
+  async function sangVinh(lam, khoi) {
+    const canh = window.TruyenCanh.cong; dangCanh = true; veChai(); dungMat();
+    am('nuoc'); dv('rem').classList.add('tr-nhan'); await cho(giam.matches ? 100 : 700); dv('rem').classList.remove('tr-nhan');
+    document.body.classList.add('tr-mo'); canh.mo(); if (khoi && canh.doi) canh.doi(true); MFE.ri(khoi ? 0 : 1); await cho(giam.matches ? 100 : 1400);
+    lop.classList.add('tr-ngoai'); await lam(); lop.classList.remove('tr-ngoai');
+    await canh.dong();
+  }
+
+  /* ================= PHẦN 3 ================= */
+  async function batDau3() { // trang sách cháy rơi xuống
+    if (S.b !== 'xong2' || ban || dangCanh) return;
+    await dien(D[3].moDau); S.b = 'lab3'; them('trangChay'); capNhat();
+    if (!S.lai) for (const id of ['dinh-magie', 'dinh-dong']) if (P.G.khamPha.has(id)) them(id);
+    if (duBC3()) choRanh('du3', sangBa);
+  }
+  const duBC3 = () => S.b === 'lab3' && co('dinh-magie');
+  async function sangBa() {
+    if (!duBC3() || ban) return;
+    await dien(D[3].duBangChung); S.b = 'ba3'; luu(); capNhat(); kimRoi();
+  }
+  async function kimRoi() { // có cây kim rồi thì mới hỏi tới nước mắt
+    if (buoc() !== 'mat' || S.da.kim || ban || dangCanh) return;
+    S.da.kim = 1; luu(); await dien(D[3].coKim); capNhat();
+  }
+  async function hungNuocMat() {
+    if (buoc() !== 'mat' || ban || dangCanh) return;
+    await sangVinh(async () => { await dien(D[3].nuocMat); S.da.kim = S.da.mat = 1; them('giotAm'); if (window.CheTao) window.CheTao.moNL('r-nuocmatliko', 'nv'); });
+    dangCanh = false; capNhat();
+  }
+  // Nồi hỏi trước khi báo "thuốc thất bại": đủ hai món đúng, món thứ ba gần đúng thì Ferro uống thử và nhớ sai. Không mất nguyên liệu.
+  const DUNG3 = { 'x-rong': 'r-nuocmatliko', 'x-sao': 'r-kim', 'r-giay': 'r-giaidieu' };
+  function ganDung(ids) {
+    const bo = [...new Set(ids)], sai = bo.find((x) => DUNG3[x]);
+    if (S.b !== 'ba3' || ban || dangCanh || bo.length !== 3 || !sai) return false;
+    if (!Object.values(DUNG3).filter((x) => x !== DUNG3[sai]).every((x) => bo.includes(x))) return false;
+    const G = D[3].ganDung;
+    choRanh('gan', async () => {
+      if (window.Kho) window.Kho.dong();
+      await sangVinh(async () => { await dien([G.mo, ...G[sai]]); });
+      if (sai === 'r-giay') { await dien(G.thayChoi); dangCanh = false; nhat('doiGiay'); }
+      dangCanh = false; capNhat();
+    }, { kho: true });
+    return true;
+  }
+  async function duaHoiAm() {
+    const mon = lo('hoiAm'); if (buoc() !== 'dua' || !mon || ban || dangCanh) return;
+    let kq;
+    await sangVinh(async () => {
+      await dien(D[3].uong); Phong.xoaTui(mon); S.b = 'chon'; them('haiNguoi');
+      kq = await chonKet();
+    });
+    await hetChuong(kq);
+  }
+  async function chonTiep() { // đóng trang lúc đang chọn: vào lại thì Ferro vẫn đứng đợi
+    if (S.b !== 'chon' || ban || dangCanh) return;
+    let kq; await sangVinh(async () => { kq = await chonKet(); }); await hetChuong(kq);
+  }
+  async function chonKet() {
+    const k = await chon(D[3].chon); await dien(D[3]['ket' + k]);
+    S.b = 'xong3'; S.ket = k; S.lai = false; const lanDau = !S.xong.includes(3); if (lanDau) S.xong.push(3); luu();
+    if (window.CheTao) window.CheTao.moNL(D[3].qua, 'che');
+    return { k, lanDau };
+  }
+  async function hetChuong({ k, lanDau }) {
+    await dien([...D[3]['cuoi' + k], ...D[3].cuoi]); dangCanh = false; capNhat();
+    if (window.CheTao) window.CheTao.su('truyen', 3);
+    ketChuong(D[3], lanDau);
+  }
+  // sau chương 1
+  let luotTham = 0;
+  async function thamVinh() { if (ban || dangCanh) return; const ds = ARC1.thamB[luotTham++ % ARC1.thamB.length]; await sangVinh(() => dien(ds), true); dangCanh = false; capNhat(); }
+  const feEl = document.createElement('div'); feEl.className = 'tr-fe-phong'; feEl.hidden = true; feEl.setAttribute('role', 'button'); feEl.setAttribute('tabindex', '0'); feEl.setAttribute('aria-label', 'Bá tước Ferro, người gác cửa');
+  san.insertBefore(feEl, san.querySelector('.gs-khung, #gsKhung'));
+  bamDuoc(feEl, () => { if (!ban && !dangCanh) dien(ARC1.thamA[luotTham++ % ARC1.thamA.length]); });
+  function veFerro() { // cái kết A: Bá tước đứng gác trong phòng thầy
+    const hien = S.b === 'xong3' && S.ket === 'A'; if (hien && !feEl.firstChild) rieng(Ferro, feEl, { bc: 'trangTrong', ri: 0 });
+    feEl.hidden = !hien;
   }
   // Tủ hóa chất: bột gỉ của Liko có sẵn từ lúc phần 2 bắt đầu
   const moChat = (id) => id === 'fe2o3' && (S.xong.includes(2) || TAM(S.b) >= TAM('lab2') || (!!S.truoc && TAM(S.truoc.b) >= TAM('lab2')));
   // Trộn bột gỉ với thứ chưa đúng: trả câu nhắc thay câu "không có gì xảy ra"
   function thuSai(coc) {
+    if (S.b === 'lab3' && coc.includes('dinhsat') && !coc.includes('nuoc')) return 'Liko: ' + D[3].thuSai.nuoc;
     if (buoc() !== 'lab2' || !coc.includes('fe2o3') || coc.length < 2) return null;
     const L = D[1].thuSai, k = ['nacl', 'giam', 'dau', 'nuoc'].find((x) => coc.includes(x)); return 'Liko: ' + L[k || 'khac'];
   }
@@ -380,28 +497,32 @@ window.Truyen = (() => {
   const oManhMoi = (C) => C.manhMoi.map((m) => co(m.id)
     ? `<li class="tr-mm"><b>${esc(m.ten)}</b><span>${esc(m.chu)}</span></li>`
     : `<li class="tr-mm tr-an"><b>?</b><span>${m.phu ? 'Manh mối phụ, có thì càng hay' : 'Chưa tìm thấy'}</span></li>`).join('');
+  // Admin: vào thẳng đầu phần 1, 2 hoặc 3, khỏi chơi lại từ đầu
+  const nhayAdmin = () => (admin() ? `<div class="tr-hang"><small>Admin, vào thẳng:</small>${[1, 2, 3].map((n) => `<button class="nut" data-tr-nhay="${n}">Phần ${n}</button>`).join('')}</div>` : '');
+  const noiNhay = (o) => o.h.querySelectorAll('[data-tr-nhay]').forEach((b) => (b.onclick = () => { o.dong(); choiLai(+b.dataset.trNhay); }));
   // trang: xem lại câu hỏi số mấy (0..2); bỏ trống = câu đang tìm
   function moSo(trang) {
     const b = buoc();
     if (b === 'cho') {
       const con = ARC1.canPU - P.G.khamPha.size;
       const o = hop(`<h2>Sổ câu hỏi</h2><div class="tr-dau">${hoiSVG(0)}<p>Trang đầu còn trắng. Tìm thêm <b>${con}</b> phản ứng ở phòng lab, chuyện lạ sẽ tới.</p></div>
-<div class="hang-nut">${admin() ? '<button class="nut" data-tr-ngay>Admin: bắt đầu ngay</button>' : ''}<button class="tron" data-tr-dong>Đóng</button></div>`);
-      const n = o.h.querySelector('[data-tr-ngay]'); if (n) n.onclick = () => { o.dong(); choiLai(); };
+<div class="hang-nut"><button class="tron" data-tr-dong>Đóng</button></div>${nhayAdmin()}`);
+      noiNhay(o);
       return;
     }
-    const nay = D.indexOf(doan(b)), t = Number.isInteger(trang) ? Math.min(nay, Math.max(0, trang)) : nay, C = D[t];
+    const TR = b === 'xong3' ? [...D, ARC1.cauSau] : D, nay = b === 'xong3' ? D.length : D.indexOf(doan(b)), t = Number.isInteger(trang) ? Math.min(nay, Math.max(0, trang)) : nay, C = TR[t];
     const v = t === nay ? C.viec[b] : null, n = v ? Math.min(S.goi[b] || 0, v.goiY.length) : 0, gia = v && v.goiY[n] ? ARC1.giaGoiY[n] : 0;
     const viec = v ? `<div class="tr-viec"><small>Việc đang làm</small><b>${esc(v.chu)}</b>${v.goiY.slice(0, n).map((g) => `<p>${esc(g)}</p>`).join('')}
 <div class="tr-hang">${gia ? `<button class="nut" data-tr-goi ${P.G.diem < gia ? 'aria-disabled="true"' : ''}>Gợi ý ${n + 1}/${v.goiY.length} · ${gia} Điểm lab</button>` : ''}${b === 'mua' ? '<button class="nut" data-tr-mua>Vào cứu đồ sắt</button>' : Phong.phong !== v.phong ? `<button class="nut" data-tr-di>Tới ${TEN_PHONG[v.phong]}</button>` : ''}</div></div>`
-      : `<div class="tr-viec"><small>Đã biết</small><b>${esc(C.dap)}</b>${b === 'xong2' && t === nay ? '<p>Chuyện còn tiếp ở phần 3.</p>' : ''}</div>`;
-    const moDau = b === 'gs' || (b === 'gs2' && t === nay), phan = C.so, ds = D.filter((_, i) => i <= nay);
+      : `<div class="tr-viec"><small>Đã biết</small><b>${esc(C.dap)}</b></div>`;
+    const moDau = b === 'gs' || ((b === 'gs2' || b === 'gs3') && t === nay), phan = C.so, ds = TR.filter((_, i) => i <= nay);
     const laiDuoc = S.xong.includes(phan) || admin();
     const o = hop(`<h2>Sổ câu hỏi</h2><small class="tr-arc">Chương ${ARC1.so}: ${esc(ARC1.ten)} · Phần ${phan}: ${esc(C.ten)}</small>
 ${ds.length > 1 ? `<div class="tr-trang" role="group" aria-label="Các câu hỏi">${ds.map((c, i) => `<button type="button" data-tr-trang="${i}" aria-pressed="${i === t}">Câu ${c.cau}</button>`).join('')}</div>` : ''}
-<div class="tr-dau">${hoiSVG(v ? 0 : 1)}<p class="tr-cau">${moDau ? (b === 'gs' ? 'Có tiếng thầy kêu lên...' : 'Tinh... hộp nhạc lại tự kêu.') : esc(C.hoi)}</p></div>
-${viec}${moDau ? '' : `<ul class="tr-ds">${oManhMoi(C)}</ul>`}
-<div class="hang-nut">${laiDuoc ? `<button class="nut" data-tr-lai>Chơi lại phần ${phan}</button>` : ''}<button class="tron" data-tr-dong>Đóng</button></div>`);
+<div class="tr-dau">${hoiSVG(v ? 0 : 1)}<p class="tr-cau">${moDau ? (b === 'gs' ? 'Có tiếng thầy kêu lên...' : b === 'gs2' ? 'Tinh... hộp nhạc lại tự kêu.' : 'Rầm! Có thứ gì rơi trong phòng thầy.') : esc(C.hoi)}</p></div>
+${viec}${moDau || !C.manhMoi.length ? '' : `<ul class="tr-ds">${oManhMoi(C)}</ul>`}
+<div class="hang-nut">${laiDuoc ? `<button class="nut" data-tr-lai>Chơi lại phần ${phan}</button>` : ''}<button class="tron" data-tr-dong>Đóng</button></div>${nhayAdmin()}`);
+    noiNhay(o);
     o.h.querySelectorAll('[data-tr-trang]').forEach((x) => (x.onclick = () => { am('giay'); moSo(+x.dataset.trTrang); }));
     const g = o.h.querySelector('[data-tr-goi]');
     if (g) g.onclick = () => { if (P.G.diem < gia) { P.toast(`Cần ${gia} Điểm lab, bạn có ${P.G.diem}. Tìm thêm phản ứng để có điểm.`); return; } P.G.diem -= gia; P.luu(); P.capNhatSo(); S.goi[b] = n + 1; luu(); am('giay'); moSo(); };
@@ -410,13 +531,13 @@ ${viec}${moDau ? '' : `<ul class="tr-ds">${oManhMoi(C)}</ul>`}
     const l = o.h.querySelector('[data-tr-lai]'); if (l) l.onclick = () => { o.dong(); choiLai(phan); };
   }
   function ketChuong(C, lanDau) {
-    am('khamPha');
-    const o = hop(`<small class="tr-arc">Chương ${ARC1.so}: ${esc(ARC1.ten)}</small><h2>Hết phần ${C.so}</h2><div class="tr-dau">${hoiSVG(1)}<p class="tr-cau">${esc(C.hoi)}</p></div>
-<p>${esc(C.sau)}</p>
-${lanDau ? `<p class="tr-thuong"><i class="tr-rang" aria-hidden="true"></i><b>+${C.banhRang}</b> bánh răng đồng cho Tủ Ngẫu Biến</p>` : ''}
-<div class="hang-nut"><button class="nut" data-tr-so>Xem Sổ câu hỏi</button>${S.b === 'xong' ? '<button class="nut" data-tr-dong>Nghỉ một lát</button><button class="tron" data-tr-sang>Sang phần 2</button>' : '<button class="tron" data-tr-dong>Đóng</button>'}</div>`, 'tr-ket');
+    am('khamPha'); const tiep = { xong: batDau2, xong2: batDau3 }[S.b];
+    const o = hop(`<small class="tr-arc">Chương ${ARC1.so}: ${esc(ARC1.ten)}</small><h2>${C.so === 3 ? 'Hết chương 1' : `Hết phần ${C.so}`}</h2><div class="tr-dau">${hoiSVG(1)}<p class="tr-cau">${esc(C.so === 3 ? ARC1.cauSau.hoi : C.hoi)}</p></div>
+<p>${esc(C.so === 3 ? C.sau[S.ket] : C.sau)}</p>
+${lanDau ? `<p class="tr-thuong"><i class="tr-rang" aria-hidden="true"></i><b>+${C.banhRang}</b> bánh răng đồng cho Tủ Ngẫu Biến</p>${C.qua ? `<p class="tr-thuong"><b>${esc(Phong.NL[C.qua].ten)}</b> cho Xưởng bào chế</p>` : ''}` : ''}
+<div class="hang-nut"><button class="nut" data-tr-so>Xem Sổ câu hỏi</button>${tiep ? `<button class="nut" data-tr-dong>Nghỉ một lát</button><button class="tron" data-tr-sang>Sang phần ${C.so + 1}</button>` : '<button class="tron" data-tr-dong>Đóng</button>'}</div>`, 'tr-ket');
     o.h.querySelector('[data-tr-so]').onclick = () => moSo();
-    const s2 = o.h.querySelector('[data-tr-sang]'); if (s2) { s2.focus({ preventScroll: true }); s2.onclick = () => { o.dong(); choRanh('mo2', batDau2); }; }
+    const s2 = o.h.querySelector('[data-tr-sang]'); if (s2) { s2.focus({ preventScroll: true }); s2.onclick = () => { o.dong(); choRanh('mo2', tiep); }; }
   }
 
   /* ================= DẪN ĐƯỜNG ================= */
@@ -434,9 +555,9 @@ ${lanDau ? `<p class="tr-thuong"><i class="tr-rang" aria-hidden="true"></i><b>+$
     GOC.dataset.trBuoc = b;
     const C = doan(b), v = C.viec[b];
     document.querySelectorAll('.cua-phong').forEach((t) => t.classList.toggle('tr-day-ne', !!v && t.dataset.phong === v.phong && Phong.phong !== v.phong));
-    ghim.hidden = !['xuong', 'dung', 'muc', 'cheMua'].includes(b);
+    ghim.hidden = !['xuong', 'dung', 'muc', 'cheMua', 'kim', 'che3'].includes(b);
     if (v) ghim.innerHTML = `<small>Câu hỏi ${C.cau}</small><b>${esc(v.chu)}</b>`;
-    veChai();
+    veFerro(); veChai();
     if (window.Gon) window.Gon.veViec();
   }
   function nhat(id) { // nhặt một manh mối
@@ -470,7 +591,7 @@ ${lanDau ? `<p class="tr-thuong"><i class="tr-rang" aria-hidden="true"></i><b>+$
       setTimeout(() => choRanh('mo', batDau, { phong: 'gs' }), banDo ? 700 : 2500);
       return !!banDo;
     }
-    const tuMo = { gs2: batDau2, mua: chayMua, giay: moGiay }[b]; // bước tự diễn khi vào phòng
+    const tuMo = { gs2: batDau2, mua: chayMua, giay: moGiay, gs3: batDau3, chon: chonTiep, mat: !S.da.kim && kimRoi }[b]; // bước tự diễn khi vào phòng
     if (tuMo) { setTimeout(() => choRanh('mo2', tuMo, { phong: 'gs' }), 700); return true; }
     const n = ARC1.noiCho[b]; if (!n) return false;
     setTimeout(() => { if (Phong.phong === 'gs' && !ban && !dangCanh) Phong.noiGS(...n, { cho: true }); }, 350);
@@ -480,22 +601,27 @@ ${lanDau ? `<p class="tr-thuong"><i class="tr-rang" aria-hidden="true"></i><b>+$
     capNhat();
     if (p === 'lab' && S.b === 'lab' && !S.da.lab) setTimeout(() => choRanh('lab', () => { S.da.lab = 1; luu(); dien(D[0].lab); }, { phong: 'lab' }), 700);
     if (p === 'lab' && S.b === 'lab2' && !S.da.lab2 && !co('cola-gi')) setTimeout(() => choRanh('lab2', () => { S.da.lab2 = 1; luu(); dien(D[1].lab); }, { phong: 'lab' }), 700);
+    if (p === 'lab' && S.b === 'lab3' && !S.da.lab3 && !co('dinh-magie')) setTimeout(() => choRanh('lab3', () => { S.da.lab3 = 1; luu(); dien(D[3].lab); }, { phong: 'lab' }), 700);
   }
   function su(k, v) {
     if (k === 'pu') {
-      const m = MANH.find((x) => x.pu && x.id === v), kip = v === 'cola-gi' ? TAM(S.b) >= TAM('lab2') : S.b !== 'cho';
-      if (m && kip && !co(v)) choRanh('nhat-' + v, () => { nhat(v); capNhat(); if (S.b === 'lab' && duBC()) setTimeout(() => choRanh('du', sangXuong), 900); if (duBC2()) setTimeout(() => choRanh('du2', sangMua), 900); });
+      const m = MANH.find((x) => x.pu && x.id === v), tu = { 'cola-gi': 'lab2', 'dinh-magie': 'lab3', 'dinh-dong': 'lab3' }[v] || 'lab', kip = TAM(S.b) >= TAM(tu);
+      if (S.b === 'lab3' && v === 'dinh-ri') { const L = D[3].thuSai, k = P.G.coc.includes('zn') ? 'zn' : 'khac'; setTimeout(() => { if (S.b === 'lab3') P.toast('Liko: ' + L[k], 7000); }, 900); }
+      if (m && kip && !co(v)) choRanh('nhat-' + v, () => { nhat(v); capNhat(); if (S.b === 'lab' && duBC()) setTimeout(() => choRanh('du', sangXuong), 900); if (duBC2()) setTimeout(() => choRanh('du2', sangMua), 900); if (duBC3()) setTimeout(() => choRanh('du3', sangBa), 900); });
       if (S.b === 'cho' && !S.bao) setTimeout(() => { if (du() && !S.bao) choRanh('bao', () => { S.bao = true; luu(); P.toast(ARC1.goiVao, 6000); capNhat(); }); }, 50);
     } else if (k === 'che' && v === THUOC_CAN) {
       setTimeout(() => { capNhat(); if (S.b === 'xuong' && !S.da.che) choRanh('che', async () => { S.da.che = 1; luu(); await dien(D[0].cheXong); if (window.Kho) window.Kho.dong(); }, { kho: true }); }, 60);
     } else if (k === 'che' && (v === 'mucTangHinh' && buoc() === 'muc' || v === 'muaNguoc' && S.b === 'cua' && !S.da.muaNguoc)) {
       S.da[v] = 1; luu(); // ghi ngay, đóng trang giữa chừng cũng không phải chế lại
       setTimeout(() => { capNhat(); choRanh('che', async () => { await dien(v === 'muaNguoc' ? D[2].cheMuaXong : D[2].cheXong); if (window.Kho) window.Kho.dong(); }, { kho: true }); }, 60);
-    } else if (k === 'duaVinh' || k === 'duaLiko') setTimeout(capNhat, 60);
+    } else if (k === 'che' && v === 'hoiAm' && S.b === 'ba3') {
+      setTimeout(() => { capNhat(); choRanh('che', async () => { await dien(D[3].cheXong); if (window.Kho) window.Kho.dong(); }, { kho: true }); }, 60);
+    } else if (k === 'duaVinh' || k === 'duaLiko') setTimeout(() => { capNhat(); if (buoc() === 'mat' && !S.da.kim) choRanh('kim', kimRoi); }, 60);
   }
   // Thẻ "Việc đang làm" ở phòng lab (gon.js hỏi). null = để gon.js tự chọn việc.
   function viecLab() {
     if (S.b === 'lab2' && !co('cola-gi')) return { ten: 'Thứ gì ăn được rỉ sét?', so: 'Câu hỏi 2 · 0/1', pu: PHAN_UNG.find((p) => p.id === 'cola-gi'), cach: 'Bột gỉ sắt, cộng một thứ trong tủ Đồ bếp.' };
+    if (S.b === 'lab3' && !co('dinh-magie')) return { ten: 'Thứ gì chịu mòn thay sắt?', so: 'Câu hỏi 4 · 0/1', pu: PHAN_UNG.find((p) => p.id === 'dinh-magie'), cach: 'Quấn quanh cái đinh một dải kim loại, rồi thả vào nước.' };
     if (S.b !== 'lab' || duBC()) return null;
     const C = D[0];
     const con = C.manhMoi.filter((m) => m.pu && !m.phu && !co(m.id)), m = con[0];
@@ -505,9 +631,11 @@ ${lanDau ? `<p class="tr-thuong"><i class="tr-rang" aria-hidden="true"></i><b>+$
   }
   function choiLai(phan = 1) {
     const cu = S; S = moi(); S.xong = cu.xong; S.lai = true; S.bao = true;
-    if (phan === 2) { S.b = 'xong'; S.bc = cu.bc.filter((id) => D[0].manhMoi.some((m) => m.id === id)); }
-    else if (TAM(cu.b) > TAM('xong')) S.truoc = { b: cu.b, bc: cu.bc }; else S.truoc = cu.truoc;
-    luu(); capNhat(); const mo = phan === 2 ? batDau2 : batDau;
+    const het = ['cho', 'xong', 'xong2', 'xong3']; // mốc hết từng phần
+    S.b = het[phan - 1]; S.ket = cu.ket; S.bc = cu.bc.filter((id) => D.some((c) => c.so < phan && c.manhMoi.some((m) => m.id === id)));
+    if (TAM(cu.b) > TAM(het[phan])) S.truoc = { b: cu.b, bc: cu.bc, da: cu.da }; else if (cu.truoc && TAM(cu.truoc.b) > TAM(het[phan])) S.truoc = cu.truoc;
+    if (phan === 3 && window.CheTao) window.CheTao.moNL('r-giaidieu', 'che'); // nhảy cóc bằng admin thì chưa có lọ này
+    luu(); capNhat(); const mo = [batDau, batDau2, batDau3][phan - 1];
     if (Phong.phong === 'gs') choRanh('mo', mo, { phong: 'gs' }); else Phong.diToi('gs');
   }
   function xoa() { S = moi(); luu(); capNhat(); }
@@ -516,8 +644,9 @@ ${lanDau ? `<p class="tr-thuong"><i class="tr-rang" aria-hidden="true"></i><b>+$
   if (S.b === 'cho' && du() && !S.bao) setTimeout(() => su('pu', ''), 1500); // người đã chơi từ trước: báo một lần
   // mở lại trang giữa chừng: nối tiếp bước còn dở
   if (S.b === 'lab') { if (duBC()) choRanh('du', sangXuong); else if (Phong.phong === 'lab') vao('lab'); }
-  if (duBC2()) choRanh('du2', sangMua); else if (S.b === 'lab2' && Phong.phong === 'lab') vao('lab');
+  if (duBC2()) choRanh('du2', sangMua); else if (duBC3()) choRanh('du3', sangBa); else if (['lab2', 'lab3'].includes(S.b) && Phong.phong === 'lab') vao('lab');
+  if (S.b === 'xong2' && !S.da.bao3) setTimeout(() => choRanh('bao3', () => { S.da.bao3 = 1; luu(); if (S.b === 'xong2' && Phong.phong !== 'gs') P.toast('Rầm! Có thứ gì vừa rơi trong phòng thầy...', 5000); }), 1500);
   if (S.b === 'xong' && !S.da.bao2) setTimeout(() => choRanh('bao2', () => { S.da.bao2 = 1; luu(); if (S.b === 'xong' && Phong.phong !== 'gs') P.toast('Từ phòng thầy lại có tiếng "tinh"...', 5000); }), 1500);
   setTimeout(() => { P.veKe(); capNhat(); }, 0);
-  return { vao, vaoGS, su, viecLab, moChat, thuSai, soChuong: () => S.xong.length, moSo, choiLai, xoa, dien, buoc, capNhat, get S() { return S; } };
+  return { vao, vaoGS, su, viecLab, moChat, thuSai, ganDung, soChuong: () => S.xong.length, moSo, choiLai, xoa, dien, buoc, capNhat, get S() { return S; } };
 })();

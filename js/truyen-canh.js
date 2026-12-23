@@ -222,8 +222,8 @@ window.TruyenCanh = (() => {
     });
   }
 
-  /* ================= 3. CỔNG TRIỀU (tranh nền 2D) ================= */
-  let congEl = null;
+  /* ================= 3. CỔNG TRIỀU (tranh nền 2D, dùng ở phần 2 và 3) ================= */
+  let congEl = null, nguoi = null;
   function tranhCong() {
     const r = rng(1905); let sao = '', da = '', song = '';
     for (let i = 0; i < 200; i++) sao += `<circle cx="${f1(r() * 1600)}" cy="${f1(r() * 800 - 380)}" r="${f1(0.6 + r() * 1.7)}" opacity="${f1(0.25 + r() * 0.7)}"/>`;
@@ -259,11 +259,15 @@ window.TruyenCanh = (() => {
     mo() {
       if (congEl) return; congEl = document.createElement('div'); congEl.className = 'cg-canh'; congEl.setAttribute('aria-hidden', 'true');
       congEl.innerHTML = `<div class="cg-tranh">${tranhCong()}</div><div class="cg-mua">${muaNguoc(giam.matches ? 20 : 90, 21)}</div>`;
-      const F = Ferro.tao(congEl.querySelector('.cg-nguoi'), { bc: 'trangTrong' }); Ferro.tatCa.splice(Ferro.tatCa.indexOf(F), 1); // Bá tước đứng xa, ngược sáng
+      const F = Ferro.tao(congEl.querySelector('.cg-nguoi'), { bc: 'trangTrong' }); nguoi = F; Ferro.tatCa.splice(Ferro.tatCa.indexOf(F), 1); // Bá tước đứng xa, ngược sáng
       for (const [k, v] of Object.entries({ x: 738, y: 452, width: 124, height: 157 })) F.el.setAttribute(k, v);
       document.body.appendChild(congEl);
     },
     nhin() { if (congEl) congEl.classList.add('cg-gan'); },
+    yen() { if (congEl) congEl.classList.add('cg-yen'); }, // mưa khựng lại giữa trời
+    doi(ngay) { // mưa đổi chiều, rơi xuống; Bá tước khỏi rỉ. ngay: vào cảnh đã như vậy sẵn
+      if (!congEl) return; congEl.classList.remove('cg-yen'); congEl.classList.add('cg-xuoi'); if (ngay) congEl.classList.add('cg-ngay'); if (nguoi) nguoi.ri(0);
+    },
     dong() { if (!congEl) return Promise.resolve(); const e = congEl; congEl = null; e.classList.add('cg-tat'); return cho(giam.matches ? 0 : 700).then(() => e.remove()); }
   };
   return { muaRi, hoGiay, cong, mua: muaNguoc, bongSVG };

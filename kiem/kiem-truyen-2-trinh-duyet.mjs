@@ -100,7 +100,7 @@ async function hoVaCong(t, dau, cheMua) {
   const cau = await docCanh({ 1: dau && '36-thay-o-lai', 2: dau && '37-ferro', 7: dau && '38-ferro-buon', 8: dau && '39-ferro-nhin' });
   kiem(cau.length === 14 && cau.some((c) => /^Bá tước Ferro: /.test(c)), `${ten}: cảnh Cổng Triều có ${cau.length} câu`);
   await docCanh({ 4: dau && '40-den-sang' }); await p.waitForTimeout(600); if (dau) await chup('41-het-phan-2');
-  kiem(await t.buoc() === 'xong2', `${ten}: chưa hết phần 2`); kiem(!(await p.$('.cg-canh')), `${ten}: Cổng Triều chưa đóng`);
+  kiem(await t.buoc() === 'gs3', `${ten}: chưa hết phần 2`); kiem(!(await p.$('.cg-canh')), `${ten}: Cổng Triều chưa đóng`);
   return (await p.evaluate(() => NgauBien.soDu())) - nl0;
 }
 async function A(w, h) {
@@ -118,7 +118,7 @@ async function B() {
   await diHet(t, false); await sanSang(t, 'ho');
   const taiLai = async (b) => { await p.reload(); await p.click('#nVao'); await p.waitForTimeout(500); kiem(await t.buoc() === b, `tải lại trang ở bước ${b} thì thành ${await t.buoc()}`); };
   await taiLai('ho'); const them = await hoVaCong(t, false, false); kiem(them === 20, `phần 2 thưởng ${them} bánh răng, phải 20`);
-  await p.click('[data-tr-dong]'); await taiLai('xong2');
+  await p.click('[data-tr-dong]'); await taiLai('gs3');
 }
 async function D() {
   const t = await moTrang(1280, 800, luuP1({ b: 'xong2', bc: [...BC1, 'cola-gi', 'chan', 'chuL', 'baiHat', 'giay', 'ferro', 'aoXam'], xong: [1, 2] }), 'chơi lại phần 2'), { p } = t; await chuanBi(p);

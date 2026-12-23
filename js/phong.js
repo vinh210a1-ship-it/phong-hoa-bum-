@@ -343,6 +343,8 @@ const Phong = (() => {
       raVat(ct.vat);
       X.noi = []; X.khuay = 0; veNoi(); X.ban = false; return;
     }
+    // Cốt truyện: Thuốc Hồi Âm chế gần đúng thì có cảnh riêng, không tính là thuốc thất bại
+    if (!ct && window.Truyen && window.Truyen.ganDung(ids)) { AmThanh.phut(); P.toast('Gần đúng rồi! Đem cho Bá tước nếm thử xem.', 4000); X.noi = []; X.khuay = 0; veNoi(); X.ban = false; return; }
     const thuoc = ct ? ct.thuoc : 'thatBai';
     matNoi.lay(THUOC[thuoc]);
     const thieuLua = !ct && CONG_THUC.some((c) => c.can.length === bo.size && c.can.every((k) => bo.has(k)) && c.lua && !X.lua);

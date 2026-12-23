@@ -1,9 +1,11 @@
 /* PHÒNG HÓA BÙM! — DỮ LIỆU CỐT TRUYỆN, CHƯƠNG 1 "BÁ TƯỚC RỈ SÉT" (nạp ngay sau du-lieu-8.js, trước ngau-bien-loi.js)
-   Kịch bản vinh duyệt 22/12/2026. Mỗi phản diện một chương. File này có PHẦN 1 "Đồng hồ đứng lúc sáng sớm"
-   và PHẦN 2 "Cái tên dưới lớp rỉ" (hai nửa: tìm tên trên hộp nhạc, rồi đọc mảnh giấy trắng và gặp Bá tước).
+   Kịch bản vinh duyệt 22/12/2026. Mỗi phản diện một chương. File này có trọn chương 1: PHẦN 1 "Đồng hồ đứng lúc sáng sớm",
+   PHẦN 2 "Cái tên dưới lớp rỉ" (tìm tên trên hộp nhạc, rồi đọc mảnh giấy trắng và gặp Bá tước)
+   và PHẦN 3 "Mưa đổi chiều" (chế Thuốc Hồi Âm cho Bá tước nhớ lại, rồi người chơi chọn cái kết A hoặc B).
    - 3 phản ứng rỉ sét có nguồn (đinh trần, đinh nước muối, đinh phủ dầu), vào vùng bản đồ Oxi hóa – khử.
    - 1 phản ứng nước ngọt có ga tẩy gỉ (phần 2), 1 nguyên liệu chỉ có qua truyện: Giai điệu đóng lọ.
-   - 1 thuốc hư cấu bậc 2: Dầu Phủ Sương (ghép nhanh Dầu ăn + Khói bong bóng).
+   - 2 phản ứng kim loại quấn quanh đinh (phần 3): magie mòn thay sắt, đồng làm sắt rỉ nhiều hơn.
+   - 1 thuốc hư cấu bậc 2: Dầu Phủ Sương (ghép nhanh Dầu ăn + Khói bong bóng). 1 thuốc hư cấu bậc 4: Thuốc Hồi Âm (nồi, 3 nguyên liệu).
    - ARC1: lời thoại, câu hỏi, manh mối, gợi ý. Luật chạy truyện nằm ở js/truyen.js.
    Hóa học phải giữ đúng: dầu CHẶN rỉ mới, KHÔNG tẩy rỉ cũ (tẩy rỉ là việc của nước ngọt có ga ở phần 2). */
 
@@ -34,26 +36,42 @@ PHAN_UNG.push(
     pt: 'Fe₂O₃ + 2H₃PO₄ → 2FePO₄ + 3H₂O (viết gọn)',
     game: 'Gỉ đỏ sẫm dần rồi hóa đen. Quẹt một cái, lớp đen bong ra, để lộ mặt sắt sáng.',
     ngoaiDoi: 'Nước ngọt loại cola có axit photphoric. Axit này đổi gỉ sắt (sắt oxit) thành sắt(III) photphat màu đen đen, dễ cọ đi. Ngoài đời phải ngâm rồi mới cọ. Sắt sạch gỉ mà để trần thì lại gỉ, nên cần che nó lại.', nhan: 'A', nguon: ['acsCola'],
-    phongDai: 'Game làm xong trong vài giây. Gỉ thật còn ngậm nước nên phương trình ở trên là viết gọn.', goiY: 'Thứ nước nâu sủi bọt thầy uống mỗi ngày, rót lên bột đỏ của sắt cũ.' }
+    phongDai: 'Game làm xong trong vài giây. Gỉ thật còn ngậm nước nên phương trình ở trên là viết gọn.', goiY: 'Thứ nước nâu sủi bọt thầy uống mỗi ngày, rót lên bột đỏ của sắt cũ.' },
+  { id: 'dinh-magie', ten: 'Magie mòn thay', can: ['dinhsat', 'mg', 'nuoc'], fx: { k: 'dinh', kieu: 'magie' }, suCo: null, nguyHiem: 1, doan: 'khong',
+    pt: 'Mg → Mg²⁺ + 2e⁻ (magie nhường electron, sắt được giữ lại)',
+    game: 'Tua nhanh một tuần: đinh quấn dải magie vẫn sáng. Dải magie thì mòn đi từng chút.',
+    ngoaiDoi: 'Đinh quấn magie thường rỉ ít nhất. Magie nhường electron cho sắt nên bị ăn mòn trước, kể cả khi nó chỉ chạm một đoạn đinh. Cách này gọi là bảo vệ hy sinh, dùng để giữ các công trình bằng sắt.', nhan: 'A', nguon: ['rscChongRi', 'os17-6'],
+    phongDai: 'Game tua cả tuần thành vài giây. Thí nghiệm gốc của RSC đặt đinh trong gel có chất chỉ thị màu.', goiY: 'Quấn quanh cái đinh một dải kim loại sáng bóng, rồi thả vào nước.' },
+  { id: 'dinh-dong', ten: 'Đinh quấn đồng', can: ['dinhsat', 'cu', 'nuoc'], fx: { k: 'dinh', kieu: 'dong' }, suCo: null, nguyHiem: 1, doan: 'mau',
+    pt: 'Fe → Fe²⁺ + 2e⁻ (sắt nhường electron cho đồng nên rỉ nhanh hơn)',
+    game: 'Tua nhanh một tuần: đinh quấn dây đồng đỏ lòm. Dây đồng thì chẳng sao cả.',
+    ngoaiDoi: 'Đinh quấn đồng rỉ nhiều nhất trong các cái đinh đem so. Sắt hoạt động mạnh hơn đồng, nên lần này chính sắt nhường electron và bị ăn mòn nhanh hơn.', nhan: 'A', nguon: ['rscChongRi'],
+    phongDai: 'Game tua cả tuần thành vài giây.', goiY: 'Quấn quanh cái đinh một sợi kim loại màu cam đỏ, rồi thả vào nước.' }
 );
-VUNG.find((v) => v.id === 'oxh').ds.push('dinh-ri', 'dinh-muoi', 'dinh-dau');
+VUNG.find((v) => v.id === 'oxh').ds.push('dinh-ri', 'dinh-muoi', 'dinh-dau', 'dinh-magie', 'dinh-dong');
 VUNG.find((v) => v.id === 'axit').ds.push('cola-gi'); // axit ăn oxit, không đổi số oxi hóa của sắt
 
 NGUYEN_LIEU.push({ id: 'r-giaidieu', ten: 'Giai điệu đóng lọ', mau: '#e8b84a', hinh: 'lo', hiem: 4, tang: 1, mo: { truyen: 2 } }); // mở ở phần 2, dùng ở phần 3
 
 Object.assign(THUOC, {
   dauPhuSuong: { ten: 'Dầu Phủ Sương', mau: '#cfe3c0', hiem: 2, bc: 'ngacNhien', nhan: 'khongThat',
-    noi: ['Trơn quá! Tôi vừa nuốt vừa trượt. Thứ này để phủ sắt, không phải phủ thầy!', 'Giờ tôi chống được rỉ. Tiếc là tôi không làm bằng sắt.'] }
+    noi: ['Trơn quá! Tôi vừa nuốt vừa trượt. Thứ này để phủ sắt, không phải phủ thầy!', 'Giờ tôi chống được rỉ. Tiếc là tôi không làm bằng sắt.'] },
+  hoiAm: { ten: 'Thuốc Hồi Âm', mau: '#f0c878', bh: null, hiem: 4, bc: 'buon', nhan: 'khongThat',
+    noi: ['Không cần đâu em. Có những chuyện tôi nhớ rõ quá rồi.', 'Tôi nghe thấy tiếng sóng. Và tiếng tôi chạy.'] }
 });
-CONG_THUC.push({ thuoc: 'dauPhuSuong', can: ['n-dau', 'x-khoi'], lua: false });
+CONG_THUC.push({ thuoc: 'dauPhuSuong', can: ['n-dau', 'x-khoi'], lua: false }, { thuoc: 'hoiAm', can: ['r-kim', 'r-nuocmatliko', 'r-giaidieu'], lua: false });
 CAU_DO.dauPhuSuong = 'Thứ vàng óng trong chảo rán, cưỡi lên làn hơi tròn vo: phủ kín cả khe kim đồng hồ.';
+CAU_DO.hoiAm = 'Một bài hát cất trong lọ, một giọt lệ rơi lúc đang cười, một cây kim quay lùi: nghe lại điều đã quên.';
+LIKO_THUOC.hoiAm = 'Em nghe tiếng sóng... với tiếng ai chạy nhanh ơi là nhanh. Ủa, hết rồi.';
 LIKO_THUOC.dauPhuSuong = 'Tay em trơn tuột! Em cầm quân mã mà nó tự nhảy đi mất!';
 
 DO_VAT_PHONG.hopNhac = { ten: 'Hộp nhạc', noi: 'Hộp nhạc cũ thôi. Hỏng từ lâu rồi. Đừng mở, nó... kẹt.', bc: 'ngai' };
 
 /* ai: 'gs' thầy · 'lk' Liko · 'ke' lời kể · 'the' tấm danh thiếp · 'hoi' câu hỏi hiện ra
    'fe' Bá tước Ferro · 'giay' mảnh giấy nước chanh
-   lam: việc đi kèm (js/truyen.js hiểu: tichTac, dung, tinh, hopMo, nhac1, nhac2, muaNguoc, nhin) */
+   'trang' trang sách cháy dở
+   khi: chỉ nói khi đúng điều kiện (bảng KHI trong js/truyen.js)
+   lam: việc đi kèm (js/truyen.js hiểu: tichTac, dung, tinh, hopMo, nhac1, nhac2, muaNguoc, nhin, yenMua, doiMua, dem) */
 const ARC1 = {
   so: 1, // mỗi phản diện một chương; chuong[] bên dưới là các PHẦN của chương này
   ten: 'Bá tước Rỉ Sét',
@@ -255,7 +273,185 @@ const ARC1 = {
         goiY: ['Ghép nhanh, hai nguyên liệu, không cần lửa.', 'Một thứ rơi từ trên trời xuống, một thứ là nước.', 'Nước + Bụi sao băng ra Thuốc Mưa Ngược.'] },
       cuaSo: { phong: 'gs', chu: 'Nhỏ Thuốc Mưa Ngược lên cửa sổ phòng thầy.', goiY: ['Vào phòng thầy, kéo lọ thuốc lên cửa sổ. Trên điện thoại chỉ cần chạm vào lọ thuốc.'] }
     }
+  },
+  /* ---------- PHẦN 3: Thuốc Hồi Âm, rồi hai cái kết ---------- */
+  {
+    so: 3, cau: 4, ten: 'Mưa đổi chiều', buoc: ['gs3', 'lab3', 'kim', 'mat', 'che3', 'dua', 'chon'],
+    hoi: 'Làm sao giúp Ferro nhớ lại?', banhRang: 20, qua: 'g-rangtho',
+    dap: 'Nghe lại bài hát cũ, Ferro nhớ ra: đứa bé ông chờ tên là Liko.',
+    sau: { A: 'Bá tước Ferro về ở trong phòng thầy. Bấm vào ông để trò chuyện.', B: 'Bá tước Ferro ở lại bên biển. Bấm vào tấm danh thiếp trên bàn thầy để ghé thăm ông.' },
+    loiTrang: ['Muốn gọi lại điều đã quên, cần ba thứ:', 'tiếng của nó,', 'nước mắt của người được chờ,', 'và thời gian chạy ngược.'],
+    moDau: [
+      { ai: 'ke', chu: 'Rầm! Trên giá sách của thầy, một trang giấy cháy dở rơi xuống sàn.', lam: 'roi' },
+      { ai: 'lk', bc: 'ngacNhien', chu: 'Trang này rách ra từ Sách Thuốc nè! Mà cháy mất cái tên rồi.' },
+      { ai: 'trang' },
+      { ai: 'gs', bc: 'ngai', chu: 'Trang đó... tôi lỡ làm rơi vào lò. Lâu rồi.' },
+      { ai: 'lk', bc: 'vui', chu: 'Chế được thuốc này là chú Ferro nhớ lại đứa bé chú chờ đó thầy!' },
+      { ai: 'lk', bc: 'suyNghi', chu: 'Mà chú ấy đứng dưới mưa hoài. Có thứ gì chịu mòn thay cho sắt không thầy?' },
+      { ai: 'gs', bc: 'suyNghi', chu: 'Hỏi cái đinh ấy. Quấn quanh nó một dải kim loại khác, rồi thả vào nước.' },
+      { ai: 'hoi' }
+    ],
+    lab: [
+      { ai: 'lk', bc: 'suyNghi', chu: 'Đinh sắt, nước, thêm một thứ kim loại quấn quanh. Thứ nào chịu mòn thay ta?' }
+    ],
+    thuSai: { // thử với cái đinh mà chưa đúng
+      nuoc: 'Chưa có nước thì đinh đâu có rỉ mà so. Thêm nước vào anh!',
+      zn: 'Kẽm hạt không quấn quanh đinh được nên đinh vẫn rỉ. Lá kẽm quấn chặt thì mới giữ được sắt. Tìm thứ dạng dải xem anh!',
+      khac: 'Đinh vẫn rỉ. Phải có một dải kim loại sáng bóng quấn quanh nó kìa anh!'
+    },
+    duBangChung: [
+      { ai: 'lk', bc: 'ngacNhien', chu: 'Đinh sáng nguyên! Còn dải magie thì mòn đi rồi.' },
+      { ai: 'gs', bc: 'tuHao', chu: 'Magie dễ nhường electron hơn sắt, nên nó bị ăn mòn trước. Người ta gọi đó là bảo vệ hy sinh.' },
+      { ai: 'lk', bc: 'buon', chu: 'Hy sinh... Vậy là nó mòn để cái đinh khỏi mòn.' },
+      { ai: 'ke', chu: 'Liko lặng lẽ cất một dải magie vào túi.' },
+      { ai: 'lk', bc: 'suyNghi', chu: 'Giờ tới trang sách cháy. Tiếng thì có rồi, bài hát mình cất trong lọ đó!' },
+      { ai: 'gs', bc: 'ngai', chu: 'Thời gian chạy ngược thì tôi có một cây kim cũ. Mà tôi khát quá. Cho tôi uống đủ ba lọ thuốc đã.', khi: 'thieuKim' }
+    ],
+    coKim: [
+      { ai: 'lk', bc: 'ngacNhien', chu: 'Cây kim đồng hồ này quay lùi thiệt nè!' },
+      { ai: 'gs', bc: 'buon', chu: 'Còn nước mắt của người được chờ thì... tôi chịu.' },
+      { ai: 'lk', bc: 'suyNghi', chu: 'Người được chờ là ai ta? Sang Vịnh hỏi chú Ferro thử đi!' }
+    ],
+    nuocMat: [
+      { ai: 'ke', chu: 'Mưa vẫn rơi ngược. Bá tước vẫn đứng đúng chỗ cũ.', lam: 'muaNguoc' },
+      { ai: 'fe', bc: 'trangTrong', chu: 'Lại là các ngươi. Ta vừa thăng chức. Nay ta kiêm Đại sứ của Sóng Vỗ Bên Phải.', lam: 'nhin' },
+      { ai: 'lk', bc: 'nghiNgo', chu: 'Ai thăng chức cho chú vậy?' },
+      { ai: 'fe', bc: 'tuHao', chu: 'Ta. Buổi lễ rất long trọng. Ta đọc diễn văn, ta cảm động, rồi ta vỗ tay.' },
+      { ai: 'lk', bc: 'buon', chu: 'Chú ơi, em cần nước mắt của người được chú chờ. Người đó giờ ở đâu hả chú?' },
+      { ai: 'fe', bc: 'buon', chu: 'Nếu biết, ta đã chẳng đứng đây.' },
+      { ai: 'fe', bc: 'choDoi', chu: 'Đừng buồn theo ta. Để ta kể chuyện này. Có một con cua tới xin làm lính gác.' },
+      { ai: 'fe', bc: 'trangTrong', chu: 'Ta duyệt binh. Ta hô: tiến lên! Nó đi ngang.' },
+      { ai: 'fe', bc: 'nghiNgo', chu: 'Ta phạt nó tội cãi lệnh. Hôm sau nó dẫn cả họ tới xin lỗi. Cả họ đi ngang.' },
+      { ai: 'lk', bc: 'cuoiLon', chu: 'Ha ha ha! Thôi chú ơi! Em cười chảy cả nước mắt rồi nè!' },
+      { ai: 'ke', chu: 'Một giọt rơi xuống bàn tay sắt của Ferro. Chỗ đó tự nhiên hết rỉ.', lam: 'tinh' },
+      { ai: 'fe', bc: 'ngoNgang', chu: '...Lạ thật. Giọt này ấm.' },
+      { ai: 'ke', chu: 'Bạn hứng được một lọ Nước mắt cười của Liko.' }
+    ],
+    // chế gần đúng: Ferro nhớ sai, mỗi lần sai cho thêm một gợi ý. Khóa = món đang thay cho món đúng
+    ganDung: {
+      mo: { ai: 'ke', chu: 'Lọ thuốc này gần đúng thôi. Bạn đem tới Cổng Triều, và Ferro uống thử một ngụm.', lam: 'muaNguoc' },
+      'x-rong': [
+        { ai: 'fe', bc: 'vui', chu: 'Ta nhớ rồi! Một con rồng con hay ngồi trên vai ta...' },
+        { ai: 'fe', bc: 'nghiNgo', chu: '...Không. Rồng không biết hát.' },
+        { ai: 'lk', bc: 'suyNghi', chu: 'Sai nước mắt rồi. Trang sách ghi là của người được chờ cơ.' }
+      ],
+      'x-sao': [
+        { ai: 'fe', bc: 'vui', chu: 'Ta nhớ rồi! Hôm qua ta đứng đây.' },
+        { ai: 'fe', bc: 'choDoi', chu: 'Hôm kia cũng thế. Hôm kìa nữa.' },
+        { ai: 'lk', bc: 'suyNghi', chu: 'Chú chỉ nhớ được mấy hôm nay thôi. Phải có thứ làm thời gian chạy ngược.' }
+      ],
+      'r-giay': [
+        { ai: 'fe', bc: 'ngoNgang', chu: 'Đôi giày này... Người đi đôi giày này đã bế một đứa bé chạy qua cổng.' },
+        { ai: 'fe', bc: 'buon', chu: 'Hắn chạy rất nhanh. Hắn không ngoảnh lại.' },
+        { ai: 'lk', bc: 'nghiNgo', chu: 'Giày đá bóng hả chú? Phòng thầy cũng có một đôi y vậy.' }
+      ],
+      thayChoi: [
+        { ai: 'gs', bc: 'ngai', chu: 'Giày nào? Tôi có cả trăm đôi giày. Đôi nào cũng chạy nhanh.' }
+      ]
+    },
+    cheXong: [
+      { ai: 'lk', bc: 'ngacNhien', chu: 'Áp tai vào lọ là nghe được tiếng sóng luôn!' },
+      { ai: 'gs', bc: 'buon', chu: 'Đem cho ông ấy đi. Đừng để ông ấy chờ thêm nữa.' }
+    ],
+    uong: [
+      { ai: 'ke', chu: 'Ferro mở nút lọ. Bài hát bay ra trước, thuốc theo sau.', lam: 'nhac1' },
+      { ai: 'fe', bc: 'choDoi', chu: 'Bài này... Ta giữ nó lâu lắm rồi.', lam: 'nhin' },
+      { ai: 'ke', chu: 'Mưa quanh cổng khựng lại giữa trời.', lam: 'yenMua' },
+      { ai: 'fe', bc: 'ngoNgang', chu: 'Nó má bụ bẫm. Nó mặc áo số 7. Nó hay ngân bài này mỗi khi sợ tối.' },
+      { ai: 'lk', bc: 'ngacNhien', chu: 'Ơ, em cũng mặc áo số 7 nè chú!' },
+      { ai: 'fe', bc: 'buon', chu: 'Đêm đó trời sáng rực. Có hai người đàn ông chạy qua cổng. Một người bế nó.' },
+      { ai: 'fe', bc: 'nghiNgo', chu: 'Người kia đứng lại nhìn ngọn lửa, rồi không đi nữa.' },
+      { ai: 'lk', bc: 'buon', chu: 'Bạn đó may ghê, có người chờ. Còn em thì chẳng nhớ gì hồi nhỏ hết.' },
+      { ai: 'ke', chu: 'Ferro cúi xuống, ghé sát tai bạn, nói rất khẽ.' },
+      { ai: 'fe', bc: 'khoc', chu: 'Đứa bé đó tên là Liko. Nó đang đứng kia. Mà nó không nhớ ta.' }
+    ],
+    chon: {
+      chu: 'Ta nên nói cho nó biết, hay thôi?',
+      A: { chu: 'Nói đi chú. Chú không cần chờ nữa.', nho: 'Liko sẽ biết. Ferro rời cổng.' },
+      B: { chu: 'Khoan nói. Nó vẫn ổn, chú yên tâm.', nho: 'Liko chưa biết. Ferro ở lại bên biển.' }
+    },
+    ketA: [
+      { ai: 'fe', bc: 'khoc', chu: 'Liko. Ta là người cháu bảo đứng đây.' },
+      { ai: 'lk', bc: 'ngacNhien', chu: 'Dạ? Em... bảo chú đứng đây hả?' },
+      { ai: 'lk', bc: 'khoc', chu: 'Em không nhớ chú. Em xin lỗi chú.' },
+      { ai: 'fe', bc: 'vui', chu: 'Không sao. Ta nhớ phần của cả hai. Cháu lớn rồi.' },
+      { ai: 'lk', bc: 'buon', chu: 'Vậy mình làm quen lại từ đầu được không? Em là Liko, áo số 7.' },
+      { ai: 'fe', bc: 'trangTrong', chu: 'Ta là Ferro. Chỉ Ferro thôi.' },
+      { ai: 'ke', chu: 'Liko lấy dải magie trong túi ra, buộc lên cổ tay ông.' },
+      { ai: 'lk', bc: 'vui', chu: 'Cái này mòn thay chú. Khi nào hết, em thay dải mới.' },
+      { ai: 'fe', bc: 'ngoNgang', chu: 'Cháu từng hứa, sẽ về trước khi mưa đổi chiều...' },
+      { ai: 'ke', chu: 'Mưa đổi chiều. Lần đầu tiên, nó rơi xuống.', lam: 'doiMua' },
+      { ai: 'lk', bc: 'cuoiLon', chu: 'Vậy là em về kịp nha chú!' }
+    ],
+    ketB: [
+      { ai: 'fe', bc: 'choDoi', chu: 'Nó vẫn ổn... Ngươi chắc chứ?' },
+      { ai: 'ke', chu: 'Bạn gật đầu.' },
+      { ai: 'fe', bc: 'vui', chu: 'Vậy thì tốt. Chờ một người vẫn ổn thì chẳng có gì phải buồn.' },
+      { ai: 'lk', bc: 'nghiNgo', chu: 'Hai người nói gì mà bí mật vậy?' },
+      { ai: 'fe', bc: 'trangTrong', chu: 'Việc của người gác cổng. Cháu có muốn nghe nốt bài hát không?' },
+      { ai: 'ke', chu: 'Liko ngồi xuống tảng đá bên trái. Hai người ngân cùng nhau, không lệch một nốt.', lam: 'nhac2' },
+      { ai: 'lk', bc: 'vui', chu: 'Em cho chú dải magie nè. Đeo vào tay, nó mòn thay chú.' },
+      { ai: 'fe', bc: 'khoc', chu: 'Từng có một đứa bé hứa với ta, sẽ về trước khi mưa đổi chiều.' },
+      { ai: 'ke', chu: 'Mưa đổi chiều. Lần đầu tiên, nó rơi xuống.', lam: 'doiMua' },
+      { ai: 'lk', bc: 'ngacNhien', chu: 'Vậy bạn đó có về kịp không chú?' },
+      { ai: 'fe', bc: 'vui', chu: 'Kịp. Vừa kịp.' }
+    ],
+    cuoiA: [
+      { ai: 'lk', bc: 'vui', chu: 'Thầy ơi, chú Ferro về ở với mình nha! Phòng mình khô, chú đỡ rỉ hơn.' },
+      { ai: 'gs', bc: 'soHai', chu: 'Chào... chào Bá tước.' },
+      { ai: 'fe', bc: 'nghiNgo', chu: 'Đôi giày kia... Ta thấy ở đâu rồi.' },
+      { ai: 'gs', bc: 'ngai', chu: 'Giày mới mua! À, ngài cầm giúp tôi cái áo khoác. Ngài đứng đẹp lắm.' },
+      { ai: 'ke', chu: 'Đêm. Bá tước ngủ đứng, tay vẫn cầm áo của thầy. Thầy ngồi một mình trước cái đồng hồ.', lam: 'dem' }
+    ],
+    cuoiB: [
+      { ai: 'lk', bc: 'vui', chu: 'Thầy ơi, chú Ferro hết buồn rồi! Chú ấy lại xin lỗi thầy vụ cái đồng hồ.' },
+      { ai: 'gs', bc: 'ngai', chu: 'Ông ấy... có nhắc gì tới tôi không?' },
+      { ai: 'lk', bc: 'nghiNgo', chu: 'Không ạ. Sao phải nhắc tới thầy?' },
+      { ai: 'lk', bc: 'suyNghi', chu: 'Mai mốt em sang nghe chú hát nữa nha. Em không biết vì sao, mà em thích lắm.' },
+      { ai: 'ke', chu: 'Đêm. Liko ngủ rồi. Thầy ngồi một mình trước cái đồng hồ.', lam: 'dem' }
+    ],
+    cuoi: [ // chung cho cả hai cái kết
+      { ai: 'gs', bc: 'buon', chu: 'Tôi biết, Ferro. Tôi biết từ đầu.' },
+      { ai: 'gs', bc: 'khoc', chu: 'Tôi xin lỗi vì đã không quay lại.' },
+      { ai: 'ke', chu: 'Tích... tắc... tích...', lam: 'tichTac' },
+      { ai: 'hoi', cau: 5, chu: 'Đêm xảy ra tiếng BÙM, thầy đã làm gì?' }
+    ],
+    manhMoi: [
+      { id: 'trangChay', ten: 'Trang sách cháy dở', chu: 'Ba thứ: tiếng của điều đã quên, nước mắt của người được chờ, thời gian chạy ngược.' },
+      { id: 'dinh-magie', pu: true, ten: 'Magie mòn thay', chu: 'Có kim loại chịu mòn thay để sắt khỏi rỉ.' },
+      { id: 'dinh-dong', pu: true, phu: true, ten: 'Đinh quấn đồng', chu: 'Quấn nhầm bạn thì sắt lại rỉ nhiều hơn.' },
+      { id: 'giotAm', ten: 'Giọt nước mắt ấm', chu: 'Nước mắt của Liko rơi trúng đâu, rỉ tan tới đó. Vậy người được chờ là...' },
+      { id: 'doiGiay', phu: true, ten: 'Đôi giày chạy rất nhanh', chu: 'Người bế đứa bé qua cổng đi giày đá bóng. Thầy đã ở Vịnh đêm đó?' },
+      { id: 'haiNguoi', ten: 'Hai người đàn ông', chu: 'Một người bế Liko chạy. Người kia đứng lại nhìn ngọn lửa, rồi không đi nữa.' }
+    ],
+    viec: {
+      gs3: { phong: 'gs', chu: 'Có thứ gì vừa rơi khỏi giá sách của thầy.', goiY: [] },
+      lab3: { phong: 'lab', chu: 'Tìm kim loại chịu mòn thay cho sắt.',
+        goiY: ['Cần ba thứ: cái đinh, nước, và một dải kim loại quấn quanh đinh.', 'Dải kim loại đó nằm trong tủ Kim loại, màu sáng bóng.', 'Đinh sắt + Dải magie + Nước. Không cần lửa.'] },
+      kim: { phong: 'gs', chu: 'Mời thầy uống đủ 3 lọ thuốc để đổi lấy cây kim quay ngược.',
+        goiY: ['Lọ thuốc nào cũng được, chế ở Xưởng.', 'Vào phòng thầy, bấm "Đưa thầy" trên lọ thuốc trong túi đồ.'] },
+      mat: { phong: 'gs', chu: 'Sang Cổng Triều hỏi: người được chờ là ai?', goiY: ['Vào phòng thầy, kéo lọ Thuốc Mưa Ngược lên cửa sổ. Trên điện thoại chỉ cần chạm vào lọ thuốc.'] },
+      che3: { phong: 'xuong', chu: 'Chế thứ thuốc trên trang sách cháy dở.',
+        goiY: ['Nấu bằng nồi, ba nguyên liệu, không cần lửa. Đọc lại trang sách trong manh mối.', 'Tiếng của điều đã quên là Giai điệu đóng lọ. Thời gian chạy ngược là Kim đồng hồ chạy ngược.', 'Thêm Nước mắt cười của Liko. Khuấy 3 vòng rồi múc ra chai.'] },
+      dua: { phong: 'gs', chu: 'Đem Thuốc Hồi Âm tới Cổng Triều.', goiY: ['Vào phòng thầy, kéo lọ thuốc lên cửa sổ. Trên điện thoại chỉ cần chạm vào lọ thuốc.'] },
+      chon: { phong: 'gs', chu: 'Ferro đang chờ câu trả lời của bạn.', goiY: [] }
+    }
   }],
+  // trang cuối trong Sổ câu hỏi khi xong chương 1: câu hỏi mở sang chương sau
+  cauSau: { so: 3, cau: 5, ten: 'Mưa đổi chiều', hoi: 'Đêm xảy ra tiếng BÙM, thầy đã làm gì?', dap: 'Chưa ai biết. Chuyện còn tiếp ở chương 2.', manhMoi: [], viec: {} },
+  // sau cái kết A: bấm vào Bá tước trong phòng thầy · sau cái kết B: bấm danh thiếp để sang Vịnh thăm ông
+  thamA: [
+    [{ ai: 'fe', bc: 'trangTrong', chu: 'Dừng lại! Muốn vào phải lau chân. ...Cháu thì khỏi, Liko.' }, { ai: 'lk', bc: 'cuoiLon', chu: 'Em lau rồi mà chú!' }],
+    [{ ai: 'fe', bc: 'nghiNgo', chu: 'Con cá vàng kia nhìn ta từ sáng tới giờ. Ta nghi nó muốn thăng chức.' }],
+    [{ ai: 'fe', bc: 'vui', chu: 'Ở đây có tiếng tích tắc suốt ngày. Lạ thật. Ta hết ghét nó rồi.' }],
+    [{ ai: 'fe', bc: 'tuHao', chu: 'Dải magie mòn thêm một chút. Ta thì không. Cháu ta quấn đấy.' }],
+    [{ ai: 'gs', bc: 'tuHao', chu: 'Giá treo áo đứng thẳng nhất tôi từng có!' }, { ai: 'fe', bc: 'gian', chu: 'Ta nghe thấy đấy.' }]
+  ],
+  thamB: [
+    [{ ai: 'fe', bc: 'vui', chu: 'Hôm nay biển lặng. Con cua đã biết đi thẳng. Được ba bước.' }, { ai: 'lk', bc: 'cuoiLon', chu: 'Ba bước là giỏi lắm rồi!' }],
+    [{ ai: 'fe', bc: 'trangTrong', chu: 'Ta vẫn gác cổng. Nhưng giờ ta gác cho vui.' }, { ai: 'lk', bc: 'vui', chu: 'Chú hát lại bài đó đi! Em ngân nửa sau cho.', lam: 'nhac1' }],
+    [{ ai: 'lk', bc: 'suyNghi', chu: 'Chú ơi, sao lần nào em về chú cũng nhìn theo lâu vậy?' }, { ai: 'fe', bc: 'vui', chu: 'Để nhớ mặt. Ta từng quên một lần rồi.' }]
+  ],
   giaGoiY: [10, 15, 20],
   noiCho: { // câu thầy nói khi người chơi ghé phòng giữa chừng
     lab: ['Tôi canh cái đồng hồ cho. Nó có chạy đi đâu được nữa đâu.', 'ngai'],
@@ -267,6 +463,11 @@ const ARC1 = {
     ho: ['Đèn bàn nóng đấy, cẩn thận tay. Và cẩn thận... cả tờ giấy nữa.', 'ngai'],
     cheMua: ['Lâu rồi tôi không nhìn mưa. Mưa ở đây toàn rơi xuống.', 'buon'],
     cuaSo: ['Lọ thuốc đó... nhỏ lên cửa sổ là tới. Tôi biết. À không, tôi đoán.', 'ngai'],
+    lab3: ['Trang sách đó tôi không đọc đâu. Tôi... thuộc rồi.', 'ngai'],
+    kim: ['Khát quá. Có lọ thuốc nào cho tôi uống không? Đủ ba lọ là tôi lục ngăn kéo cho.', 'ngai'],
+    mat: ['Lọ Mưa Ngược vẫn còn. Em nhỏ lên cửa sổ đi. Tôi ở lại trông phòng.', 'buon'],
+    che3: ['Ba thứ đó mà gặp nhau thì... Em khuấy nhẹ tay thôi nhé.', 'buon'],
+    dua: ['Đem cho ông ấy đi. Tôi đợi ở đây.', 'buon'],
     hopMo: ['Nghe đủ rồi, đậy lại đi. Mà thôi... thêm một lát cũng được.', 'buon'],
     dongHo: ['Đừng gõ vào kính! Rỉ rơi vào cà phê của tôi bây giờ.', 'soHai']
   }
