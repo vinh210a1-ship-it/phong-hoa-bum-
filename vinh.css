@@ -852,3 +852,10 @@ body:has(#manThe:not([hidden])) .bang-bao {
     top: 3%;
   }
 }
+
+/* Buồng kính che kín xưởng. Đóng hộp thoại thì hiệu ứng của xưởng chạy tiếp. */
+body:has(> #vBay[open]) .app *,
+body:has(> #vBay[open]) .app *::before,
+body:has(> #vBay[open]) .app *::after {
+  animation-play-state: paused !important;
+}
