@@ -4,6 +4,7 @@
    Cũng ở đây: Hộp Máy trong phòng thầy (mở trang hop_may.html trong một khung, tự bóc tách các chi tiết). */
 (() => {
   const $ = (id) => document.getElementById(id);
+  const api = window.Kho = { timLab: null };
 
   /* ---------- hình tủ gỗ ---------- */
   function hinhTu() {
@@ -49,10 +50,10 @@ ${canh(16)}${canh(72)}
   /* ---------- lớp toàn màn hình ---------- */
   const cacLop = {};
   let dangMo = null;
-  function taoLop(id, tieu, phu, nodes) {
+  function taoLop(id, tieu, phu, nodes, o = {}) {
     const el = document.createElement('div'); el.className = 'kho'; el.id = id; el.hidden = true;
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', tieu);
-    el.innerHTML = `<div class="kho-khung"><header class="kho-dau"><div class="kho-bang"><b>${tieu}</b><small>${phu}</small></div><button class="nut kho-xong" type="button">Xong ✓</button></header><div class="kho-than"></div></div>`;
+    el.innerHTML = `<div class="kho-khung"><header class="kho-dau"><div class="kho-bang"><b>${tieu}</b><small>${phu}</small></div>${o.tim ? oTim(o.tim) : ''}<button class="nut kho-xong" type="button">Xong ✓</button></header><div class="kho-than"></div></div>`;
     const than = el.querySelector('.kho-than'); nodes.forEach((n) => n && than.appendChild(n));
     document.body.appendChild(el);
     el.addEventListener('click', (e) => { if (e.target === el) dong(); });
@@ -60,7 +61,7 @@ ${canh(16)}${canh(72)}
     cacLop[id] = el; return el;
   }
   function mo(id) {
-    const el = cacLop[id]; if (!el) return; dong(true); el.hidden = false; dangMo = id; capNhatCoc();
+    const el = cacLop[id]; if (!el) return; dong(true); el.hidden = false; dangMo = id; capNhatCoc(); xoaTim(el);
     document.body.classList.add('kho-mo');
     const tab = el.querySelector('.tab [aria-selected="true"]'); if (tab) tab.scrollIntoView({ block: 'nearest' });
     document.querySelectorAll('.nut-tu.goi-y').forEach((x) => x.classList.remove('goi-y'));
@@ -70,13 +71,43 @@ ${canh(16)}${canh(72)}
     if (!dangMo) return; cacLop[dangMo].hidden = true; dangMo = null;
     if (!nhe) document.body.classList.remove('kho-mo');
   }
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dangMo && $('manGram').hidden !== false) dong(); });
+  document.addEventListener('keydown', (e) => {
+    if (!dangMo || $('manGram').hidden === false) return;
+    if (e.key === 'Escape') return dong();
+    // đang mở tủ mà gõ chữ (chưa đứng ở ô nào) thì chữ đi thẳng vào ô tìm
+    const o = cacLop[dangMo].querySelector('.kt-o'), dang = document.activeElement;
+    if (o && e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey && !(dang && /^(INPUT|TEXTAREA|SELECT)$/.test(dang.tagName))) o.focus();
+  });
   // dòng "Trong cốc" cập nhật theo cốc
   function capNhatCoc() {
     const el = cacLop.khoLab; if (!el) return;
     const chu = [...$('cocBar').querySelectorAll('button.the-coc')].map((b) => b.textContent.replace('✎', '').trim()).join('  ·  ');
     el.querySelector('.kho-bang small').textContent = chu ? 'Trong cốc: ' + chu : 'Cốc đang trống. Bấm một chất để cho vào cốc.';
   }
+
+  /* ---------- ô tìm nhanh (kính lúp) ---------- */
+  // So chữ không dấu, không phân biệt hoa thường: gõ "dong" vẫn ra "Đồng", gõ "nacl" ra NaCl.
+  const boDau = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim();
+  const KINH_LUP = '<svg class="kt-lup" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.2" cy="10.2" r="6.4"/><path d="M15 15l5.6 5.6"/><path d="M7.2 8.4a3.6 3.6 0 0 1 2.4-2" class="kt-loe"/></svg>';
+  function oTim(goiY) {
+    return `<label class="kt-khung" title="Tìm nhanh: gõ tên hoặc công thức, không cần dấu. Enter = lấy món đầu tiên.">${KINH_LUP}<input class="kt-o" type="search" placeholder="${goiY}" aria-label="${goiY}" autocomplete="off" spellcheck="false" enterkeyhint="search"><button class="kt-xoa" type="button" aria-label="Xóa chữ tìm" hidden>×</button></label>`;
+  }
+  // gắn ô tìm của một tủ: loc(k) lọc theo chữ k (đã bỏ dấu, rỗng = hiện hết), dau() trả món đầu tiên đang hiện
+  function ganTim(el, loc, dau) {
+    const o = el.querySelector('.kt-o'), x = el.querySelector('.kt-xoa');
+    const chay = () => { const k = boDau(o.value); x.hidden = !k; el.classList.toggle('kt-dang', !!k); loc(k); };
+    o.addEventListener('input', chay);
+    o.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && o.value) { e.stopPropagation(); o.value = ''; chay(); }
+      if (e.key === 'Enter') { e.preventDefault(); const b = dau(); if (b) { o.blur(); b.click(); } }
+    });
+    x.onclick = () => { o.value = ''; chay(); o.focus(); };
+    el._tim = { o, chay };
+  }
+  function xoaTim(el) { if (el._tim && el._tim.o.value) { el._tim.o.value = ''; el._tim.chay(); } }
+  // dòng báo "không thấy" đặt cạnh danh sách (không nằm trong danh sách nên vẽ lại danh sách không xóa mất)
+  function dongTrong(sau) { const p = document.createElement('p'); p.className = 'kt-trong'; p.hidden = true; sau.after(p); return p; }
+  const baoTrong = (p, k, co) => { p.hidden = !k || co; if (!p.hidden) p.textContent = `Không thấy món nào khớp "${k}". Thử gõ ngắn hơn, hoặc món đó chưa mở.`; };
 
   function nutTu(cha, ten, loai) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'nut-tu ' + loai; b.title = ten + ': bấm để mở'; b.setAttribute('aria-label', ten);
@@ -85,7 +116,19 @@ ${canh(16)}${canh(72)}
 
   /* ---------- lab ---------- */
   const keLab = document.querySelector('#phong-lab > .ke');
-  const lopLab = taoLop('khoLab', 'Tủ hóa chất', 'Cốc đang trống. Bấm một chất để cho vào cốc.', [keLab]);
+  const lopLab = taoLop('khoLab', 'Tủ hóa chất', 'Cốc đang trống. Bấm một chất để cho vào cốc.', [keLab], { tim: 'Tìm chất…' });
+  {
+    // Kệ lab chia ngăn (tab): khi có chữ, veKe() của tro-choi.js hỏi Kho.timLab và vẽ chất khớp ở MỌI ngăn.
+    const chat = $('chat'), trong = dongTrong(chat);
+    let k = '';
+    const gon = (t) => boDau(t).replace(/\s+/g, ''); // bỏ cả dấu cách: "na oh" vẫn ra NaOH
+    const timLab = (c) => [c.ten, c.ct, c.id].some((t) => gon(t).includes(gon(k)));
+    const loc = (kk) => { k = kk; api.timLab = k ? timLab : null; window.__phb.veKe(); };
+    ganTim(lopLab, loc, () => chat.querySelector('.lo:not(.khoa)'));
+    new MutationObserver(() => baoTrong(trong, k, !!chat.querySelector('.lo'))).observe(chat, { childList: true });
+    // bấm một ngăn khi đang tìm thì thôi tìm, về ngăn đó như cũ
+    $('tab').addEventListener('click', () => { if (k) { lopLab._tim.o.value = ''; lopLab.classList.remove('kt-dang'); lopLab.querySelector('.kt-xoa').hidden = true; k = ''; api.timLab = null; } }, true);
+  }
   const nutLab = nutTu($('san'), 'Tủ hóa chất', 'tu-lab');
   nutLab.id = 'nTuKho';
   nutLab.onclick = () => mo('khoLab');
@@ -93,8 +136,26 @@ ${canh(16)}${canh(72)}
 
   /* ---------- xưởng ---------- */
   const duoiX = document.querySelector('#phong-xuong .xuong-duoi');
-  taoLop('khoXuong', 'Tủ nguyên liệu', 'Bấm nguyên liệu để cho vào nồi. Thuốc pha xong nằm ở Túi đồ bên dưới.', [...duoiX.children]);
+  const lopX = taoLop('khoXuong', 'Tủ nguyên liệu', 'Bấm nguyên liệu để cho vào nồi. Thuốc pha xong nằm ở Túi đồ bên dưới.', [...duoiX.children], { tim: 'Tìm nguyên liệu…' });
   duoiX.remove();
+  {
+    // Xưởng vẽ sẵn mọi nguyên liệu đã mở: chỉ ẩn món không khớp, ẩn luôn tiêu đề nhóm trống.
+    const xNL = $('xNL'), trong = dongTrong(xNL);
+    let k = '';
+    const ten = (b) => { const n = typeof NGUYEN_LIEU !== 'undefined' && NGUYEN_LIEU.find((m) => m.id === b.dataset.nl); return n ? [n.ten, n.id] : [b.textContent]; };
+    const ap = () => {
+      let co = 0, h = null, hCo = 0;
+      const xongNhom = () => { if (h) h.classList.toggle('kt-an', !!k && !hCo); };
+      [...xNL.children].forEach((c) => {
+        if (c.matches('h3.nhom-nl')) { xongNhom(); h = c; hCo = 0; return; }
+        if (c.matches('.nl')) { const hien = !k || ten(c).some((t) => boDau(t).includes(k)); c.classList.toggle('kt-an', !hien); if (hien) { co++; hCo++; } return; }
+        c.classList.toggle('kt-an', !!k); // dòng "còn n món chưa mở"
+      });
+      xongNhom(); baoTrong(trong, k, co > 0);
+    };
+    ganTim(lopX, (kk) => { k = kk; ap(); }, () => xNL.querySelector('.nl:not(.kt-an)'));
+    new MutationObserver(() => { if (k) ap(); }).observe(xNL, { childList: true }); // tủ vẽ lại (mở món mới) vẫn giữ kết quả tìm
+  }
   const nutX = nutTu($('sanXuong'), 'Tủ nguyên liệu', 'tu-xuong');
   nutX.id = 'nTuKhoX';
   nutX.onclick = () => mo('khoXuong');
@@ -182,5 +243,5 @@ ${canh(16)}${canh(72)}
   nutHM.onclick = () => moHopMay();
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lopHM && !lopHM.hidden) dongHopMay(); });
 
-  window.Kho = { mo, dong, moHopMay, dongHopMay, dangMo: () => dangMo };
+  Object.assign(api, { mo, dong, moHopMay, dongHopMay, dangMo: () => dangMo });
 })();
