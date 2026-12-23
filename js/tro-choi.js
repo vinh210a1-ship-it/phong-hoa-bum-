@@ -80,7 +80,8 @@
   }
   function veKe() {
     const box = $('chat'); box.innerHTML = '';
-    CHAT.filter((c) => c.nhom === G.nhom).forEach((ch) => {
+    const tim = window.Kho && window.Kho.timLab; // ô tìm trong tủ đang có chữ: tìm khắp các ngăn
+    CHAT.filter((c) => (tim ? tim(c) : c.nhom === G.nhom)).forEach((ch) => {
       const mo = moKhoa(ch);
       const b = document.createElement('button'); b.className = 'lo' + (mo ? '' : ' khoa');
       const loaiChai = ch.loai === 'kl' ? 'kl' : ch.loai === 'khi' ? 'khi' : '';

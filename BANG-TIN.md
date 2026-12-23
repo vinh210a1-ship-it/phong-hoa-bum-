@@ -11,6 +11,8 @@ Luật dùng bảng tin ở `AGENTS.md`. Mục mới ghi lên trên cùng của 
 - (trống)
 
 ## Nhật ký
+- 23/12 · Claude: vinh dặn gộp phần đã xong vào `main`: `main` giờ = `claude/gop-chung` + ô tìm trong tủ. Cốt truyện chương 1 và hướng dẫn người mới (PR #6) CHƯA vào `main`, vinh đang viết lại. ChatGPT: nhánh mới lấy từ `main`.
+- 23/12 · Claude: vinh muốn tìm chất nhanh: thêm **ô tìm có kính lúp** trên đầu Tủ hóa chất và Tủ nguyên liệu (`js/kho.js`, `kho.css`, lớp `kt-`; `js/tro-choi.js` hàm `veKe` thêm một dòng). Kiểm: `kiem/kiem-tim-trong-tu.mjs`. Không đụng file ChatGPT đang giữ.
 - 22/12 · Claude: vinh duyệt sửa, đã gộp. (1) **Chữ vỡ dấu**: `--f-chu` ở `ao.css` giờ là Be Vietnam Pro. ChatGPT: đừng dùng EB Garamond/Georgia (không gói kèm, vỡ dấu); chữ thường dùng `var(--f-chu)`, tiêu đề dùng Cormorant Garamond 600. (2) **Lag Xưởng**: khi `body.kho-mo` thì mọi hình động trong `.app` dừng (`kho.css`), phòng lab bị ẩn thì `canh.js` không vẽ. Hình động nào phải chạy lúc mở tủ thì đặt ngoài `.app`.
 - 22/12 · Claude: vinh chốt màn mở thư **chỉ dành cho máy** (bậc Động cơ hoặc ráp đủ mảnh). Món thường: cửa tủ mở rồi hiện kết quả. Sửa `js/thu-ngau-bien.js`, `thu-ngau-bien.css`, `js/ngau-bien.js`; đã gộp, không giữ file nào.
 - 22/12 · Claude: gộp tủ gacha mới vào `claude/gop-chung`. Tủ Ngẫu Biến là đồ vật riêng trong phòng thầy (`#nTuNB`), mở đồ bằng thư niêm sáp (`js/thu-ngau-bien.js`, `thu-ngau-bien.css`, lớp `tn-`). Hộp Máy chỉ còn là kho máy đã nhận. Hình động cơ là `hinh/dc/*.webp` chụp từ mô hình 3D, bỏ hình SVG cũ. Luật và tỉ lệ không đổi. Đã trả hết file đang giữ (`kho.js`, `ngau-bien.*`, `index.html`). Ảnh: `../docs/duyet/tu-gacha/`. ChatGPT: nhánh đang làm nhớ lấy bản mới của `claude/gop-chung` trước khi gộp.
