@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mặt Trăng Bạc</title>
+<link rel="stylesheet" href="../phong-chu.css">
+<link rel="stylesheet" href="trang.css">
+</head>
+<body>
+<div id="khung"></div>
+<div id="anh" aria-hidden="true"></div>
+<div class="vien"></div>
+<header><small>KHẢO SÁT　/　05</small><h1>Mặt Trăng Bạc</h1></header>
+<div class="tren">
+	<div class="nhom" id="cheDo" role="group" aria-label="Ánh sáng">
+		<button data-che-do="binhMinh" aria-pressed="true" aria-label="Bình minh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M6.5 14.5a5.5 5.5 0 0 1 11 0M12 3v3M4.6 7.1l1.9 1.9M19.4 7.1l-1.9 1.9"/></svg><span>Bình minh</span></button>
+		<button data-che-do="ngay" aria-pressed="false" aria-label="Ban ngày"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg><span>Ban ngày</span></button>
+		<button data-che-do="dem" aria-pressed="false" aria-label="Đêm Trái Đất"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M4 9.5c3 .6 4.2-1.4 6.6-1 2.6.5 1.2 3.2 3.4 4 1.8.6 3.8-.4 6.3.6M8 19.4c-.4-2 .8-3.6 2.8-3.4 1.9.2 2.6 1.9 2 4.3"/></svg><span>Đêm Trái Đất</span></button>
+	</div>
+	<div class="nhom"><button id="nVe" type="button" aria-label="Trở lại phòng"><span>Trở lại</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 16.5 16.5 7.5M9 7.5h7.5V15"/></svg></button></div>
+</div>
+<div class="nhom" id="dieu">
+	<button id="nBay" aria-label="Tự bay một vòng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2c2.9 2.3 4.3 5.4 4.3 8.8L14.6 16H9.4l-1.7-4c0-3.4 1.4-6.5 4.3-8.8zM7.9 11.4 5 14.6v3.1l3.9-1.6M16.1 11.4l2.9 3.2v3.1l-3.9-1.6M10.6 19h2.8"/><circle cx="12" cy="10" r="1.6"/></svg><span>Tự bay</span></button>
+	<button id="nTieng" aria-label="Tiếng động" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.7v4.6h3.4L12 18.4V5.6L7.4 9.7H4z"/><path class="song" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg><span>Tiếng</span></button>
+	<button id="nChatLuong" aria-label="Chất lượng hình"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20 8v8l-8 4.5L4 16V8l8-4.5zM4 8l8 4.5L20 8M12 12.5v8"/></svg><span>Vừa</span></button>
+	<button id="nToan" aria-label="Toàn màn hình" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Toàn màn hình</span></button>
+	<button id="nAnh" aria-label="Để ảnh cho nhẹ" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="m4 16.5 4.6-4.4 3.6 3.3 3.2-2.7 4.8 4"/><circle cx="9" cy="9" r="1.2"/></svg><span>Để ảnh cho nhẹ</span></button>
+</div>
+<div id="chinh"><p id="loi" aria-live="polite"></p><button id="nChinh" type="button" disabled>Thả dây đồng</button><button id="n3D" class="phu" type="button" hidden>Xem cảnh 3D</button></div>
+<div id="man" role="status"><p id="ttTai">Đang mở cảnh…</p><div id="ray"><div id="thanhTai"></div></div><button id="nChoiAnh" class="phu" type="button">Chơi bằng ảnh</button></div>
+<div id="nhan" role="status"><img src="../hinh/nl/r-muoitrang.png" alt="" width="44" height="44"><span><small id="nhanNho"></small>Muối mặt trăng</span></div>
+<div id="goc"><div id="fps"></div><div id="card"></div><span class="meo">Kéo để xoay · cuộn để lại gần</span></div>
+<section id="chanDoan" hidden aria-live="polite"><h3>Tự chẩn đoán</h3><pre></pre><button id="nDongChan" type="button">Đóng</button></section>
+<script src="vo.js"></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+/* Trang Mặt Trăng Bạc (chạy trong khung do js/mat-trang.js mở). Trạng thái ở body: dang-mo (đang dựng 3D) · co-3d · bang-anh (chơi bằng ảnh) · dang-bay (đang tự bay) · so (admin: hiện khung/giây) */
+:root{color-scheme:dark;--dong:#d8ad62;--kinh:rgba(14,18,22,.62);--chu:#f3ead8;--mo:#c9bba0;--le:30px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0d10;color:var(--chu);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden}
+#khung,#khung canvas,#anh,#anh img{position:fixed;inset:0;width:100%;height:100%;display:block}
+#khung canvas{touch-action:none;cursor:grab}
+#khung canvas:active{cursor:grabbing}
+#anh{transition:opacity 1.4s ease;pointer-events:none}
+#anh img{object-fit:cover;opacity:0;transition:opacity .9s ease}
+#anh img.hien{opacity:1}
+.co-3d #anh{opacity:0}
+.vien{position:fixed;inset:10px;border:1px solid rgba(216,173,98,.45);border-radius:22px;pointer-events:none;box-shadow:inset 0 0 0 4px rgba(10,10,10,.25),inset 0 0 0 5px rgba(216,173,98,.18)}
+header{position:fixed;left:var(--le);top:26px;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+header::before{content:"";position:absolute;z-index:-1;inset:-46px -110px -52px -90px;background:radial-gradient(closest-side,rgba(8,9,26,.66),rgba(8,9,26,.42) 45%,transparent)}
+header small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.12em;color:#f0d79c}
+header h1{margin:2px 0 0;font:600 clamp(30px,4.4vw,48px)/1.05 "Cormorant Garamond",Georgia,serif}
+.tren{position:fixed;right:var(--le);top:28px;display:flex;align-items:center;gap:10px}
+.nhom{display:flex;gap:6px;padding:5px;border-radius:999px;background:var(--kinh);border:1px solid rgba(216,173,98,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#dieu{position:fixed;left:var(--le);bottom:28px}
+.nhom,header,#chinh,#goc{transition:opacity .5s ease}
+.nhom svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nhom button{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+button{font:500 14px/1 "Be Vietnam Pro",system-ui,sans-serif;color:var(--chu);background:transparent;border:0;border-radius:999px;padding:0 16px;min-height:40px;cursor:pointer}
+button:hover{background:rgba(216,173,98,.14)}
+button[aria-pressed=true]{background:linear-gradient(#e9c983,#c99a4c);color:#21170b}
+button:disabled{cursor:default}
+button:focus-visible{outline:2px solid var(--dong);outline-offset:2px}
+button.phu{pointer-events:auto;background:var(--kinh);border:1px solid rgba(216,173,98,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button[hidden],.nhom button[hidden]{display:none}
+#goc{position:fixed;right:var(--le);bottom:30px;text-align:right;font-size:12.5px;color:var(--mo);text-shadow:0 1px 8px rgba(0,0,0,.7);pointer-events:none}
+#goc::before{content:"";position:absolute;z-index:-1;inset:-30px -60px -40px -70px;background:radial-gradient(closest-side,rgba(8,9,26,.62),rgba(8,9,26,.38) 50%,transparent)}
+#fps,#card{display:none}
+.so #fps{display:block;font:600 15px "Be Vietnam Pro",sans-serif;color:var(--chu)}
+.so #card{display:block;font-size:11px;opacity:.75;margin:2px 0 3px}
+#chanDoan{position:fixed;left:50%;top:110px;transform:translateX(-50%);z-index:6;width:min(640px,92vw);padding:14px 18px;border-radius:14px;background:rgba(14,12,10,.92);border:1px solid rgba(216,173,98,.6);font-size:13px}
+body:not(.so) #chanDoan{display:none}
+#chanDoan h3{margin:0 0 6px;font:600 16px "Be Vietnam Pro",sans-serif;color:#e8be6e}
+#chanDoan pre{margin:0;white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Consolas,monospace}
+#chanDoan button{position:absolute;right:12px;top:10px;border:1px solid rgba(216,173,98,.5);border-radius:8px;min-height:0;padding:6px 10px}
+#chinh,#man{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;width:min(600px,calc(100vw - 32px));pointer-events:none;z-index:2}
+#loi{margin:0;padding:9px 18px;border-radius:14px;background:var(--kinh);border:1px solid rgba(216,173,98,.32);font-size:14.5px;line-height:1.5;text-align:center;text-wrap:balance;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .35s ease}
+#loi:empty{opacity:0;transition:none}
+#loi sub{font-size:.72em;line-height:0}
+#nChinh{pointer-events:auto;font:600 17px/1 "Be Vietnam Pro",system-ui,sans-serif;min-height:54px;padding:0 34px;color:#21170b;background:linear-gradient(#f0d394,#c99a4c 62%,#b5853a);border:1px solid #6d4e22;box-shadow:0 0 0 3px rgba(20,16,10,.55),0 0 0 4px rgba(216,173,98,.75),0 10px 30px rgba(0,0,0,.45);transition:filter .2s ease,opacity .3s ease}
+#nChinh:hover:not(:disabled){filter:brightness(1.08)}
+#nChinh:active:not(:disabled){transform:translateY(1px)}
+#nChinh:disabled{color:var(--mo);background:rgba(20,18,16,.72);border-color:rgba(216,173,98,.3);box-shadow:0 0 0 1px rgba(216,173,98,.2)}
+#man{padding:14px 22px 16px;width:min(420px,calc(100vw - 40px));border-radius:22px;background:rgba(10,12,22,.74);border:1px solid rgba(216,173,98,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#ttTai{margin:0;font-size:14.5px;text-align:center}
+#ray{width:100%;height:3px;border-radius:2px;background:rgba(216,173,98,.18);overflow:hidden}
+#thanhTai{height:100%;width:0;background:var(--dong);transition:width .3s}
+#nhan{position:fixed;left:50%;top:17%;transform:translate(-50%,-8px);display:flex;align-items:center;gap:14px;padding:10px 26px 10px 18px;border-radius:999px;background:rgba(14,14,22,.84);border:1px solid rgba(236,203,132,.7);font:600 19px/1.25 "Be Vietnam Pro",sans-serif;color:#ffe9bd;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .4s ease,transform .5s ease;z-index:3}
+#nhan.hien{opacity:1;transform:translate(-50%,0)}
+#nhan small{display:block;font-size:12.5px;font-weight:400;color:var(--mo)}
+#nhan img{image-rendering:pixelated}
+/* mỗi lúc chỉ để lại những thứ đang dùng được */
+body:not(.co-3d) :is(#cheDo,#dieu,#goc),body:not(.dang-mo) #man,.dang-mo #chinh{display:none}
+.dang-bay :is(#chinh,#cheDo,header){opacity:0;pointer-events:none}
+.dang-bay :is(#nTieng,#nChatLuong,#nAnh){display:none}
+@media(max-width:1440px){ /* màn hình hẹp: bỏ bớt chữ để cụm nút trái không chạm nút chính ở giữa */
+	#dieu :is(#nTieng,#nToan,#nAnh) span{display:none}
+	#nTieng,#nToan,#nAnh{padding:0 11px}
+}
+@media(max-width:900px){
+	:root{--le:20px}
+	.vien{inset:6px;border-radius:18px}
+	header{top:18px;max-width:64%}
+	.tren{right:16px;top:18px;flex-direction:column-reverse;align-items:flex-end}
+	#cheDo,#dieu{flex-direction:column;border-radius:26px}
+	#cheDo button,#dieu button{width:44px;height:44px;min-height:44px;padding:0;justify-content:center}
+	:is(#cheDo,#dieu) button span{display:none}
+	#dieu{top:248px;right:16px;left:auto;bottom:auto}
+	#goc .meo{display:none}
+	#goc{right:auto;left:20px;top:84px;bottom:auto;text-align:left}
+	#chinh,#man{bottom:24px}
+	#loi{font-size:14px;padding:8px 14px}
+}
+@media(max-width:900px) and (max-height:700px){ /* điện thoại thấp */
+	#cheDo button,#dieu button{width:40px;height:40px;min-height:40px}
+	#dieu{top:232px}
+}
+@media(max-height:480px){ /* điện thoại xoay ngang */
+	:root{--le:20px}
+	header{left:22px;top:14px;max-width:50%}
+	header h1{font-size:27px}
+	.tren{top:14px;flex-direction:row}
+	#cheDo,#dieu{flex-direction:row;border-radius:999px;gap:2px;padding:4px}
+	#cheDo button,#dieu button{width:42px;height:42px;min-height:42px;padding:0;justify-content:center}
+	:is(#cheDo,#dieu) button span{display:none}
+	#dieu{top:auto;left:20px;right:auto;bottom:14px}
+	#goc .meo{display:none}
+	#chinh{bottom:14px;gap:8px;width:calc(100vw - 420px)}
+	#loi{font-size:13px;line-height:1.4;padding:6px 14px}
+	#nChinh{min-height:44px;font-size:15px;padding:0 24px;white-space:nowrap}
+	#n3D{position:fixed;right:20px;bottom:0;white-space:nowrap}
+	#nhan{top:12%;font-size:16px;padding:8px 18px 8px 14px}
+}
+@media(max-width:350px){ #nVe span{display:none} #nVe{padding:0 11px} }
+@media(prefers-reduced-motion:reduce){#anh,#anh img,#nhan{transition:none}}
