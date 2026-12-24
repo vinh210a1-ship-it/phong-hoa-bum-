@@ -21,6 +21,7 @@ window.PHIM_TAY = {};
     { anh: '1-2', giay: 5, may: [[0, 0.5, 0.35, 1.2], [6, 0.5, 0.75, 1.06]], moc: [[0.2, 'tieng', 'giay', 0.5], [1.1, 'tieng', 'giay', 0.6], [2.2, 'tieng', 'giay', 0.5]], loi: [fe('Trả lại cho ta.', 1)] },
     { anh: '1-3', giay: 6, may: [[0, 0.5, 0.45, 1.05], [7, 0.5, 0.42, 1.2]], moc: [[0, 'nhac', 'katabasis', 0.16, 0.6], [0.2, 'mua', 'len', 0.45, 0.8], [1.1, 'not', 0, 0, 5, 430, 0.75, 3]], loi: [fe('Bài đó.', 3.9)] },
     { anh: '1-4', giay: 4.6, may: [[0, 0.5, 0.5, 1], [4.6, 0.52, 0.5, 1.35]], mua: 'len', muaTo: 1.2, muaMau: 'ri', muaSau: 1, moc: [[0, 'nhac', 'katabasis', 1, 2.5], [0, 'tieng', 'gio', 0.8], [1.6, 'tieng', 'gio', 1], [1.2, 'rung', 5, 3.4]] },
+    { anh: '1-4b', giay: 2.8, may: [[0, 0.5, 0.45, 1.04], [2.8, 0.5, 0.42, 1.2]], mua: 'len', muaTo: 1.2, muaMau: 'ri', moc: [[0, 'tieng', 'gio', 0.9], [0, 'rung', 5, 2.8]] }, // bão gầm sát mặt mà thầy tỉnh bơ
     { anh: '1-5', can: ['bung-0', 'bung-1', 'bung-2', 'bung-3', 'bung-4', 'bung-den'], tay: { x: 800, y: 509, trai: 713, tren: 93, rong: 627 }, lam: 'bungTay' },
     { anh: '1-6', nv: { d: 1.1, tho: 0.003, nhip: 1.2, di: [230, 0, 0.2, 4.2, 8, 0.62] }, mat: [801, 153, 91, 42, [2.3, 5.7, 7.9]], noi: [829, 217, 42, 21], giay: 9, may: [[0, 0.46, 0.5, 1.14], [4.4, 0.55, 0.44, 1.05], [9, 0.55, 0.36, 1.3]], mua: 'dung', muaTo: 0.7, muaMau: 'nuoc', muaSau: 0.05, moc: [[0.4, 'tieng', 'giot', 0.35], [6.5, 'nhac', 'origami', 0.5, 3]], loi: [gs('Ướt hết sách tôi mượn thư viện rồi.', 2.6)] },
     { anh: '1-7', giay: 7.5, may: [[0, 0.62, 0.42, 1.25], [7.5, 0.5, 0.45, 1.04]], moc: [[0, 'tieng', 'vut', 0.7], [0.45, 'tieng', 'ket2', 0.8], [0.45, 'rung', 16, 0.5]], loi: [gs('Tay nghề được đấy.', 2), gs('Uống nước không?', 0, { nghi: 500 })] },
@@ -219,7 +220,7 @@ window.PHIM_TAY = {};
     for (const n of ['pointerup', 'pointercancel']) nut.addEventListener(n, () => { if (!keo || het) return; const di = keo.di; keo = null; nut.classList.remove('cam'); if (di && Math.hypot(x - c.x, y - c.y) < c.r * 1.25) gan(); else { x = c.x; y = 742; nut.classList.add('ve'); dat(); } });
     nut.addEventListener('click', (e) => { e.stopPropagation(); if (e.detail === 0) gan(); }); const giup = nutGiup(st, 'Gắn giúp tôi', 10, gan);
     k.c.moiKhung = (_, __, dt) => { rung -= dt; if (rung <= 0 && !het) { rung = 1.5 + Math.random(); a.VIEC.rung(st, k, 9, 0.5); if (T) T.tieng('nut', { to: 0.5 }); } }; // cổng vẫn đang nứt cho tới khi gắn xong
-    nhac(st, 'Kéo huân chương lên chỗ trống giữa bản lề.'); await xong; giup.remove(); k.c.moiKhung = null; nhac(st, ''); if (T) { T.tatNhac(0); T.mua(0, 0.05); T.tieng('trong', { to: 1 }); } a.VIEC.rung(st, k, 14, 0.5); a.VIEC.loe(st, k, '#fff4d8', 0.9, 0.5); o.querySelector('.ph-dich').remove(); await st.doi(2.6);
+    nhac(st, 'Kéo huân chương lên chỗ trống giữa bản lề.'); await xong; giup.remove(); k.c.moiKhung = null; nhac(st, ''); if (T) { T.tatNhac(0); T.mua(0, 0.05); T.tieng('trong', { to: 1 }); } a.VIEC.rung(st, k, 14, 0.5); a.VIEC.loe(st, k, '#fff4d8', 0.9, 0.5); a.VIEC.song(st, k, c.x / a.W, c.y / a.H, 0.8, 1, '#ffe7b0'); o.querySelector('.ph-dich').remove(); await st.doi(2.6);
   };
 
   /* ================= HÌNH CUỐI CHƯƠNG ================= hai cái ly, và một chiếc lá rơi nửa chừng thì dừng lại */

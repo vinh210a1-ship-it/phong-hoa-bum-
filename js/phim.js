@@ -7,7 +7,7 @@
    }
    Kịch bản quay của từng phim nằm ở phim-du-lieu.js (PHIM_CANH). Tranh ở phim/*.webp, cỡ chuẩn 1600 × 900, mọi tọa độ trong kịch bản quay tính theo cỡ đó.
    Mỗi cảnh quay:
-     anh    tên tranh · lop: các lớp cắt rời đặt trên tranh [{anh, x, y, w, d, tho, nhip, tat, di}], tat = giây lớp đó biến mất, di = [lệch lúc đầu, lệch lúc cuối, giây đi, giây dừng, nhún mấy điểm ảnh, giây mỗi bước]: nhân vật bước ngang, d = gần hay xa (1 = dính vào tranh, lớn hơn = gần máy quay, trôi nhanh hơn), tho = biên độ thở (0.004 = nhô lên xuống bốn phần nghìn)
+     anh    tên tranh · lop: các lớp cắt rời đặt trên tranh [{anh, x, y, w, d, tho, nhip, tat, di, lao}], tat = giây lớp đó biến mất, di = [lệch lúc đầu, lệch lúc cuối, giây đi, giây dừng, nhún mấy điểm ảnh, giây mỗi bước]: nhân vật bước ngang; lao = [lệch ngang, lệch dọc, giây bắt đầu, giây tới nơi, run mấy điểm ảnh]: lao tới mỗi lúc một nhanh rồi khựng lại, run là bị chặn mà vẫn đang ghì; d = gần hay xa (1 = dính vào tranh, lớn hơn = gần máy quay, trôi nhanh hơn), tho = biên độ thở (0.004 = nhô lên xuống bốn phần nghìn)
      nv     true hoặc {d, tho, nhip, goc}: nhân vật cắt rời khỏi nền, là file <anh>-nv.webp cùng cỡ, đặt đúng chỗ cũ; <anh>.webp khi đó chỉ còn nền
      mat    [x, y, rộng, cao, [giây chớp...]]: mí mắt khép, file <anh>-mat.webp gồm hai ô chồng dọc (khép nửa, khép hẳn). Mỗi mục là giây bắt đầu chớp, hoặc [giây, nhắm bao lâu]
      mieng  [x, y, rộng, cao, ai]: miệng khép, file <anh>-mieng.webp. Che lên miệng đang mở trong tranh; người đó (ai, thường là 'lk') nói thì miệng mấp máy
@@ -16,7 +16,7 @@
      may    đường máy quay [[giây, x, y, phóng]], x và y là điểm muốn nhìn vào, 0–1. Màn dọc của điện thoại chỉ thấy một phần bề ngang nên máy luôn bám theo điểm đó
      giay   dài tối thiểu; còn lời chưa nói hết thì cảnh tự dài ra
      loi    [{ai, chu, o, nghi}]: o = giây bắt đầu câu, nghi = nghỉ thêm sau câu trước (ms)
-     moc    [[giây, tên việc, ...tham số]]: tiếng, nhac, tatNhac, im, rung, loe, mua, phim... xem VIEC bên dưới
+     moc    [[giây, tên việc, ...tham số]]: tiếng, nhac, tatNhac, im, rung, loe, mua, song (sóng xung kích)... xem VIEC bên dưới
      le     [[x, y đầu, y cuối, cỡ, giây trễ]...]: giọt nước lăn xuống (nước mắt của Bá tước)
      bien   [y chân trời, y mép dưới]: mặt biển lấp lánh, nằm giữa nền và lớp nhân vật nên chỉ dùng cho cảnh có nv
      den    đốm sáng thở trên tranh [{x, y, r, mau, nhip}] · mua 'len' | 'dung' | 'xuong' | '' (muaMau 'ri' | 'nuoc' | 'nau' | 'den') · vao 'cat' | 'mo' | 'den' cách nối với cảnh trước
@@ -96,6 +96,7 @@ window.Phim = (() => {
     for (const o of k.lop) { // lớp gần thì trôi ngược hướng máy nhiều hơn lớp xa
       const d = (o.d || 1) - 1, gx = (0.5 - x) * d * W, gy = (0.5 - y) * d * H * 0.6, tho = o.tho && !giam.matches ? 1 + Math.sin(k.t * (o.nhip || 1.5) + k.pha) * o.tho : 1, zz = 1 + (z - 1) * d; let bx = 0, by = 0;
       if (o.di) { const [tu, toi, t0, t1, nhun = 7, buoc = 0.6] = o.di, q = giam.matches ? 1 : kep((k.t - t0) / (t1 - t0), 0, 1); bx = tu + (toi - tu) * (1 - (1 - q) ** 1.35); if (q > 0 && q < 1) by = -Math.abs(Math.sin((k.t - t0) / buoc * Math.PI)) * nhun * Math.min(1, (1 - q) * 6); }
+      if (o.lao) { const [xa, cao, t0, t1, run = 0] = o.lao, q = giam.matches ? 1 : kep((k.t - t0) / (t1 - t0), 0, 1), v = 1 - q ** 2.4; bx += xa * v; by += cao * v; if (q === 1 && run && !giam.matches) { const e = run * (0.35 + 0.65 * Math.exp((t1 - k.t) * 2.2)); bx += (Math.random() - 0.5) * e; by += (Math.random() - 0.5) * e; } }
       o.el.style.transform = `translate(${(gx + bx).toFixed(1)}px, ${(gy + by).toFixed(1)}px) scale(${zz.toFixed(4)}, ${(zz * tho).toFixed(4)})`;
       if (o.tat !== undefined) o.el.style.visibility = k.t < o.tat ? '' : 'hidden';
     }
@@ -133,20 +134,26 @@ window.Phim = (() => {
     lop(st, k, ten) { k.el.classList.add(ten); },
     boLop(st, k, ten) { k.el.classList.remove(ten); },
     vay(st, k, x, y, so = 14) { for (let i = 0; i < so; i++) st.hat.push(vayRi(k, x, y)); },
-    bui(st, k, x, y, so, mau) { for (let i = 0; i < so; i++) st.hat.push({ kieu: 'bui', k, x: (x + (Math.random() - 0.5) * 0.3) * W, y: (y + (Math.random() - 0.5) * 0.3) * H, vx: (Math.random() - 0.5) * 20, vy: -14 - Math.random() * 26, r: 1.5 + Math.random() * 3, t: 2 + Math.random() * 2.5, mau: mau || '#ffd28a' }); }
+    bui(st, k, x, y, so, mau) { for (let i = 0; i < so; i++) st.hat.push({ kieu: 'bui', k, x: (x + (Math.random() - 0.5) * 0.3) * W, y: (y + (Math.random() - 0.5) * 0.3) * H, vx: (Math.random() - 0.5) * 20, vy: -14 - Math.random() * 26, r: 1.5 + Math.random() * 3, t: 2 + Math.random() * 2.5, mau: mau || '#ffd28a' }); },
+    // Sóng xung kích: ba vòng nối nhau lan ra từ một điểm, det < 1 = vòng nhìn nghiêng. Giọt nước đang đứng yên giữa trời bị hất nhẹ rồi về chỗ
+    song(st, k, x, y, to = 1, det = 1, mau = '#dff4ff') { if (giam.matches) return; for (let i = 0; i < 3; i++) st.hat.push({ kieu: 'song', k, x: x * W, y: y * H, vx: 0, vy: 0, t: 0.75 + i * 0.1, dai: 0.75, to: to * (1 - i * 0.22), det, mau }); st.roi.giat = { k, x: x * W, y: y * H, t: 0, manh: 46 * to }; }
   };
   const vayRi = (k, x, y) => ({ kieu: 'vay', k, x: x * W + (Math.random() - 0.5) * 60, y: y * H + (Math.random() - 0.5) * 40, vx: (Math.random() - 0.5) * 120, vy: -40 - Math.random() * 120, r: 3 + Math.random() * 7, q: Math.random() * 6, t: 2.2, mau: ['#b0541f', '#8f3d17', '#c96f2e', '#6e2a10'][(Math.random() * 4) | 0] });
 
+  // Một điểm trên tranh đang nằm ở đâu trên màn hình
+  function diem(o) { const m = /translate\((-?[\d.]+)px, (-?[\d.]+)px\) scale\(([\d.]+)\)/.exec(o.k.may.style.transform); return m && { s: +m[3], x: o.x * m[3] + +m[1], y: o.y * m[3] + +m[2] }; }
   // Mưa: huong -1 = rơi ngược lên trời, 0 = đứng yên thành hạt, 1 = rơi xuống như mưa thường
   function veMua(st, c, co, dt) {
     const r = st.roi, w = co.w, h = co.h; c.setTransform(co.r, 0, 0, co.r, 0, 0); c.clearRect(0, 0, w, h);
     const v = kep(dt / Math.max(0.05, (r.sau || 1.5) * 0.45), 0, 1); r.to += (r.dichTo - r.to) * v; r.huong += (r.dich - r.huong) * v;
     if (r.to > 0.01) {
       const n = Math.round((giam.matches ? 40 : 130) * Math.min(1.2, w / 900 + 0.35)); while (r.ds.length < n) r.ds.push({ x: Math.random(), y: Math.random(), z: 0.35 + Math.random() * 0.65 });
+      let G = r.giat; if (G) { G.t += dt; const m = G.t < 2 && diem(G); if (m) G = { x: m.x, y: m.y, e: G.manh * m.s * Math.exp(-G.t * 2.6) * Math.sin(G.t * 9) }; else r.giat = G = null; }
       const dung = Math.abs(r.huong) < 0.08, nh = Math.abs(r.huong), mau = r.mau || MAU_MUA.nuoc; c.lineCap = 'round';
       for (const g of r.ds) {
         if (!giam.matches) g.y += r.huong * g.z * g.z * 1.25 * dt; if (g.y < -0.08) { g.y = 1.08; g.x = Math.random(); } if (g.y > 1.08) { g.y = -0.08; g.x = Math.random(); }
-        const x = g.x * w, y = g.y * h, a = r.to * (0.18 + g.z * 0.5), day = Math.max(0, nh) * g.z * g.z * h * 0.055;
+        let x = g.x * w, y = g.y * h; if (G) { const ax = x - G.x, ay = y - G.y, xa = Math.hypot(ax, ay) || 1, e = G.e * g.z / (1 + xa / (h * 0.45)); x += ax / xa * e; y += ay / xa * e; }
+        const a = r.to * (0.18 + g.z * 0.5), day = Math.max(0, nh) * g.z * g.z * h * 0.055;
         if (dung) { const k = (1.4 + g.z * 2.7) * h / 620; c.globalAlpha = a; c.fillStyle = mau[1]; c.beginPath(); c.ellipse(x, y, k, k * 1.18, 0, 0, 7); c.fill(); c.globalAlpha = Math.min(1, a * 1.7); c.fillStyle = mau[2]; c.beginPath(); c.arc(x - k * 0.32, y - k * 0.38, k * 0.34, 0, 7); c.fill(); } else { c.globalAlpha = a; c.strokeStyle = mau[0]; c.lineWidth = (0.7 + g.z * 1.5) * h / 720 + 0.3; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + day * Math.sign(r.huong) * -1 - (1 - nh) * 2); c.stroke(); }
       }
       c.globalAlpha = 1;
@@ -154,7 +161,8 @@ window.Phim = (() => {
     for (let i = st.hat.length - 1; i >= 0; i--) { // vảy rỉ, bụi sáng: bám theo tranh chứ không bám màn hình
       const o = st.hat[i]; o.t -= dt; if (o.t <= 0 || !st.canh.includes(o.k)) { st.hat.splice(i, 1); continue; }
       if (o.kieu === 'vay') { o.vy += 620 * dt; o.q += 5 * dt; } o.x += o.vx * dt; o.y += o.vy * dt;
-      const m = /translate\((-?[\d.]+)px, (-?[\d.]+)px\) scale\(([\d.]+)\)/.exec(o.k.may.style.transform); if (!m) continue; const s = +m[3], x = o.x * s + +m[1], y = o.y * s + +m[2];
+      const m = diem(o); if (!m) continue; const { s, x, y } = m;
+      if (o.kieu === 'song') { const p = 1 - o.t / o.dai; if (p < 0) continue; const R = (30 + 560 * o.to * (1 - (1 - p) ** 2.6)) * s; c.save(); c.globalAlpha = (1 - p) ** 1.6 * 0.85; c.strokeStyle = o.mau; c.lineWidth = Math.max(1, 16 * (1 - p) * o.to * s); c.beginPath(); c.ellipse(x, y, R * o.det, R, 0, 0, 7); c.stroke(); c.restore(); continue; }
       c.save(); c.globalAlpha = Math.min(1, o.t); c.translate(x, y); c.fillStyle = o.mau; if (o.kieu === 'vay') { c.rotate(o.q); c.fillRect(-o.r * s, -o.r * s * 0.5, o.r * 2 * s, o.r * s); } else { c.shadowColor = o.mau; c.shadowBlur = 8; c.beginPath(); c.arc(0, 0, o.r * s, 0, 7); c.fill(); } c.restore();
     }
   }
