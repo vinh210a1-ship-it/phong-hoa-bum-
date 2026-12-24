@@ -51,8 +51,8 @@ window.KhoanhKhac = (() => {
   let o = null, hen = 0;
   function tat() { clearTimeout(hen); if (!o) return; const cu = o; o = null; cu.parentNode.classList.remove('kk-co'); cu.classList.remove('hien'); setTimeout(() => cu.remove(), 260); }
   function hien(mat, khung) {
-    if (!khung || !window.MatThay || !MatThay.BO[mat] || document.body.classList.contains('tr-mo') || khung.querySelector('.gs[class*="bh-"]')) return 0;
-    tat(); o = document.createElement('div'); o.className = 'kk-mat'; o.setAttribute('aria-hidden', 'true'); o.innerHTML = MatThay.svg(mat); khung.appendChild(o); khung.classList.add('kk-co');
+    if (!khung || !window.MatTruyen || !MatTruyen.BO[mat] || document.body.classList.contains('tr-mo') || khung.querySelector('.gs[class*="bh-"]')) return 0;
+    tat(); o = document.createElement('div'); o.className = 'kk-mat'; o.setAttribute('aria-hidden', 'true'); o.innerHTML = MatTruyen.svg(mat); khung.appendChild(o); khung.classList.add('kk-co');
     void o.offsetWidth; o.classList.add('hien'); hen = setTimeout(tat, 2300); return giam.matches ? 0 : 460;
   }
   return { cau, matCua, hien, tat };

@@ -1,7 +1,7 @@
 /* PHÒNG HÓA BÙM! — MẶT HÀI CỦA THẦY VINH (bộ mặt vẽ kiểu truyện tranh, dùng cho lúc vừa ngầu vừa hài)
-   MatThay.svg(ten) trả một bức SVG 260 × 260 gồm đầu, cổ, ve áo. Nét riêng của game, không chép tranh có sẵn.
+   MatTruyen.svg(ten) trả một bức SVG 260 × 260 gồm đầu, cổ, ve áo. Nét riêng của game, không chép tranh có sẵn. Tên MatTruyen (không phải MatThay) để không trùng với js/thay-mat.js của việc "Thầy Vinh".
    Mỗi mặt = { ten, khi (dùng lúc nào), nen, bong (mảng tối trên mặt), may, mat, mui, mieng, them, dau (biến dạng đầu), kinh } */
-window.MatThay = (() => {
+window.MatTruyen = (() => {
   const M = '#1d110d', DA = '#c07a45', TOI = '#8c4e2a', SAU = '#5f301b', SANG = '#e0a068', TOC = '#17100f';
   let dem = 0;
   const net = (d, w = 4, mau = M, them = '') => `<path d="${d}" fill="none" stroke="${mau}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${them}/>`;

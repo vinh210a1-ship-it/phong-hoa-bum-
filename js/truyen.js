@@ -127,8 +127,8 @@ window.Truyen = (() => {
   /* Ô mặt truyện tranh của thầy (js/mat-thay.js): bật ra trước chữ nửa giây, đứng chừng hai giây, rồi trả chỗ cho mặt tròn quen thuộc */
   let henMat = 0;
   function hienMat(ten) {
-    const o = $('trOMat'); clearTimeout(henMat); if (!window.MatThay || !MatThay.BO[ten]) return false;
-    o.innerHTML = MatThay.svg(ten); o.classList.remove('hien'); void o.offsetWidth; o.classList.add('hien'); lop.classList.add('tr-co-omat');
+    const o = $('trOMat'); clearTimeout(henMat); if (!window.MatTruyen || !MatTruyen.BO[ten]) return false;
+    o.innerHTML = MatTruyen.svg(ten); o.classList.remove('hien'); void o.offsetWidth; o.classList.add('hien'); lop.classList.add('tr-co-omat');
     am('tach', 0.35); henMat = setTimeout(anMat, 2100); return true;
   }
   function anMat() { clearTimeout(henMat); $('trOMat').classList.remove('hien'); lop.classList.remove('tr-co-omat'); }

@@ -4,7 +4,7 @@ const require = createRequire(import.meta.url);
 let pw; try { pw = require('playwright'); } catch (e) { pw = createRequire(process.cwd() + '/x.js')('playwright'); }
 const goc = path.join(path.dirname(url.fileURLToPath(import.meta.url)), '..');
 const dich = process.argv[2] || url.pathToFileURL(path.join(goc, 'index.html')).href, anh = process.argv[3] === '-' ? '' : process.argv[3];
-export const loi = []; export const b = await pw.chromium.launch();
+export const loi = []; export const b = await pw.chromium.launch(process.env.TRINH_DUYET ? { channel: process.env.TRINH_DUYET } : {}); // TRINH_DUYET=msedge: dùng Edge có sẵn trên máy
 export const kiem = (dk, ten) => { if (!dk) loi.push(ten); };
 
 export async function moTrang(w, h, luu, ten) {
