@@ -1,12 +1,12 @@
-/* PHÒNG HÓA BÙM! — BA CẢNH LỚN CỦA CỐT TRUYỆN PHẦN 2 (nạp ngay trước truyen.js)
-   window.TruyenCanh = { muaRi(o), hoGiay(loi), cong: { mo(), dong(), nhin() } }
-     muaRi  : màn Mưa rỉ, đi qua ba phòng. Trả Promise: true = cứu xong, false = người chơi bấm "Để sau".
-     hoGiay : rê ánh đèn lên mảnh giấy cho chữ nước chanh hiện ra. Trả Promise khi đọc được hết.
+/* PHÒNG HÓA BÙM! — HAI CẢNH LỚN CỦA CỐT TRUYỆN (nạp ngay trước truyen.js)
+   window.TruyenCanh = { muaRi(o), cong: { mo(), dong(), nhin() }, mua, bongSVG }
+     muaRi  : màn Mưa rỉ (Cảnh 5), đi qua ba phòng. Trả Promise: true = cứu xong, false = người chơi bấm "Để sau".
      mua, bongSVG : mưa ngược và miếng bông, truyen.js dùng lại.
      cong   : tranh nền 2D của Cổng Triều, truyen.js mở khi gặp Bá tước.
    CHỖ NỐI 3D: khi có Cổng Triều 3D thì gán window.TruyenCanh.cong = { mo, dong, nhin } khác là xong, truyen.js không phải sửa.
    Mưa rỉ không đếm giờ, không thua: thử nhầm thì mưa lan thêm một món, lau lại là được.
-   Lớp CSS: mr- (Mưa rỉ), hg- (hơ giấy), cg- (Cổng Triều), nằm ở truyen-canh.css. */
+   Cảnh hơ giấy đọc thư nay nằm trong PHIM 2 (js/phim-du-lieu.js).
+   Lớp CSS: mr- (Mưa rỉ), cg- (Cổng Triều), nằm ở truyen-canh.css. */
 window.TruyenCanh = (() => {
   const giam = matchMedia('(prefers-reduced-motion: reduce)');
   const am = (k, ...a) => { try { if (typeof AmThanh !== 'undefined' && AmThanh[k]) AmThanh[k](...a); } catch (e) { /* không có tiếng */ } };
@@ -161,68 +161,7 @@ window.TruyenCanh = (() => {
     });
   }
 
-  /* ================= 2. HƠ GIẤY ================= */
-  // Giấy và chữ vẽ trên canvas. Chỗ nào được ánh đèn rê qua thì "ấm" lên, chữ ở đó ngả nâu và hiện ra.
-  function hoGiay(loi) {
-    return new Promise((ket) => {
-      const lop = document.createElement('div'); lop.className = 'hg-lop'; lop.setAttribute('role', 'dialog'); lop.setAttribute('aria-modal', 'true'); lop.setAttribute('aria-label', 'Hơ ấm mảnh giấy');
-      lop.innerHTML = `<div class="hg-den" aria-hidden="true"></div><p class="hg-nhac">Rê ánh đèn lên mảnh giấy</p><canvas width="1040" height="640" class="hg-giay" role="img" aria-label="Mảnh giấy trắng"></canvas>
-<div class="hg-nut"><button type="button" class="nut hg-het">Hơ cả tờ giúp tôi</button><button type="button" class="tron hg-xong" hidden>Đọc xong</button></div><small class="hg-an">Chỉ làm trong game. Ngoài đời hơ giấy dễ cháy, phải có người lớn.</small>`;
-      document.body.appendChild(lop); document.body.classList.add('tr-mo');
-      const cv = lop.querySelector('canvas'), c = cv.getContext('2d'), W = cv.width, H = cv.height, r = rng(33);
-      const lopVe = () => { const x = document.createElement('canvas'); x.width = W; x.height = H; return x; };
-      const giay = lopVe(), chu = lopVe(), am2 = lopVe(), tam = lopVe();
-      { const g = giay.getContext('2d'); // giấy cũ, mép rách nhẹ
-        g.beginPath(); g.moveTo(26, 30); for (let x = 26; x < W - 26; x += 26) g.lineTo(x, 24 + r() * 10); for (let y = 30; y < H - 26; y += 26) g.lineTo(W - 24 - r() * 10, y); for (let x = W - 26; x > 26; x -= 26) g.lineTo(x, H - 24 - r() * 10); for (let y = H - 26; y > 30; y -= 26) g.lineTo(24 + r() * 10, y); g.closePath();
-        const l = g.createLinearGradient(0, 0, W, H); l.addColorStop(0, '#fbf5e4'); l.addColorStop(1, '#eadfc2'); g.fillStyle = l; g.fill(); g.clip();
-        for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(150,120,70,${(r() * 0.09).toFixed(3)})`; g.fillRect(r() * W, r() * H, 1 + r() * 16, 1); }
-        g.strokeStyle = 'rgba(120,90,50,.16)'; g.lineWidth = 3; g.beginPath(); g.moveTo(W / 2, 20); g.lineTo(W / 2 + 6, H - 20); g.moveTo(20, H / 2); g.lineTo(W - 20, H / 2 - 5); g.stroke(); }
-      { const g = chu.getContext('2d'); g.fillStyle = '#6a3410'; g.textAlign = 'center'; g.textBaseline = 'middle'; // nét chữ trẻ con: từng chữ nghiêng ngả một chút
-        const dong = [[loi[0], 170, 78], [loi[1], 306, 66], [loi[2], 470, 150]];
-        for (const [t, y, co] of dong) {
-          g.font = `italic 700 ${co}px "Cormorant Garamond", Georgia, serif`; g.textAlign = 'left';
-          const rong = g.measureText(t).width; let x = W / 2 - rong / 2;
-          for (const k of t) { const w = g.measureText(k).width; g.save(); g.translate(x, y + (r() - 0.5) * 9); g.rotate((r() - 0.5) * 0.11); g.fillText(k, 0, 0); g.restore(); x += w; }
-        } }
-      const a = am2.getContext('2d'), o = Array.from({ length: 12 * 6 }, () => 0); // lưới 12×6 đo đã hơ tới đâu
-      let xong = false, ban = false;
-      function ve() {
-        c.clearRect(0, 0, W, H); c.drawImage(giay, 0, 0);
-        const t = tam.getContext('2d');
-        t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, W, H); t.drawImage(am2, 0, 0); t.globalCompositeOperation = 'source-in'; t.fillStyle = 'rgba(214,150,70,.3)'; t.fillRect(0, 0, W, H); // giấy ấm ngả vàng
-        c.save(); c.globalCompositeOperation = 'source-atop'; c.drawImage(tam, 0, 0); c.restore();
-        t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, W, H); t.drawImage(chu, 0, 0); t.globalCompositeOperation = 'destination-in'; t.drawImage(am2, 0, 0);
-        c.drawImage(tam, 0, 0);
-      }
-      function am1(x, y, R = 118) {
-        const g = a.createRadialGradient(x, y, 4, x, y, R); g.addColorStop(0, 'rgba(0,0,0,.34)'); g.addColorStop(.6, 'rgba(0,0,0,.2)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-        a.fillStyle = g; a.beginPath(); a.arc(x, y, R, 0, 7); a.fill();
-        for (let j = 0; j < 6; j++) for (let i = 0; i < 12; i++) if (Math.hypot((i + 0.5) * W / 12 - x, (j + 0.5) * H / 6 - y) < R * 0.8) o[j * 12 + i]++;
-      }
-      const du = () => { const trong = o.filter((_, i) => i % 12 > 0 && i % 12 < 11 && i >= 12 && i < 60); return trong.filter((v) => v >= 3).length / trong.length > 0.8; };
-      async function het() {
-        if (ban || xong) return; ban = true; lop.querySelector('.hg-het').hidden = true;
-        for (let k = 0; k < (giam.matches ? 1 : 26); k++) { a.fillStyle = `rgba(0,0,0,${giam.matches ? 1 : 0.16})`; a.fillRect(0, 0, W, H); ve(); await cho(28); }
-        xong = true; cv.setAttribute('aria-label', 'Chữ hiện ra: ' + loi.join(' ')); am('khamPha');
-        lop.querySelector('.hg-nhac').textContent = 'Chữ hiện ra rồi!'; const b = lop.querySelector('.hg-xong'); b.hidden = false; b.focus({ preventScroll: true });
-      }
-      let tieng = 0;
-      function re(e) {
-        const q = cv.getBoundingClientRect(), x = (e.clientX - q.left) * W / q.width, y = (e.clientY - q.top) * H / q.height;
-        lop.style.setProperty('--x', e.clientX + 'px'); lop.style.setProperty('--y', e.clientY + 'px'); lop.classList.add('hg-co');
-        if (ban || xong || x < -40 || y < -40 || x > W + 40 || y > H + 40) return;
-        am1(x, y); ve(); if (performance.now() - tieng > 420) { tieng = performance.now(); am('lepBep', 2, 0.3); }
-        if (du()) het();
-      }
-      lop.addEventListener('pointermove', re); lop.addEventListener('pointerdown', re);
-      lop.querySelector('.hg-het').onclick = het;
-      lop.querySelector('.hg-xong').onclick = () => { lop.remove(); document.body.classList.remove('tr-mo'); ket(true); };
-      const batDau = () => { if (lop.isConnected && !xong) ve(); };
-      ve(); lop.querySelector('.hg-het').focus({ preventScroll: true }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(batDau);
-    });
-  }
-
-  /* ================= 3. CỔNG TRIỀU (tranh nền 2D, dùng ở phần 2 và 3) ================= */
+  /* ================= 2. CỔNG TRIỀU (tranh nền 2D, dùng ở phần 2 và 3) ================= */
   let congEl = null, nguoi = null;
   function tranhCong() {
     const r = rng(1905); let sao = '', da = '', song = '';
@@ -270,5 +209,5 @@ window.TruyenCanh = (() => {
     },
     dong() { if (!congEl) return Promise.resolve(); const e = congEl; congEl = null; e.classList.add('cg-tat'); return cho(giam.matches ? 0 : 700).then(() => e.remove()); }
   };
-  return { muaRi, hoGiay, cong, mua: muaNguoc, bongSVG };
+  return { muaRi, cong, mua: muaNguoc, bongSVG };
 })();

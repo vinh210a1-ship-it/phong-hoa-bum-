@@ -405,7 +405,7 @@ window.Truyen = (() => {
   /* ================= PHẦN 1 ================= */
   async function batDau() { // Cảnh 1
     if (S.b !== 'cho' || !du() || ban || dangCanh) return;
-    await dien(D1.moDau);
+    LuotLoi.boThongBao(ARC1.goiVao); await dien(D1.moDau);
     S.b = 'lab'; if (!co('the')) S.bc.push('the');
     // đã tìm ra phản ứng từ trước thì tính luôn (trừ khi chơi lại)
     if (!S.lai) D1.manhMoi.forEach((m) => { if (m.pu && P.G.khamPha.has(m.id) && !co(m.id)) S.bc.push(m.id); });

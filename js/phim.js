@@ -196,5 +196,14 @@ window.Phim = (() => {
   const nay = (k) => { const m = k.c.may, t = k.t; let i = 0; while (i < m.length - 1 && t >= m[i + 1][0]) i++; const a = m[i], b = m[Math.min(i + 1, m.length - 1)], p = a === b ? 1 : em(kep((t - a[0]) / (b[0] - a[0]), 0, 1)); return [1, 2, 3].map((j) => a[j] + (b[j] - a[j]) * p); };
 
   const api = { chay, nhinQuanh, toi, nhanh: 1 };
+
+  // phim/xem.html mở game với địa chỉ index.html#phim=<mã>: chiếu đúng phim đó rồi quay lại trang chọn phim, không đụng tới tiến độ truyện.
+  // Phải có một cú bấm ngay trên trang này thì trình duyệt mới cho phát tiếng, nên hiện một nút lớn trước.
+  const xin = (/^#phim=(\w+)$/.exec(location.hash) || [])[1];
+  if (xin) window.addEventListener('load', () => {
+    const F = window.PHIM_CANH && PHIM_CANH[xin]; if (!F) return;
+    const n = document.createElement('button'); n.type = 'button'; n.className = 'ph-xin'; n.innerHTML = `<b>▶</b><span>${esc(F.ten)}</span>`; document.body.appendChild(n); n.focus({ preventScroll: true });
+    n.onclick = async () => { await toi(); n.remove(); await chay(xin); location.href = NHA + 'xem.html'; };
+  });
   return api;
 })();

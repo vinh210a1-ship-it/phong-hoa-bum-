@@ -1,5 +1,5 @@
 /* PHÒNG HÓA BÙM! — PHÁT LƯỢT LỜI (nạp trước tro-choi.js)
-   window.LuotLoi = { dangKy, noi, xoa, dangNoi, thongBao, choBang }
+   window.LuotLoi = { dangKy, noi, xoa, dangNoi, thongBao, boThongBao, choBang }
    Trước đây lời thầy, lời Liko, thông báo nổi và bảng nhiệm vụ tự bật theo đồng hồ riêng nên chồng lên nhau.
    Từ giờ mọi khung chữ xin lượt ở đây:
      1. Phòng thầy: mỗi lúc MỘT người nói. Lời tự bật (o.cho: chào, khen nhiệm vụ, câu nối của Liko) xếp hàng chờ người kia nói xong.
@@ -61,8 +61,10 @@ window.LuotLoi = (() => {
     cho.push(t); if (cho.length > 5) cho.shift();
     bomTB();
   }
+  // Bỏ một thông báo đã hết ý nghĩa (đang hiện hay còn xếp hàng), ví dụ lời gọi vào phòng thầy khi người chơi đã vào rồi
+  function boThongBao(chu) { cho = cho.filter((x) => x.chu !== chu); if (tb && tb.chu === chu) { tatTB(); bomTB(); } }
   // Bảng nhiệm vụ hỏi trước khi hiện
   const choBang = () => !tb && !document.body.classList.contains('tr-mo') && $('manDau').hidden && !co('.st-kp, .hu-lop, .chuyen') && (!hep() || ($('manThe').hidden && !ai));
 
-  return { dangKy, noi, xoa, thongBao, choBang, get dangNoi() { return !!ai || hang.length > 0; } };
+  return { dangKy, noi, xoa, thongBao, boThongBao, choBang, get dangNoi() { return !!ai || hang.length > 0; } };
 })();

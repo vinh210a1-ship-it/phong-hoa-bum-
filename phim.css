@@ -44,6 +44,9 @@
 .ph-cam { position: absolute; left: 0; top: 0; width: 300px; height: 300px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .55)); } .ph-cam.cam { cursor: grabbing; } .ph-cam.ve { transition: transform .24s cubic-bezier(.3, 0, .2, 1); } .ph-cam.gan { cursor: default; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .7)); } .ph-huan { display: block; width: 100%; height: 100%; overflow: visible; }
 .ph-la { width: 74px; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .5)); }
 .ph-het { position: absolute; left: 0; right: 0; top: 700px; margin: 0; text-align: center; font: italic 700 92px/1 var(--f-to); color: #f6e7c4; text-shadow: 0 0 34px #000, 0 4px 14px #000; opacity: 0; transition: opacity 1.8s; } .ph-hien .ph-het { opacity: 1; }
+/* nút chiếu khi mở từ phim/xem.html */
+.ph-xin { position: fixed; inset: 0; z-index: 59; border: 0; background: #05060d; color: #f6e7c4; cursor: pointer; display: grid; place-content: center; justify-items: center; gap: 18px; font: italic 700 clamp(30px, 5vw, 58px)/1.15 var(--f-to); }
+.ph-xin b { width: 110px; height: 110px; display: grid; place-items: center; padding-left: 10px; border: 3px solid #e6c47c; border-radius: 50%; font: 400 46px/1 sans-serif; color: #e6c47c; } .ph-xin:focus-visible { outline: none; } .ph-xin:focus-visible b { box-shadow: 0 0 0 5px rgba(230, 196, 124, .35); }
 
 @media (max-aspect-ratio: 1/1) { /* cầm dọc */
   .ph-man { top: 11dvh; bottom: 29dvh; } .ph-duoi { bottom: auto; top: 73dvh; } .ph-loi, .ph-nhac { align-self: start; }
