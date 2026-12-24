@@ -16,7 +16,7 @@
      may    đường máy quay [[giây, x, y, phóng]], x và y là điểm muốn nhìn vào, 0–1. Màn dọc của điện thoại chỉ thấy một phần bề ngang nên máy luôn bám theo điểm đó
      giay   dài tối thiểu; còn lời chưa nói hết thì cảnh tự dài ra
      loi    [{ai, chu, o, nghi}]: o = giây bắt đầu câu, nghi = nghỉ thêm sau câu trước (ms)
-     moc    [[giây, tên việc, ...tham số]]: tiếng, nhac, tatNhac, im, rung, loe, mua, song (sóng xung kích), tocDo (vạch tốc độ)... xem VIEC bên dưới
+     moc    [[giây, tên việc, ...tham số]]: tiếng, nhac, tatNhac, im, rung, loe, mua, song (sóng xung kích), tocDo (vạch tốc độ), da (đá rơi)... xem VIEC bên dưới
      le     [[x, y đầu, y cuối, cỡ, giây trễ]...]: giọt nước lăn xuống (nước mắt của Bá tước)
      bien   [y chân trời, y mép dưới]: mặt biển lấp lánh, nằm giữa nền và lớp nhân vật nên chỉ dùng cho cảnh có nv
      den    đốm sáng thở trên tranh [{x, y, r, mau, nhip}] · mua 'len' | 'dung' | 'xuong' | '' (muaMau 'ri' | 'nuoc' | 'nau' | 'den') · vao 'cat' | 'mo' | 'den' cách nối với cảnh trước
@@ -119,6 +119,7 @@ window.Phim = (() => {
     if (k.ria) { const len = noiDo('fe') ? MO[Math.floor(st.gio / 0.13) % MO.length] : 0; k.ria.style.transform = `${theo} translateY(${len ? -(k.c.ria[4] || 3.5) : 0}px)`; k.ria.style.visibility = len ? 'visible' : 'hidden'; }
   }
   const MAU_MUA = { nuoc: ['#bfe6f2', '#9fd8ea', '#fff'], ri: ['#d9803c', '#b5622a', '#ffd2a0'], nau: ['#7a5230', '#7a5230', '#c9a878'], den: ['#23252e', '#23252e', '#fff'] }; // [vệt, giọt, đốm sáng]
+  const MAU_DA = { nau: ['#cdbfa6', '#8b7a62', '#2b2118'], dem: ['#61718a', '#39465e', '#141a28'] }; // [mặt sáng, mặt khuất, nét viền]
   // Các việc bấm giờ trong một cảnh quay
   const VIEC = {
     tieng(st, k, ten, to, them) { if (T) T.tieng(ten, { to, ...them }); },
@@ -137,6 +138,14 @@ window.Phim = (() => {
     bui(st, k, x, y, so, mau) { for (let i = 0; i < so; i++) st.hat.push({ kieu: 'bui', k, x: (x + (Math.random() - 0.5) * 0.3) * W, y: (y + (Math.random() - 0.5) * 0.3) * H, vx: (Math.random() - 0.5) * 20, vy: -14 - Math.random() * 26, r: 1.5 + Math.random() * 3, t: 2 + Math.random() * 2.5, mau: mau || '#ffd28a' }); },
     // Sóng xung kích: ba vòng nối nhau lan ra từ một điểm, det < 1 = vòng nhìn nghiêng. Giọt nước đang đứng yên giữa trời bị hất nhẹ rồi về chỗ
     song(st, k, x, y, to = 1, det = 1, mau = '#dff4ff') { if (giam.matches) return; for (let i = 0; i < 3; i++) st.hat.push({ kieu: 'song', k, x: x * W, y: y * H, vx: 0, vy: 0, t: 0.75 + i * 0.1, dai: 0.75, to: to * (1 - i * 0.22), det, mau }); st.roi.giat = { k, x: x * W, y: y * H, t: 0, manh: 46 * to }; },
+    // Đá rơi: "so" cục rơi lần lượt trong mấy giây, quanh điểm (x, y), tản ra chừng "rong" bề ngang tranh
+    da(st, k, x, y, rong = 0.3, so = 8, giay = 2, to = 1, mau = 'nau') {
+      if (giam.matches) return;
+      for (let i = 0; i < so; i++) {
+        const r = (7 + Math.random() ** 2 * 26) * to, n = 6 + ((Math.random() * 3) | 0);
+        st.hat.push({ kieu: 'da', k, tre: (i + Math.random()) / so * giay, x: (x + (Math.random() - 0.5) * rong) * W, y: y * H, vx: (Math.random() - 0.5) * 70, vy: Math.random() * 90, q: Math.random() * 6, vq: (Math.random() - 0.5) * 7, t: 1.7, mau: MAU_DA[mau] || MAU_DA.nau, hinh: Array.from({ length: n }, (_, j) => { const g = j / n * 6.283, d = r * (0.72 + Math.random() * 0.4); return [Math.cos(g) * d, Math.sin(g) * d * 0.8]; }) });
+      }
+    },
     // Vạch tốc độ kiểu truyện tranh, chụm về một điểm. Bật "Giảm chớp" thì các vạch đứng yên
     tocDo(st, k, x, y, giay = 1, to = 1, mau = '#fff1dc') { if (!giam.matches) st.td = { k, x: x * W, y: y * H, t: giay, dai: giay, to, mau, ds: [], doi: 0 }; }
   };
@@ -169,10 +178,14 @@ window.Phim = (() => {
       }
     }
     for (let i = st.hat.length - 1; i >= 0; i--) { // vảy rỉ, bụi sáng: bám theo tranh chứ không bám màn hình
-      const o = st.hat[i]; o.t -= dt; if (o.t <= 0 || !st.canh.includes(o.k)) { st.hat.splice(i, 1); continue; }
-      if (o.kieu === 'vay') { o.vy += 620 * dt; o.q += 5 * dt; } o.x += o.vx * dt; o.y += o.vy * dt;
+      const o = st.hat[i]; if (o.tre > 0) { o.tre -= dt; continue; } o.t -= dt; if (o.t <= 0 || !st.canh.includes(o.k)) { st.hat.splice(i, 1); continue; }
+      if (o.kieu === 'vay') { o.vy += 620 * dt; o.q += 5 * dt; } else if (o.kieu === 'da') { o.vy += 980 * dt; o.q += o.vq * dt; } o.x += o.vx * dt; o.y += o.vy * dt;
       const m = diem(o); if (!m) continue; const { s, x, y } = m;
       if (o.kieu === 'song') { const p = 1 - o.t / o.dai; if (p < 0) continue; const R = (30 + 560 * o.to * (1 - (1 - p) ** 2.6)) * s; c.save(); c.globalAlpha = (1 - p) ** 1.6 * 0.85; c.strokeStyle = o.mau; c.lineWidth = Math.max(1, 16 * (1 - p) * o.to * s); c.beginPath(); c.ellipse(x, y, R * o.det, R, 0, 0, 7); c.stroke(); c.restore(); continue; }
+      if (o.kieu === 'da') {
+        const net = (ds) => { c.beginPath(); for (const [a, b] of ds) c.lineTo(a, b); c.closePath(); };
+        c.save(); c.translate(x, y); c.rotate(o.q); c.scale(s, s); c.lineJoin = 'round'; net(o.hinh); c.fillStyle = o.mau[0]; c.fill(); c.strokeStyle = o.mau[2]; c.lineWidth = 3.2; c.stroke(); net(o.hinh.slice(0, (o.hinh.length >> 1) + 1)); c.fillStyle = o.mau[1]; c.fill(); c.restore(); continue;
+      }
       c.save(); c.globalAlpha = Math.min(1, o.t); c.translate(x, y); c.fillStyle = o.mau; if (o.kieu === 'vay') { c.rotate(o.q); c.fillRect(-o.r * s, -o.r * s * 0.5, o.r * 2 * s, o.r * s); } else { c.shadowColor = o.mau; c.shadowBlur = 8; c.beginPath(); c.arc(0, 0, o.r * s, 0, 7); c.fill(); } c.restore();
     }
   }
