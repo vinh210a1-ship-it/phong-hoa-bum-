@@ -7,6 +7,7 @@
 .ph-may { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; will-change: transform; }
 .ph-anh { position: absolute; inset: 0; width: 1600px; height: 900px; display: block; } .ph-lp { position: absolute; display: block; height: auto; will-change: transform; } .ph-may img { -webkit-user-drag: none; pointer-events: none; }
 .ph-song { position: absolute; border-radius: 50%; background: linear-gradient(90deg, transparent, rgba(176, 216, 250, .75) 30% 70%, transparent); opacity: 0; animation: phSong 3.4s ease-in-out infinite; } @keyframes phSong { 0%, 100% { opacity: 0; transform: translateX(-16px) scaleX(.6); } 50% { opacity: .42; transform: translateX(12px); } } /* sóng lấp lánh */
+.ph-run { animation: phRun 2.6s linear infinite; } @keyframes phRun { 0%, 30%, 62%, 100% { transform: none; } 4%, 12%, 20%, 70%, 78% { transform: translate(-1.8px, .8px) rotate(-.9deg); } 8%, 16%, 24%, 74%, 82% { transform: translate(1.4px, -.8px) rotate(.8deg); } } /* tay run */
 .ph-va { position: absolute; background-size: 100% 100%; visibility: hidden; pointer-events: none; will-change: transform; } .ph-va-mat { background-size: 100% 200%; } /* mí mắt, miệng, ria vá lên mặt */
 .ph-dom { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(var(--m), .95), rgba(var(--m), .35) 38%, transparent 70%); mix-blend-mode: screen; pointer-events: none; }
 .ph-mua { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -57,4 +58,4 @@
   .ph-loi { font-size: clamp(18px, 4.8vw, 25px); } .ph-loi small { font-size: clamp(15px, 3.9vw, 19px); } .ph-nhac { font-size: clamp(15px, 4.1vw, 20px); } .ph-tiep { bottom: 7dvh; }
   .ph-lau .lr-gie { width: 1964px; } .ph-giup { bottom: 7dvh; } .ph-to { width: 96%; } .ph-het { font-size: 74px; }
 }
-@media (prefers-reduced-motion: reduce) { .ph-mon, .ph-ten, .ph-tiep, .ph-dich, .ph-dong.moi, .ph-thu, .ph-dai-mg { animation: none; } .ph-canh { transition-duration: .2s; } }
+@media (prefers-reduced-motion: reduce) { .ph-run, .ph-mon, .ph-ten, .ph-tiep, .ph-dich, .ph-dong.moi, .ph-thu, .ph-dai-mg { animation: none; } .ph-canh { transition-duration: .2s; } }

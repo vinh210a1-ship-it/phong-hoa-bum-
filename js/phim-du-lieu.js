@@ -51,11 +51,12 @@ window.PHIM_TAY = {};
   const DONG = [
     { chu: 'Chú ơi, con đi một chút.', y: 100, x: 88, w: 684 }, { chu: 'Chú tự lau nha.', y: 192, x: 88, w: 422 }, { chu: 'Đừng chờ con rồi mới lau.', y: 284, x: 88, w: 718 },
     { chu: 'Để rỉ là đau đó.', y: 376, x: 88, w: 446 }, { chu: 'Liko.', y: 492, x: 480, w: 168 }];
+  const DEN_22 = [{ x: 485, y: 440, r: 210, nhip: 3.3, to: 0.42, mau: '255,170,80' }]; // ngọn lửa trong đèn bão
   CUA_FILE[2] = { ten: 'Đừng chờ con', canh: [
-    { anh: '2-1', giay: 7, vao: 'mo', may: [[0, 0.57, 0.36, 1.3], [7, 0.5, 0.56, 1.04]], den: [{ x: 555, y: 306, r: 150, nhip: 3.1, to: 0.36 }, { x: 886, y: 208, r: 44, nhip: 0.9, to: 0.34 }, { x: 980, y: 203, r: 44, nhip: 0.9, to: 0.34 }], mua: 'len', muaTo: 0.5, muaMau: 'nuoc', muaSau: 1.5, moc: [[0, 'tatNhac', 1], [5, 'tieng', 'giay', 0.35]] },
-    { anh: '2-2', lua: { x: 800, y: 330 }, may: [[0, 0.5, 0.42, 1.04]], lam: 'soiGiay', can: ['giay', 'thu'] },
+    { anh: '2-1', giay: 7, vao: 'mo', may: [[0, 0.57, 0.36, 1.3], [7, 0.5, 0.56, 1.04]], den: [{ x: 555, y: 306, r: 150, nhip: 3.1, to: 0.36 }, { x: 886, y: 208, r: 44, nhip: 0.9, to: 0.34 }, { x: 980, y: 203, r: 44, nhip: 0.9, to: 0.34 }], lop: [{ anh: '2-1-giay', x: 872, y: 390, w: 149, kieu: 'ph-run', goc: '92% 70%' }], mua: 'len', muaTo: 0.5, muaMau: 'nuoc', muaSau: 1.5, moc: [[0, 'tatNhac', 1], [5, 'tieng', 'giay', 0.35]] },
+    { anh: '2-2', lua: { x: 485, y: 400 }, may: [[0, 0.33, 0.44, 1.04]], den: DEN_22, lam: 'soiGiay', can: ['giay', 'thu'] },
     { anh: '2-3', giay: 6, vao: 'mo', may: [[0, 0.5, 0.5, 1.02], [7, 0.5, 0.5, 1.12]], loi: [fe('Ta không thấy rõ.', 1), fe('Ngươi đọc cho ta.', 0, { nghi: 500 })] },
-    { anh: '2-2', vao: 'mo', kieu: 'ph-mo', may: [[0, 0.5, 0.42, 1.2]], lam: 'docGiay' },
+    { anh: '2-2', vao: 'mo', kieu: 'ph-mo', may: [[0, 0.36, 0.46, 1.2]], den: DEN_22, lam: 'docGiay' },
     { anh: '2-7', giay: 6.4, vao: 'mo', may: [[0, 0.5, 0.5, 1.03], [7, 0.45, 0.5, 1.2]], loi: [fe('...Nó dặn ta rồi.', 2.4)] },
     { anh: '2-8', giay: 9, vao: 'mo', may: [[0, 0.5, 0.4, 1.12], [9, 0.5, 0.5, 1]], loi: [fe('Nó dặn ta từ đầu.', 3)] },
     { anh: '2-9', giay: 2.6, may: [[0, 0.5, 0.5, 1.05], [2.6, 0.5, 0.5, 1.12]], moc: [[0, 'im', 0.01], [0.35, 'tieng', 'nut', 1], [0.35, 'rung', 18, 0.8], [1.1, 'tieng', 'sap', 0.5]] }
