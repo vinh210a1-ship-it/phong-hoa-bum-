@@ -16,6 +16,7 @@
      giay   dài tối thiểu; còn lời chưa nói hết thì cảnh tự dài ra
      loi    [{ai, chu, o, nghi}]: o = giây bắt đầu câu, nghi = nghỉ thêm sau câu trước (ms)
      moc    [[giây, tên việc, ...tham số]]: tiếng, nhac, tatNhac, im, rung, loe, mua, phim... xem VIEC bên dưới
+     bien   [y chân trời, y mép dưới]: mặt biển lấp lánh, nằm giữa nền và lớp nhân vật nên chỉ dùng cho cảnh có nv
      den    đốm sáng thở trên tranh [{x, y, r, mau, nhip}] · mua 'len' | 'dung' | 'xuong' | '' (muaMau 'ri' | 'nuoc' | 'nau') · vao 'cat' | 'mo' | 'den' cách nối với cảnh trước
      lam    tên một đoạn người chơi tự tay làm, trong PHIM_TAY
    Bật "Giảm chớp" (phb:giam-chop) thì bỏ lóe sáng, rung và đoạn trắng đen. Máy đặt giảm chuyển động thì máy quay đứng yên. */
@@ -160,6 +161,9 @@ window.Phim = (() => {
     const el = document.createElement('div'); el.className = 'ph-canh ' + (c.kieu || ''); el.innerHTML = '<div class="ph-may"></div>'; const may = el.firstChild;
     if (c.anh) { const i = await st.doiViec(Promise.race([nap(c.anh), new Promise((r) => setTimeout(() => r(null), 6000))])); if (i) { const n = i.cloneNode(); n.className = 'ph-anh'; n.alt = ''; may.appendChild(n); } }
     const k = { c, el, may, t: 0, pha: Math.random() * 6, lop: [], den: [], moc: (c.moc || []).slice().sort((a, b) => a[0] - b[0]) };
+    if (c.bien && !giam.matches) for (let i = 0; i < 22; i++) { // vệt sáng trên sóng: càng gần mình càng dài và càng thưa
+      const p = Math.pow((i + Math.random()) / 22, 1.7), w = 26 + p * 170, n = document.createElement('i'); n.className = 'ph-song'; n.style.cssText = `left:${(Math.random() * W - w / 2).toFixed(0)}px;top:${(c.bien[0] + (c.bien[1] - c.bien[0]) * p).toFixed(0)}px;width:${w.toFixed(0)}px;height:${(1.5 + p * 2.5).toFixed(1)}px;animation-duration:${(2.6 + Math.random() * 2.6).toFixed(2)}s;animation-delay:${(-Math.random() * 5).toFixed(2)}s`; may.appendChild(n);
+    }
     for (const o of lopCua(c)) { const i = await st.doiViec(nap(o.anh)); if (!i) continue; const n = i.cloneNode(); n.className = 'ph-lp ' + (o.kieu || ''); n.alt = ''; n.style.cssText = `left:${o.x || 0}px;top:${o.y || 0}px;width:${o.w || W}px;transform-origin:${o.goc || '50% 100%'}`; may.appendChild(n); k.lop.push({ ...o, el: n }); }
     for (const v of VA) if (c[v]) { const [x, y, w, h] = c[v], n = document.createElement('i'); n.className = 'ph-va ph-va-' + v; n.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;background-image:url("${duong(`${c.anh}-${v}`)}");transform-origin:${W / 2 - x}px ${H - y}px`; may.appendChild(n); k[v] = n; }
     for (const o of c.den || []) { const n = document.createElement('i'); n.className = 'ph-dom'; n.style.cssText = `left:${o.x - o.r}px;top:${o.y - o.r}px;width:${o.r * 2}px;height:${o.r * 2}px;--m:${o.mau || '255,176,72'}`; may.appendChild(n); k.den.push({ ...o, el: n }); }
