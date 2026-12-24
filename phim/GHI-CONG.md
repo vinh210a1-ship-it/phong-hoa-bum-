@@ -19,4 +19,5 @@ BigSoundBank.com, CC0 (không bắt buộc ghi tên): tiếng két (0322), búng
 
 ## Tranh
 - Tranh phim (`*.webp`) do máy vẽ từ lời mô tả viết riêng cho game, bằng mô hình Z-Image-Turbo (giấy phép Apache 2.0), phóng nét bằng Real-ESRGAN bản anime (giấy phép BSD 3-Clause), rồi chia lớp và chỉnh bằng tay. Nhân vật hư cấu, không dựa trên người thật hay nhân vật có sẵn.
-- Chữ trên tờ giấy (`thu.webp`): phông Mali, SIL Open Font License 1.1, Copyright 2018 The Mali Project Authors.
+- Bàn tay ở cú búng tay (`bung-0…4.webp`, `bung-den.webp`): vẽ riêng cho game từng khung một, không lấy từ phim nào.
+- Chữ trên tờ giấy (`thu.webp`) và trên huân chương (`huan.webp`, `5-2.webp`): phông Mali, SIL Open Font License 1.1, Copyright 2018 The Mali Project Authors.

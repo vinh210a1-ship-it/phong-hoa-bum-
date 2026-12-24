@@ -29,7 +29,7 @@ async function mo(ten, w, h) {
       await p.waitForFunction(() => !document.querySelector('.tr-lop').hidden, null, { timeout: 15000 });
       for (let i = 0; i < 40; i++) {
         const tt = await trong(() => { const l = document.querySelector('.tr-lop'); return l.hidden ? 'het' : ''; }); if (tt) return tt;
-        await o.nhich(viec[i] ? 3 : 0.4); await p.mouse.click(w / 2, h - 80); await p.waitForTimeout(40); if (viec[i]) await viec[i](); await p.mouse.click(w / 2, h - 80); await p.waitForTimeout(40);
+        if (viec[i] || i % 3 === 0) await o.nhich(viec[i] ? 3 : 0.4); await p.mouse.click(w / 2, h - 80); await p.waitForTimeout(40); if (viec[i]) await viec[i](); await p.mouse.click(w / 2, h - 80); await p.waitForTimeout(40);
       }
       loi.push(`${ten}: đọc mãi không hết cảnh`); return '';
     },
@@ -50,7 +50,10 @@ const CAC = {
       const cau = () => o.trong(() => document.querySelector('#trChu').textContent), may = () => o.trong(() => __c.camera.position.toArray()), c0 = await cau(), m0 = await may();
       await o.p.mouse.move(300, 200); await o.p.mouse.down(); await o.p.mouse.move(420, 230, { steps: 4 }); await o.p.mouse.up(); await o.nhich(1); const m1 = await may();
       kiem(Math.hypot(...m0.map((v, i) => v - m1[i])) > 0.2, 'vinh: kéo chuột mà máy quay không xoay'); kiem(await cau() === c0, 'vinh: kéo chuột làm nhảy câu thoại'); await o.chup('3d');
-    } }); await o.doc(); await o.dongSach(); // Cảnh 8 xong, khung thoại đóng lại một nhịp rồi mới sang Cảnh 9
+    } });
+    // Cảnh 8 nối thẳng sang Cảnh 9: máy chậm thì lần đọc trên đã đọc luôn cả hai, máy nhanh thì còn một cảnh nữa
+    for (let i = 0; i < 3; i++) { await o.p.waitForFunction(() => Truyen.S.b === 'muc' || !document.querySelector('.tr-lop').hidden, null, { timeout: 15000 }); if (await o.trong(() => Truyen.S.b === 'muc')) break; await o.doc(); }
+    await o.dongSach();
   },
   // Màn hình điện thoại: cũng dựng sẵn từ trong phòng, Bá tước uống thuốc, rồi màn đen để vào PHIM 3
   async dua() {
