@@ -1,0 +1,68 @@
+/* PHÒNG HÓA BÙM! — BỘ CHẠY PHIM (js/phim.js, tiền tố ph-). Màn phim có hai dải đen; điện thoại dọc thì phim ở trên, lời ở dưới */
+.ph-den { position: fixed; inset: 0; z-index: 61; background: #000; opacity: 0; pointer-events: none; transition: opacity .8s; } .ph-den.hien { opacity: 1; pointer-events: auto; }
+.ph-lop { position: fixed; inset: 0; z-index: 60; background: #000; color: #f6ecd6; overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.ph-man { position: absolute; left: 0; right: 0; top: 6.5dvh; bottom: 12dvh; overflow: hidden; background: #000; }
+.ph-ds, .ph-canh, .ph-vien, .ph-hat, .ph-loe { position: absolute; inset: 0; } .ph-vien, .ph-hat, .ph-loe, .ph-mua { pointer-events: none; }
+.ph-canh { overflow: hidden; background: #000; transition: opacity 1s linear; } .ph-canh.ph-an { opacity: 0; } .ph-canh.ph-tat { opacity: 0; transition-duration: .65s; }
+.ph-may { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; will-change: transform; }
+.ph-anh { position: absolute; inset: 0; width: 1600px; height: 900px; display: block; } .ph-lp { position: absolute; display: block; height: auto; will-change: transform; } .ph-may img { -webkit-user-drag: none; pointer-events: none; }
+.ph-song { position: absolute; border-radius: 50%; background: linear-gradient(90deg, transparent, rgba(176, 216, 250, .75) 30% 70%, transparent); opacity: 0; animation: phSong 3.4s ease-in-out infinite; } @keyframes phSong { 0%, 100% { opacity: 0; transform: translateX(-16px) scaleX(.6); } 50% { opacity: .42; transform: translateX(12px); } } /* sóng lấp lánh */
+.ph-xua::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 52%, rgba(58, 34, 12, .42) 100%), #4a2c10; background-blend-mode: normal; opacity: .1; animation: phXua .9s steps(1) infinite; } @keyframes phXua { 0% { opacity: .08; } 22% { opacity: .14; } 38% { opacity: .07; } 61% { opacity: .12; } 80% { opacity: .05; } } /* phim cũ, sáng tối chập chờn */
+.ph-le { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 50% 100%; pointer-events: none; } .ph-le i { position: absolute; width: 15px; height: 22px; margin-left: -7px; border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%; background: radial-gradient(circle at 36% 62%, #fff 0 14%, rgba(196, 230, 252, .9) 34%, rgba(110, 170, 215, .75) 78%); box-shadow: 0 0 0 1.5px rgba(20, 40, 70, .55); opacity: 0; animation: phLe 3.4s cubic-bezier(.5, 0, .8, .6) infinite; }
+@keyframes phLe { 0% { opacity: 0; transform: scale(calc(var(--to) * .3)); } 16% { opacity: .95; transform: scale(var(--to)); } 34% { opacity: .95; transform: translateY(calc(var(--roi) * .1)) scale(var(--to)); } 78% { opacity: .9; transform: translateY(var(--roi)) scale(calc(var(--to) * .85)); } 84%, 100% { opacity: 0; transform: translateY(var(--roi)) scale(calc(var(--to) * .6)); } } /* nước mắt lăn trên sắt */
+.ph-run { animation: phRun 2.6s linear infinite; } @keyframes phRun { 0%, 30%, 62%, 100% { transform: none; } 4%, 12%, 20%, 70%, 78% { transform: translate(-1.8px, .8px) rotate(-.9deg); } 8%, 16%, 24%, 74%, 82% { transform: translate(1.4px, -.8px) rotate(.8deg); } } /* tay run */
+.ph-va { position: absolute; background-size: 100% 100%; visibility: hidden; pointer-events: none; will-change: transform; } .ph-va-mat { background-size: 100% 200%; } /* mí mắt, miệng, ria vá lên mặt */
+.ph-dom { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(var(--m), .95), rgba(var(--m), .35) 38%, transparent 70%); mix-blend-mode: screen; pointer-events: none; }
+.ph-mua { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ph-vien { background: radial-gradient(120% 105% at 50% 48%, transparent 52%, rgba(2, 3, 10, .62) 100%); }
+.ph-hat { opacity: .1; mix-blend-mode: overlay; background-size: 256px 256px; } .ph-loe { opacity: 0; }
+.ph-duoi { position: absolute; z-index: 3; left: 0; right: 0; bottom: max(2.2dvh, env(safe-area-inset-bottom)); display: grid; justify-items: center; padding: 0 22px; pointer-events: none; }
+.ph-loi, .ph-nhac { grid-area: 1 / 1; align-self: end; margin: 0; max-width: 900px; text-align: center; text-wrap: balance; opacity: 0; transition: opacity .2s; } .ph-loi.hien, .ph-nhac.hien { opacity: 1; }
+.ph-loi { font: 600 clamp(18px, 2.05vw, 27px)/1.38 var(--f-chu); text-shadow: 0 0 6px #000, 0 2px 3px #000, 0 0 18px rgba(0, 0, 0, .9); }
+.ph-loi small { display: block; margin-bottom: 1px; font: italic 700 clamp(14px, 1.3vw, 18px)/1.2 var(--f-to); color: #e6c47c; } .ph-loi small[data-ai="lk"] { color: #ffb3b3; } .ph-loi small[data-ai="fe"] { color: #f2a765; } .ph-loi small[data-ai="gs"] { color: #a9d4ff; }
+.ph-loi[data-ai="ke"] { font: italic 600 clamp(20px, 2.2vw, 29px)/1.35 var(--f-to); }
+.ph-nhac { font: 600 clamp(15px, 1.5vw, 19px)/1.4 var(--f-chu); color: #ffe6ac; text-shadow: 0 0 6px #000, 0 2px 3px #000; }
+.ph-qua { position: absolute; z-index: 5; top: max(10px, env(safe-area-inset-top)); right: 14px; min-height: 40px; padding: 6px 18px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, .35); background: rgba(0, 0, 0, .55); color: #fff; font: 600 14px/1 var(--f-chu); opacity: .5; cursor: pointer; transition: opacity .2s; } .ph-qua:is(:hover, :focus-visible) { opacity: 1; }
+.ph-tiep { position: absolute; z-index: 5; left: 50%; bottom: max(3dvh, env(safe-area-inset-bottom)); transform: translateX(-50%); min-height: 48px; padding: 10px 30px; border: 1px solid #5a3a12; border-radius: 24px; background: linear-gradient(180deg, #f3d99c, #bd8c42); color: #2a1a0e; font: 700 19px/1.1 var(--f-chu); cursor: pointer; animation: phNhich 1.6s ease-in-out infinite; } .ph-tiep[hidden] { display: none; }
+.ph-lop button:focus-visible { outline: 3px solid #fff0b8; outline-offset: 3px; }
+@keyframes phNhich { 50% { transform: translateX(-50%) translateY(-4px); } }
+/* nhìn quanh: chỗ bấm được */
+.ph-mon { position: absolute; border: 4px solid rgba(255, 240, 190, .9); border-radius: 50%; background: radial-gradient(circle, rgba(255, 226, 140, .28), transparent 68%); box-shadow: 0 0 34px rgba(255, 214, 120, .65), inset 0 0 24px rgba(255, 226, 150, .4); cursor: pointer; animation: phMon 1.7s ease-in-out infinite; } @keyframes phMon { 50% { transform: scale(1.09); opacity: .6; } }
+.ph-ten { position: absolute; z-index: 4; top: 50%; width: 52px; height: 76px; margin-top: -38px; padding: 0 0 6px; border: 1px solid rgba(255, 240, 190, .5); border-radius: 14px; background: rgba(10, 16, 34, .62); color: #ffe9b0; font: 700 44px/1 var(--f-chu); cursor: pointer; animation: phNhich2 1.5s ease-in-out infinite; } .ph-ten.trai { left: 8px; } .ph-ten.phai { right: 8px; } .ph-ten[hidden] { display: none; } @keyframes phNhich2 { 50% { background: rgba(80, 60, 20, .8); } } /* mũi tên nhìn sang bên, màn hẹp mới có */
+.ph-mon.da { border-color: rgba(255, 240, 190, .25); box-shadow: none; animation: none; background: none; }
+.ph-nhac small { display: block; margin-top: 3px; font: 500 clamp(13px, 1.1vw, 15px)/1.35 var(--f-chu); color: #d9c8a4; }
+/* PHIM 1, cú búng tay: hình mất màu, rồi một vòng sáng lan ra trả màu lại */
+.ph-bung, .ph-bung canvas, .ph-ban, .ph-trang { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; pointer-events: none; } .ph-trang { overflow: hidden; background: #f4f6fb; visibility: hidden; } .ph-trang.hien { visibility: visible; } .ph-trang.am { filter: invert(1); }
+.ph-bung img { position: absolute; } .ph-ban img { visibility: hidden; } .ph-ban img.hien { visibility: visible; } /* cú búng tay */
+.ph-vong { position: absolute; width: 200px; height: 200px; border-radius: 50%; border: 3px solid rgba(255, 250, 232, .95); box-shadow: 0 0 16px 5px rgba(255, 238, 190, .7), inset 0 0 14px 4px rgba(170, 220, 255, .55); pointer-events: none; }
+/* đoạn tự tay làm: nằm trong tranh (lau, gắn huân chương) hoặc nằm trên màn phim (tờ giấy) */
+.ph-tay { position: absolute; inset: 0; transition: opacity .5s; } .ph-tan { opacity: 0; }
+.ph-lau .lr-gie { width: 1586px; transform: translate(-9.8%, -19.8%); } .ph-lau .lr-moi > img { animation-name: phMoi; transform-origin: 10% 20%; } @keyframes phMoi { 0%, 100% { transform: translate(-70px, -24px); } 25% { transform: translate(8px, -72px) rotate(3deg); } 50% { transform: translate(74px, 8px); } 75% { transform: translate(0, 62px) rotate(-3deg); } } /* tay lau thử một vòng, mời người chơi cầm lấy */
+.ph-lau .lr-gie img { display: block; width: 100%; filter: brightness(.86) saturate(.92) drop-shadow(0 12px 10px rgba(0, 0, 0, .45)); }
+.ph-vach { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #20262e; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; } .ph-vach g { filter: drop-shadow(0 2px 0 rgba(255, 255, 255, .5)); }
+.ph-vach g.hien { animation: phVach 1.5s ease-out; } @keyframes phVach { 12% { stroke: #fff6d6; filter: drop-shadow(0 0 16px #ffd88a) drop-shadow(0 0 5px #fff); } 100% { stroke: #20262e; } }
+.ph-giup { position: absolute; z-index: 5; right: 14px; bottom: max(2.2dvh, env(safe-area-inset-bottom)); min-height: 40px; padding: 6px 16px; border-radius: 20px; border: 1px solid rgba(255, 230, 172, .5); background: rgba(0, 0, 0, .6); color: #ffe6ac; font: 600 14px/1 var(--f-chu); cursor: pointer; } .ph-giup[hidden] { display: none; }
+.ph-giay { position: absolute; left: 0; top: 0; height: auto; cursor: grab; touch-action: none; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .55)); will-change: transform; } .ph-giay.cam { cursor: grabbing; } .ph-giay:focus { outline: none; } .ph-giay:focus-visible { outline: 3px solid #fff0b8; outline-offset: 4px; }
+.ph-mo .ph-anh { filter: blur(9px) brightness(.62); }
+.ph-thu { display: grid; place-items: center; animation: phThu .7s ease-out; } @keyframes phThu { from { opacity: 0; transform: translateY(26px) scale(.94); } }
+.ph-to { position: relative; width: min(94%, calc((83dvh - 24px) * 1.5), 860px); filter: drop-shadow(0 18px 26px rgba(0, 0, 0, .6)); transform: rotate(-1.2deg); } .ph-to img { display: block; width: 100%; } .ph-to img + img { position: absolute; inset: 0; }
+.ph-dong { position: absolute; padding: 0; border: 0; border-radius: 12px; background: none; cursor: default; transition: background .5s, box-shadow .5s; } .ph-dong.moi { cursor: pointer; background: rgba(255, 196, 92, .3); box-shadow: 0 0 0 2px rgba(196, 120, 30, .6), 0 0 20px rgba(255, 190, 80, .6); animation: phDong 1.5s ease-in-out infinite; } @keyframes phDong { 50% { background: rgba(255, 196, 92, .1); } }
+.ph-dong.da { background: rgba(255, 214, 130, .22); }
+.ph-dai-mg, .ph-la { position: absolute; left: 0; top: 0; } .ph-dai-mg { width: 1600px; height: 900px; animation: phDai .5s ease-out both .3s; } @keyframes phDai { from { opacity: 0; transform: translateY(70px); } }
+.ph-dich { position: absolute; border-radius: 50%; border: 4px dashed rgba(255, 236, 180, .85); box-shadow: 0 0 34px rgba(255, 214, 120, .5); animation: phMon 1.7s ease-in-out infinite; pointer-events: none; }
+.ph-cam { position: absolute; left: 0; top: 0; width: 300px; height: 300px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .55)); } .ph-cam.cam { cursor: grabbing; } .ph-cam.ve { transition: transform .24s cubic-bezier(.3, 0, .2, 1); } .ph-cam.gan { cursor: default; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .7)); } .ph-huan { display: block; width: 100%; height: 100%; overflow: visible; }
+.ph-la { width: 74px; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .5)); }
+.ph-het { position: absolute; left: 0; right: 0; top: 700px; margin: 0; text-align: center; font: italic 700 92px/1 var(--f-to); color: #f6e7c4; text-shadow: 0 0 34px #000, 0 4px 14px #000; opacity: 0; transition: opacity 1.8s; } .ph-hien .ph-het { opacity: 1; }
+/* PHIM 3: từng vạch đo chiều cao hiện dần theo ngón tay khắc (--tre = giây bắt đầu) */
+.ph-khac { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #2e2013; stroke-linecap: round; } .ph-khac path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: phKhac .4s ease-out var(--tre, 0s) forwards; } @keyframes phKhac { to { stroke-dashoffset: 0; } }
+
+/* nút chiếu khi mở từ phim/xem.html */
+.ph-xin { position: fixed; inset: 0; z-index: 59; border: 0; background: #05060d; color: #f6e7c4; cursor: pointer; display: grid; place-content: center; justify-items: center; gap: 18px; font: italic 700 clamp(30px, 5vw, 58px)/1.15 var(--f-to); }
+.ph-xin b { width: 110px; height: 110px; display: grid; place-items: center; padding-left: 10px; border: 3px solid #e6c47c; border-radius: 50%; font: 400 46px/1 sans-serif; color: #e6c47c; } .ph-xin:focus-visible { outline: none; } .ph-xin:focus-visible b { box-shadow: 0 0 0 5px rgba(230, 196, 124, .35); }
+
+@media (max-aspect-ratio: 1/1) { /* cầm dọc */
+  .ph-man { top: 11dvh; bottom: 29dvh; } .ph-duoi { bottom: auto; top: 73dvh; } .ph-loi, .ph-nhac { align-self: start; }
+  .ph-loi { font-size: clamp(18px, 4.8vw, 25px); } .ph-loi small { font-size: clamp(15px, 3.9vw, 19px); } .ph-nhac { font-size: clamp(15px, 4.1vw, 20px); } .ph-tiep { bottom: 7dvh; }
+  .ph-lau .lr-gie { width: 1964px; } .ph-giup { bottom: 7dvh; } .ph-to { width: 96%; } .ph-het { font-size: 74px; }
+}
+@media (prefers-reduced-motion: reduce) { .ph-xua::after, .ph-run, .ph-mon, .ph-ten, .ph-tiep, .ph-dich, .ph-dong.moi, .ph-thu, .ph-dai-mg { animation: none; } .ph-canh { transition-duration: .2s; } }

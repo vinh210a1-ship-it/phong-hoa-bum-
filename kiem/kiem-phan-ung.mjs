@@ -4,7 +4,7 @@
 import fs from 'fs'; import vm from 'vm'; import path from 'path';
 const goc = path.join(import.meta.dirname, '..', 'js');
 const ctx = { window: {}, console }; vm.createContext(ctx);
-vm.runInContext(['du-lieu.js', 'du-lieu-2.js'].map((f) => fs.readFileSync(path.join(goc, f), 'utf8')).join('\n;\n') + '\n;globalThis.__d={PHAN_UNG,CHAT,NHOM_NUOC,NGUON};', ctx);
+vm.runInContext(['du-lieu.js', 'du-lieu-2.js', 'du-lieu-3.js', 'du-lieu-4.js', 'du-lieu-5.js', 'du-lieu-6.js', 'du-lieu-7.js', 'du-lieu-8.js', 'du-lieu-9.js'].map((f) => fs.readFileSync(path.join(goc, f), 'utf8')).join('\n;\n') + '\n;globalThis.__d={PHAN_UNG,CHAT,NHOM_NUOC,NGUON};', ctx);
 const { PHAN_UNG, CHAT, NHOM_NUOC, NGUON } = ctx.__d;
 const loi = [];
 const C = new Map(CHAT.map((c) => [c.id, c]));

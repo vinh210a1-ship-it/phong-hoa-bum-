@@ -58,7 +58,7 @@ const Liko = (() => {
     <g class="toc-afro" style="display:none"><path d="M40 96 Q8 80 22 50 Q18 16 56 12 Q76 -6 104 6 Q138 -4 154 18 Q188 26 178 58 Q194 84 160 96 Q152 62 100 58 Q50 62 40 96 Z" class="toc-afro-to" fill="${TOC}" stroke="${MUC}" stroke-width="3.5"/></g>
     <g ${v('may:ngang')}><path d="M66 74 h20 M114 74 h20" stroke="${MUC}" stroke-width="5" stroke-linecap="round"/></g>
     <g ${v('may:cao')}><path d="M64 70 q12 -8 22 -2 M114 68 q10 -6 22 2" stroke="${MUC}" stroke-width="5" fill="none" stroke-linecap="round"/></g>
-    <g ${v('may:lo')}><path d="M66 72 l20 6 M134 72 l-20 6" stroke="${MUC}" stroke-width="5" stroke-linecap="round"/></g>
+    <g ${v('may:lo')}><path d="M66 78 l20 -7 M134 78 l-20 -7" stroke="${MUC}" stroke-width="5" stroke-linecap="round"/></g>
     <g ${v('may:chau')}><path d="M66 70 l20 10 M134 70 l-20 10" stroke="${MUC}" stroke-width="5.5" stroke-linecap="round"/></g>
     <g ${v('may:lech')}><path d="M66 70 q10 -6 20 0 M114 78 h20" stroke="${MUC}" stroke-width="5" fill="none" stroke-linecap="round"/></g>
     <g ${v('mat:tron')}><circle cx="78" cy="92" r="8" fill="${MUC}"/><circle cx="122" cy="92" r="8" fill="${MUC}"/><circle cx="81" cy="89" r="2.6" fill="#fff"/><circle cx="125" cy="89" r="2.6" fill="#fff"/></g>

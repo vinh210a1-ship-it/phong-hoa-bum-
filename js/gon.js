@@ -46,7 +46,7 @@
   the.innerHTML = '<div class="viec-chu"><small></small><b></b><span></span></div><button class="nut" id="nChiToi">Chỉ cho tôi</button>';
   phong.prepend(the);
   const CHAT_ID = Object.fromEntries(CHAT.map((c) => [c.id, c]));
-  const choDuoc = (pu) => pu.can.every((i) => i === '@nuoc' || (CHAT_ID[i] && (!CHAT_ID[i].khoa || (CHAT_ID[i].khoa.pu ? P.G.khamPha.has(CHAT_ID[i].khoa.pu) : P.G.khamPha.size >= (CHAT_ID[i].khoa.so || 0)))));
+  const choDuoc = (pu) => pu.can.every((i) => i === '@nuoc' || (CHAT_ID[i] && (!CHAT_ID[i].khoa || (window.Truyen && window.Truyen.moChat(i)) || (CHAT_ID[i].khoa.pu ? P.G.khamPha.has(CHAT_ID[i].khoa.pu) : P.G.khamPha.size >= (CHAT_ID[i].khoa.so || 0)))));
   // Sau phần nhập môn, Liko đưa một manh mối. Nút đổi câu chỉ chuyển mục tiêu.
   const doan = them.querySelector('.doan');
   doan.setAttribute('role', 'group'); doan.setAttribute('aria-label', 'Đoán hiện tượng trước khi trộn');
@@ -60,6 +60,7 @@
   }
   function viec() {
     const co = P.G.khamPha;
+    const tr = window.Truyen && window.Truyen.viecLab(); if (tr) return tr; // cốt truyện đang cần lab
     const i = DAU.findIndex((d) => !co.has(d.id));
     if (i >= 0) return { ...DAU[i], so: `Việc ${i + 1}/${DAU.length}`, pu: PHAN_UNG.find((p) => p.id === DAU[i].id) };
     const ds = luaChon();
@@ -139,6 +140,7 @@
   $('nTron').addEventListener('click', () => { dangChi = false; $('nTron').classList.remove('goi-y'); });
   new MutationObserver(() => { dangChi = false; veViec(); }).observe($('soKP'), { childList: true, characterData: true, subtree: true });
   veViec();
+  window.Gon = { veViec }; // truyen.js gọi khi cốt truyện đổi bước
 
   /* nhóm chất đang chọn luôn nằm trong tầm nhìn khi hàng nhóm vuốt ngang */
   function hienTab() {

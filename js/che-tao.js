@@ -59,6 +59,7 @@ window.CheTao = (() => {
     if (m.dap) return `Dập đúng ${m.dap} sự cố bằng tủ cấp cứu (đã dập ${Math.min(D.dap, m.dap)}/${m.dap}).`;
     if (m.diem) return `Đổi ở Chợ bằng ${m.diem} Điểm lab.`;
     if (m.tram) return 'Mở khi vào Trạm thử nghiệm (ghép đủ 12 mảnh bản đồ Sphaera Chemica).';
+    if (m.truyen) return `Có được khi theo cốt truyện, phần ${m.truyen} (xem Sổ câu hỏi).`;
     if (m.ngauBien) return 'Chất lạ: chỉ có từ Tủ Ngẫu Biến (trong phòng thầy). Chỉ dùng cho thuốc phụ, không chặn truyện.';
     if (m.nv) {
       const ds = NHIEM_VU.filter((v) => (v.thuong.nl || []).includes(n.id));
@@ -114,7 +115,7 @@ window.CheTao = (() => {
     if (AmThanh) AmThanh.khamPha();
     const cauVinh = v.an ? ['Ơ! Em phát hiện bí mật của tôi rồi à? Được, thưởng cho em!', 'Ha! Tôi giấu nhiệm vụ đó kỹ lắm mà. Giỏi!'] : ['Tốt lắm. Nhận thưởng đi, đừng làm nổ gì để ăn mừng nhé.', 'Xong rồi à? Nhanh đấy. Thưởng cho em!'];
     const cauLiko = v.an ? ['Ơ! Sao anh biết bí mật của em? Hay quá, em tặng anh này!', 'Woa, nhiệm vụ bí mật! Anh là thám tử à?'] : ['Hoan hô! Anh làm được rồi! Em tặng quà nè!', 'Yeah! Cảm ơn anh, quà của anh đây!'];
-    setTimeout(() => { if (v.ai === 'liko') noiLiko(chon(cauLiko), v.an ? 'ngacNhien' : 'cuoiLon'); else Phong.noiGS(chon(cauVinh), v.an ? 'ngacNhien' : 'vui', { log: true }); }, 400);
+    setTimeout(() => { if (v.ai === 'liko') noiLiko(chon(cauLiko), v.an ? 'ngacNhien' : 'cuoiLon', { cho: true }); else Phong.noiGS(chon(cauVinh), v.an ? 'ngacNhien' : 'vui', { cho: true }); }, 400);
   }
   function capNhatNut() {
     capNhatGhim();
@@ -127,6 +128,7 @@ window.CheTao = (() => {
   }
   function chayBang() {
     const o = hangCho[0]; if (!o) return;
+    if (!LuotLoi.choBang()) { setTimeout(chayBang, 250); return; } // còn thông báo hay cảnh khác đang hiện
     const d = document.createElement('div'); d.className = 'bang-bao' + (o.an ? ' an' : '') + (o.h >= 8 ? ' cv' : '');
     d.style.setProperty('--h', mauHiem(o.h));
     d.innerHTML = `<small>${esc(o.tieu)}</small><b>${esc(o.ten)}</b>${o.nv ? '' : badge(o.h)}<span>${esc(o.phu || '')}</span>`;
@@ -138,6 +140,8 @@ window.CheTao = (() => {
 
   /* ---------- ghi sự kiện từ các phòng ---------- */
   function su(k, v) {
+    if (window.Truyen) window.Truyen.su(k, v);
+    if (window.HuongDan) window.HuongDan.su(k, v);
     switch (k) {
       case 'dauSao': D.dauSao=Math.max(D.dauSao||0,v); break;
       case 'khaoSat': D.khaoSat=Math.max(D.khaoSat||0,v);break;
@@ -327,22 +331,30 @@ window.CheTao = (() => {
   }
 
   /* ---------- Liko Ronaldo ---------- */
-  let LK = null, dangNoi = false, goId = 0, hetId = 0, dangAn = false, daBatDau = false;
+  let LK = null, dangNoi = false, goId = 0, dangGo = '', dangAn = false, daBatDau = false;
   function logLk(ai, chu) {
     const log = $('tcLog'); if (!log) return;
     const d = document.createElement('div'); d.className = 'tc-dong ' + (ai === 'lk' ? 'lk' : 'ban');
     d.innerHTML = `<b>${ai === 'lk' ? 'Liko Ronaldo' : 'Bạn'}</b><span></span>`; d.querySelector('span').textContent = chu;
     log.appendChild(d); log.scrollTop = log.scrollHeight; while (log.children.length > 40) log.firstChild.remove();
   }
-  function noiLiko(chu, bc, o = {}) {
-    if (!LK) return;
-    LK.bieuCam(bc || LK.bc);
-    const b = $('likoLoi'), s = $('likoLoiChu'); if (!b || !s) return;
-    b.classList.add('hien'); clearInterval(goId); clearTimeout(hetId); s.textContent = ''; LK.noi(true);
-    let i = 0;
-    goId = setInterval(() => { s.textContent = chu.slice(0, ++i); if (i % 2 === 0 && chu[i] !== ' ' && AmThanh) AmThanh.noi(1.7); if (i >= chu.length) { clearInterval(goId); LK.noi(false); } }, 24);
-    hetId = setTimeout(() => b.classList.remove('hien'), o.giu || Math.max(4000, chu.length * 70));
+  LuotLoi.dangKy('lk', {
+    el: $('likoLoi'),
+    tat() { clearInterval(goId); dangGo = ''; if (LK) LK.noi(false); $('likoLoi').classList.remove('hien'); },
+    hetChu() { if (!dangGo) return false; clearInterval(goId); $('likoLoiChu').textContent = dangGo; dangGo = ''; LK.noi(false); return true; }
+  });
+  function noiLiko(chu, bc, o = {}) { // o.cho: lời tự bật, chờ thầy nói xong (js/luot-loi.js)
+    if (!LK || (window.Truyen && window.Truyen.likoVang())) return; // cốt truyện: em đang ở với Bá tước, ghế trống
     if (o.log !== false) logLk('lk', chu);
+    LuotLoi.noi('lk', () => hienLoiLK(chu, bc, o), o);
+  }
+  function hienLoiLK(chu, bc, o) {
+    LK.bieuCam(bc || LK.bc);
+    const b = $('likoLoi'), s = $('likoLoiChu');
+    b.classList.add('hien'); clearInterval(goId); s.textContent = ''; dangGo = chu; LK.noi(true);
+    let i = 0;
+    goId = setInterval(() => { s.textContent = chu.slice(0, ++i); if (i % 2 === 0 && chu[i] !== ' ' && AmThanh) AmThanh.noi(1.7); if (i >= chu.length) { clearInterval(goId); dangGo = ''; LK.noi(false); } }, 24);
+    return o.giu || Math.max(4000, chu.length * 70);
   }
   const TU_KHOA = [
     [0, ['ten', 'la ai', 'gioi thieu', 'bao nhieu tuoi', 'tuoi']],
@@ -381,10 +393,12 @@ window.CheTao = (() => {
     const mon = Phong.TUI.find((t) => t.ma === ma); if (!mon) return;
     if (Phong.phong !== 'gs') Phong.diToi('gs');
     if (dangAn) { P.toast('Liko đang bận "thưởng thức" món trước.'); return; }
+    if (window.Truyen && window.Truyen.likoVang()) return;
+    if (mon.loai === 'vat') { noiLiko(...ARC1.kyVat[mon.vat].liko); return; }
     const d = Phong.moTa(mon);
     logLk('ban', 'Đưa Liko: ' + d.ten);
     if (mon.loai !== 'mau' && THUOC[mon.thuoc] && THUOC[mon.thuoc].bom) { noiLiko(TRAM.lkBom, 'soHai', { giu: 6000 }); return; }
-    if (mon.loai === 'mau') { noiLiko('Không không! Đây là mẫu hóa chất thật, em không uống đâu! Mẹ em dặn hóa chất thật chỉ người lớn đeo kính, đeo găng mới được đụng.', 'soHai', { giu: 7000 }); return; }
+    if (mon.loai === 'mau') { noiLiko('Không không! Đây là mẫu hóa chất thật, em không uống đâu! Thầy dặn hóa chất thật chỉ người lớn đeo kính, đeo găng mới được đụng.', 'soHai', { giu: 7000 }); return; }
     const t = THUOC[mon.thuoc]; if (!t) return;
     dangAn = true; Phong.xoaTui(mon);
     noiLiko('Ực... ực... ực...', 'an', { log: false, giu: 1400 });
@@ -397,7 +411,7 @@ window.CheTao = (() => {
     if (ds.length) {
       if (AmThanh) AmThanh.no(mon.g > 500 ? 2 : 1);
       let bao = false;
-      ds.forEach((b) => LK.bienHinh(b, m.giay + (ds.length > 2 ? 6 : 0), () => { if (!bao) { bao = true; noiLiko('Ơ, hết rồi à? Em muốn biến hình nữa!', 'buon'); } }));
+      ds.forEach((b) => LK.bienHinh(b, m.giay + (ds.length > 2 ? 6 : 0), () => { if (!bao) { bao = true; noiLiko('Ơ, hết rồi à? Em muốn biến hình nữa!', 'buon', { cho: true }); } }));
       if (ds.length >= 3) { const k = $('likoKhung'); k.classList.add('sieu-bh'); setTimeout(() => k.classList.remove('sieu-bh'), 2500); }
     }
     const cau = LIKO_THUOC[mon.thuoc] || (ds.length ? chon(LIKO_CHUNG) : 'Hừm, chẳng thấy gì lạ. Anh pha nhầm à?');

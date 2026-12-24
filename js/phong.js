@@ -88,9 +88,10 @@ const Phong = (() => {
     if (P.G.dangChay && phongHienTai === 'lab') { P.toast('Phản ứng đang chạy, xem xong đã!'); return; }
     const cu = $('phong-' + phongHienTai), moi = $('phong-' + p);
     cu.hidden = true; moi.hidden = false; moi.classList.remove('vao-phong'); void moi.offsetWidth; moi.classList.add('vao-phong');
-    phongHienTai = p; if (window.Ao) window.Ao.vao(p); else AmThanh.cua();
+    LuotLoi.xoa(); phongHienTai = p; if (window.Ao) window.Ao.vao(p); else AmThanh.cua();
     document.querySelectorAll('[data-phong]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.phong === p)));
     if (p === 'gs') { chaoGS(); } else if (p === 'xuong') veNoi();
+    if (window.Truyen) window.Truyen.vao(p);
     if (p !== 'gs') AmThanh.nhac(false), $('dvRadio') && $('dvRadio').classList.remove('bat');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -110,23 +111,25 @@ const Phong = (() => {
       const pu = PHAN_UNG.find((p) => p.id === mon.pu);
       return { ten: 'Mẫu: ' + (pu ? pu.ten : '?'), mau: '#bfe9ff', nhan: '<span class="nhan-ct">CÓ THẬT</span>', phu: 'Phản ứng có thật, hiệu ứng game phóng đại', pu, hiem: 0 };
     }
+    if (mon.loai === 'vat') { const v = ARC1.kyVat[mon.vat]; return { ten: v.ten, mau: v.mau, nhan: '', phu: v.chu, hiem: 0, vat: true, hinh: v.hinh }; } // kỷ vật của cốt truyện: để ngắm, không đưa ai uống được
     const t = THUOC[mon.thuoc];
     if (t.bom) return { ten: t.ten, mau: t.mau, nhan: hiemHTML(t.hiem) + '<span class="nhan-kt">KHÔNG CÓ THẬT</span>', phu: 'Chỉ dùng ở Trạm thử nghiệm', t, hiem: t.hiem, bom: true };
     return { ten: t.ten, mau: t.mau, nhan: hiemHTML(t.hiem) + (t.nhan === 'that' ? '<span class="nhan-ct">CÓ THẬT</span>' : '<span class="nhan-kt">KHÔNG CÓ THẬT</span>'), phu: `${mon.g} g · độ mạnh ${MANH(mon.g).ten}${Array.isArray(t.bh) ? ' · biến hình kết hợp ' + t.bh.length : ''}`, t, hiem: t.hiem };
   }
+  const hinhMon = (d, id) => (d.vat ? `<span class="chai-thuoc tr-vat">${d.hinh}</span>` : chaiHTML(d.mau, id));
   const chaiHTML = (mau, id) => { const p = window.PX && PX.thuoc(id); return p ? `<img class="chai-thuoc px" src="${p}" alt="" draggable="false">` : `<span class="chai-thuoc" style="--m:${mau}"></span>`; };
   function veTui() {
     for (const [id, coDua] of [['tuiX', false], ['tuiGS', true]]) {
       const box = $(id); if (!box) continue;
       if (!TUI.length) { box.innerHTML = `<p class="tui-trong">Túi trống. ${coDua ? 'Pha thuốc ở Xưởng rồi mang sang đây.' : 'Thuốc pha xong nằm ở đây.'}</p>`; continue; }
-      box.innerHTML = TUI.map((m) => { const d = moTa(m); return `<div class="mon${d.bom ? ' mon-bom' : ''}" data-ma="${m.ma}">${chaiHTML(d.mau, m.thuoc)}<div class="mon-chu"><b>${d.ten}</b>${d.nhan}<small>${d.phu}</small></div>${d.bom ? `<span class="nut-dua"><button class="nut nho nut-tram" data-tram="${m.ma}"><i class="ic" data-ic="nam" aria-hidden="true"></i>Mang ra Trạm</button></span>` : coDua ? `<span class="nut-dua"><button class="nut nho" data-dua="${m.ma}">Đưa thầy</button>${window.CheTao ? `<button class="nut nho lk" data-dua-liko="${m.ma}">Đưa Liko</button>` : ''}</span>` : ''}</div>`; }).join('');
+      box.innerHTML = TUI.map((m) => { const d = moTa(m); return `<div class="mon${d.bom ? ' mon-bom' : ''}" data-ma="${m.ma}">${hinhMon(d, m.thuoc)}<div class="mon-chu"><b>${d.ten}</b>${d.nhan}<small>${d.phu}</small></div>${d.bom ? `<span class="nut-dua"><button class="nut nho nut-tram" data-tram="${m.ma}"><i class="ic" data-ic="nam" aria-hidden="true"></i>Mang ra Trạm</button></span>` : coDua && !d.vat ? `<span class="nut-dua"><button class="nut nho" data-dua="${m.ma}">Đưa thầy</button>${window.CheTao ? `<button class="nut nho lk" data-dua-liko="${m.ma}">Đưa Liko</button>` : ''}</span>` : ''}</div>`; }).join('');
       box.querySelectorAll('[data-tram]').forEach((b) => (b.onclick = () => (window.Tram ? window.Tram.mo({ tuTui: true }) : P.toast('Trạm thử nghiệm chưa mở.'))));
       if (coDua) {
         box.querySelectorAll('[data-dua]').forEach((b) => (b.onclick = () => duaThay(b.dataset.dua)));
         box.querySelectorAll('[data-dua-liko]').forEach((b) => (b.onclick = () => window.CheTao && window.CheTao.duaLiko(b.dataset.duaLiko)));
         box.querySelectorAll('.mon').forEach((el) => keo(el, {
           chiChuot: true,
-          batDau: (e) => bongKeo((() => { const m = TUI.find((t) => t.ma === el.dataset.ma); return chaiHTML(moTa(m).mau, m.thuoc); })(), e.clientX, e.clientY),
+          batDau: (e) => bongKeo((() => { const m = TUI.find((t) => t.ma === el.dataset.ma); return hinhMon(moTa(m), m.thuoc); })(), e.clientX, e.clientY),
           di: (x, y, g) => { dat(g, x, y); $('gsKhung').classList.toggle('nhan-do', trong($('gsKhung'), x, y)); const lk = $('likoKhung'); if (lk) lk.classList.toggle('nhan-do', trong(lk, x, y)); },
           tha: (x, y, g) => { g.remove(); $('gsKhung').classList.remove('nhan-do'); const lk = $('likoKhung'); if (lk) lk.classList.remove('nhan-do'); if (trong($('gsKhung'), x, y)) duaThay(el.dataset.ma); else if (lk && trong(lk, x, y) && window.CheTao) window.CheTao.duaLiko(el.dataset.ma); }
         }));
@@ -342,6 +345,8 @@ const Phong = (() => {
       raVat(ct.vat);
       X.noi = []; X.khuay = 0; veNoi(); X.ban = false; return;
     }
+    // Cốt truyện: Thuốc Hồi Âm chế gần đúng thì có cảnh riêng, không tính là thuốc thất bại
+    if (!ct && window.Truyen && window.Truyen.ganDung(ids)) { AmThanh.phut(); P.toast('Gần đúng rồi! Đem qua cho Bá tước nếm một ngụm xem.', 4000); X.noi = []; X.khuay = 0; veNoi(); X.ban = false; return; }
     const thuoc = ct ? ct.thuoc : 'thatBai';
     matNoi.lay(THUOC[thuoc]);
     const thieuLua = !ct && CONG_THUC.some((c) => c.can.length === bo.size && c.can.every((k) => bo.has(k)) && c.lua && !X.lua);
@@ -403,18 +408,32 @@ const Phong = (() => {
   const GS2 = GiaoSu.tao($('gsKhung'), { ghi: ghiBieuCam });
   const GS3 = GiaoSu.tao($('xGS'), { ghi: ghiBieuCam });
   function ghiBieuCam(bc) { su('bc', bc); if (!DA_THAY.has(bc)) { DA_THAY.add(bc); ghiLS('phb:bieu-cam', [...DA_THAY]); const s = $('soBC'); if (s) s.textContent = DA_THAY.size; } }
-  let goId = null, hetId = null;
+  // Khung lời của thầy. o.cho = lời tự bật, chờ tới lượt (js/luot-loi.js); không có thì nói ngay
+  let goId = null, dangGo = '';
+  LuotLoi.dangKy('gs', {
+    el: $('gsLoi'),
+    tat() { clearInterval(goId); dangGo = ''; GS2.noi(false); $('gsLoi').classList.remove('hien'); },
+    hetChu() { if (!dangGo) return false; clearInterval(goId); $('gsLoiChu').textContent = dangGo; dangGo = ''; GS2.noi(false); return true; }
+  });
   function noiGS(chu, bc, o = {}) {
+    if (o.log !== false) ghiLog('gs', chu);
+    LuotLoi.noi('gs', () => hienLoiGS(chu, bc, o), o);
+  }
+  // Câu tếu theo khoảnh khắc (js/khoanh-khac.js), kèm mặt truyện tranh
+  function teuGS(khi, bc, o = {}) {
+    const c = window.KhoanhKhac && KhoanhKhac.cau(khi); if (!c) return false;
+    P.G.mangDaNghe.add(c.khoa); P.capNhatSo(); P.luu(); noiGS(c.chu, bc, { mat: c.mat, ...o }); return true;
+  }
+  function hienLoiGS(chu, bc, o) {
     const chuot = GS2.bh.has('giongChuot');
     if (chuot) chu = chu.replace(/([.!?])(\s|$)/g, ' chít$1$2');
     GS2.bieuCam(bc || GS2.bc);
-    const b = $('gsLoi'), s = $('gsLoiChu');
+    const b = $('gsLoi'), s = $('gsLoiChu'), im = o.mat && window.KhoanhKhac ? KhoanhKhac.hien(o.mat, $('sanGS')) : 0; // mặt truyện tranh bật trước, nửa giây sau mới nói
     b.classList.toggle('chuot', chuot); b.classList.add('hien');
-    clearInterval(goId); clearTimeout(hetId); s.textContent = ''; GS2.noi(true);
-    let i = 0;
-    goId = setInterval(() => { s.textContent = chu.slice(0, ++i); if (i % 2 === 0 && chu[i] !== ' ') AmThanh.noi(chuot ? 2.4 : bc === 'bocHoa' || bc === 'gian' ? 0.85 : 1.1); if (i >= chu.length) { clearInterval(goId); GS2.noi(false); } }, 26);
-    hetId = setTimeout(() => b.classList.remove('hien'), o.giu || Math.max(4200, chu.length * 75));
-    if (o.log !== false) ghiLog('gs', chu);
+    clearInterval(goId); s.textContent = ''; dangGo = chu; GS2.noi(true);
+    let i = -Math.round(im / 26);
+    goId = setInterval(() => { if (++i <= 0) return; s.textContent = chu.slice(0, i); if (i % 2 === 0 && chu[i] !== ' ') AmThanh.noi(chuot ? 2.4 : bc === 'bocHoa' || bc === 'gian' ? 0.85 : 1.1); if (i >= chu.length) { clearInterval(goId); dangGo = ''; GS2.noi(false); } }, 26);
+    return o.giu || Math.max(4200, chu.length * 75);
   }
   function ghiLog(ai, chu) {
     const log = $('tcLog'); const d = document.createElement('div'); d.className = 'tc-dong ' + ai;
@@ -425,10 +444,11 @@ const Phong = (() => {
   let daChao = false;
   function chaoGS() {
     veTui();
+    if (window.Truyen && window.Truyen.vaoGS()) { daChao = true; return; } // cốt truyện nói thay lời chào
     const truyen = window.BanDo && window.BanDo.loiChao && window.BanDo.loiChao(); // lần đầu: kể chuyện tấm bản đồ
-    if (truyen) { daChao = true; setTimeout(() => noiGS(truyen, 'ngai', { giu: 9000 }), 350); return; }
-    if (!daChao) { daChao = true; setTimeout(() => noiGS('À, em đến phòng tôi à. Ngồi đi. Muốn hỏi gì thì hỏi, có thuốc gì pha được thì... đưa tôi thử. Tôi tin em. Một chút.', 'vui'), 350); }
-    else setTimeout(() => noiGS(chon(['Lại là em. Có chuyện gì nào?', 'Vào đi, nhớ đóng cửa kẻo khói bay vào.', 'Em mang gì đến cho tôi thế?']), 'binhThuong'), 300);
+    if (truyen) { daChao = true; setTimeout(() => noiGS(truyen, 'ngai', { giu: 7500, cho: true }), 350); return; }
+    if (!daChao) { daChao = true; setTimeout(() => noiGS('À, em đến phòng tôi à. Ngồi đi. Muốn hỏi gì thì hỏi, có thuốc gì pha được thì... đưa tôi thử. Tôi tin em. Một chút.', 'vui', { cho: true }), 350); }
+    else setTimeout(() => noiGS(chon(['Lại là em. Có chuyện gì nào?', 'Vào đi, nhớ đóng cửa kẻo khói bay vào.', 'Em mang gì đến cho tôi thế?']), 'binhThuong', { cho: true }), 300);
   }
   // chủ đề trò chuyện
   $('tcChon').innerHTML = TRO_CHUYEN.map((c, i) => `<button class="nut nho" data-tc="${i}">${c.hoi}</button>`).join('');
@@ -439,7 +459,7 @@ const Phong = (() => {
     ghiLog('ban', v); const k = boDau(v);
     if (window.CheTao && window.CheTao.dangNoiLiko()) { window.CheTao.hoiLiko(v, k); return; }
     su('chatVinh'); su('tu', k);
-    if (k.includes('ronaldo')) { setTimeout(() => noiGS(chon(['RONALDO?! Trong phòng này chỉ có MỘT huyền thoại thôi nhé!', 'Ai nhắc tên đó? Liko à? Thôi được, cậu ấy cũng... đá được. Một chút.']), 'bocHoa'), 350); return; }
+    if (k.includes('ronaldo')) { setTimeout(() => noiGS(chon(['RONALDO?! Trong phòng này chỉ có MỘT huyền thoại thôi nhé!', 'Ai nhắc tên đó? Nhóc nhà tôi xúi chứ gì? Thôi được, cậu ấy cũng... đá được. Một chút.']), 'bocHoa'), 350); return; }
     const c = TRO_CHUYEN.find((t) => t.tu.some((w) => k.includes(boDau(w))));
     setTimeout(() => { if (c) noiGS(chon(c.tra), c.bc); else { const t = chon(TRA_LOI_KHAC); noiGS(t.chu, t.bc); } }, 350);
   };
@@ -447,6 +467,7 @@ const Phong = (() => {
   let dangUong = false;
   async function duaThay(ma) {
     const mon = TUI.find((t) => t.ma === ma); if (!mon) return;
+    if (mon.loai === 'vat') { if (phongHienTai !== 'gs') diToi('gs'); noiGS(...ARC1.kyVat[mon.vat].thay); return; }
     if (mon.loai !== 'mau' && THUOC[mon.thuoc] && THUOC[mon.thuoc].bom) { if (phongHienTai !== 'gs') diToi('gs'); noiGS(TRAM.gsBom, 'soHai', { giu: 6000 }); return; }
     if (dangUong) { P.toast('Thầy đang bận "tận hưởng" món trước.'); return; }
     if (phongHienTai !== 'gs') diToi('gs');
@@ -473,12 +494,14 @@ const Phong = (() => {
     su('duaVinh', mon.thuoc);
     const dsBH = t.bh ? [].concat(t.bh) : [];
     if (dsBH.length) {
-      for (const gs of [GS2, P.GS1]) { gs.el.classList.toggle('manh', mon.g > 500); let baoXong = false; dsBH.forEach((b) => gs.bienHinh(b, m.giay + (dsBH.length > 2 ? 6 : 0), () => { if (gs === GS2 && !baoXong) { baoXong = true; noiGS(dsBH.length > 1 ? 'Phù... hết rồi. Biến hình kết hợp mệt thật đấy. Lần sau pha nhẹ tay thôi!' : 'Phù... hết tác dụng rồi. Trở lại bình thường. Đẹp trai như cũ.', 'binhThuong'); } })); }
+      for (const gs of [GS2, P.GS1]) { gs.el.classList.toggle('manh', mon.g > 500); let baoXong = false; dsBH.forEach((b) => gs.bienHinh(b, m.giay + (dsBH.length > 2 ? 6 : 0), () => { if (gs === GS2 && !baoXong) { baoXong = true; noiGS(dsBH.length > 1 ? 'Phù... hết rồi. Biến hình kết hợp mệt thật đấy. Lần sau pha nhẹ tay thôi!' : 'Phù... hết tác dụng rồi. Trở lại bình thường. Đẹp trai như cũ.', 'binhThuong', { cho: true }); } })); }
       if (dsBH.includes('phatSang')) $('sanGS').classList.add('toi-nhe'), setTimeout(() => $('sanGS').classList.remove('toi-nhe'), m.giay * 1000);
       if (dsBH.includes('coBap')) AmThanh.no(2.5);
       if (dsBH.length >= 3) { AmThanh.khamPha(); $('sanGS').classList.add('sieu-bh'); setTimeout(() => $('sanGS').classList.remove('sieu-bh'), 2500); }
     }
-    noiGS(chon(t.noi), t.bc, { giu: 6000 });
+    const do_ = ['choang', 'khoc', 'buon', 'soHai', 'gian', 'bocHoa'].includes(t.bc); // uống vào mà nhăn mặt
+    noiGS(chon(t.noi), t.bc, { giu: 6000, mat: do_ ? 'lietLuoi' : '' });
+    if (!dsBH.length && Math.random() < 0.4) teuGS(do_ ? 'uongDo' : 'uongHay', t.bc, { cho: true });
     if (t.that) setTimeout(() => ghiLog('gs', t.that), 800);
     if (!t.bh) setTimeout(() => GS2.bieuCam('binhThuong'), m.giay * 1000);
     setTimeout(() => (dangUong = false), 2200);
@@ -515,15 +538,24 @@ const Phong = (() => {
         const id = el.dataset.cam;
         if (trong($('gsKhung'), x, y)) {
           if (id === 'bong') { su('bong'); noiGS(chon(['Đội đầu! Bàn thắng!', 'Xem tôi tâng bóng này... một, hai, ba... vẫn còn phong độ!', 'Bóng đây rồi! Hồi xưa tôi đánh đầu ghi bàn như cơm bữa!']), 'meMan'); el.classList.add('tung'); AmThanh.bop(); setTimeout(() => { AmThanh.bop(); el.classList.remove('tung'); roi(el); }, 900); return; }
-          if (id === 'coc') { noiGS(DO_VAT_PHONG.coc.noi, 'vui'); el.classList.add('uong'); AmThanh.tom(); setTimeout(() => { el.classList.remove('uong'); el.style.left = '30%'; el.style.top = '58%'; }, 2500); return; }
+          if (id === 'coc') { noiGS(DO_VAT_PHONG.coc.noi, 'vui'); el.classList.add('uong'); AmThanh.tom(); setTimeout(() => { el.classList.remove('uong'); datCoc(); }, 2500); return; }
         }
         roi(el);
       }
     });
     el.addEventListener('click', () => { if (el.dataset.vuaKeo) return; const dv = DO_VAT_PHONG[el.dataset.cam]; noiGS(dv.noi + ' (Kéo thả nó vào thầy thử xem.)', dv.bc); });
   });
+  // cốc cà phê đứng ở mép trước bàn (toạ độ trong tranh), dù phòng cao thấp khác nhau
+  function datCoc() {
+    const el = sanGS.querySelector('[data-cam="coc"]'), m = sanGS.querySelector('svg.nen-gs').getScreenCTM(), s = sanGS.getBoundingClientRect();
+    if (!el || !m || !s.height) return;
+    el.style.left = '30%'; el.style.top = ((m.f + 268 * m.d - s.top) / s.height * 100) + '%';
+  }
+  let cocDaCam = false; sanGS.addEventListener('pointerdown', (e) => { if (e.target.closest('[data-cam="coc"]')) cocDaCam = true; });
+  if (window.ResizeObserver) new ResizeObserver(() => { if (!cocDaCam) datCoc(); }).observe(sanGS);
   function roi(el) { el.classList.add('roi'); el.style.top = '86%'; AmThanh.bop(); }
-  GS2.el.addEventListener('click', () => noiGS(chon(['Sao em chọc vào tôi?', 'Có chuyện gì thế?', 'Hỏi gì thì hỏi đi, đừng nhìn tôi chằm chằm thế.', 'Tôi đang suy nghĩ về phản ứng tiếp theo đấy.']), chon(['nghiNgo', 'ngacNhien', 'ngai', 'binhThuong'])));
+  let choc = []; // chọc ba cái trong vài giây thì thầy nhột
+  GS2.el.addEventListener('click', () => { const n = performance.now(); choc = choc.filter((t) => n - t < 4500).concat(n); if (choc.length >= 3 && teuGS('nhot', 'cuoiLon')) { choc = []; return; } noiGS(chon(['Sao em chọc vào tôi?', 'Có chuyện gì thế?', 'Hỏi gì thì hỏi đi, đừng nhìn tôi chằm chằm thế.', 'Tôi đang suy nghĩ về phản ứng tiếp theo đấy.']), chon(['nghiNgo', 'ngacNhien', 'ngai', 'binhThuong'])); });
   // sổ biểu cảm
   $('nBC').onclick = () => {
     const h = $('hopThe');
