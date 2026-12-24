@@ -225,7 +225,7 @@ window.PHIM_TAY = {};
 
   /* ================= HÌNH CUỐI CHƯƠNG ================= hai cái ly, và một chiếc lá rơi nửa chừng thì dừng lại */
   CUA_FILE.ket = { ten: 'Hết chương 1', canh: [
-    { anh: '6-1', giay: 8.6, vao: 'mo', may: [[0, 0.5, 0.52, 1.1], [8.6, 0.5, 0.5, 1]], mua: '', moc: [[0, 'tatNhac', 1.5], [4.05, 'tieng', 'ngan', 0.7], [5.4, 'lop', 'ph-hien']], la: { x: 420, y0: 120, y1: 330 },
+    { anh: '6-1', den: [{ x: 1262, y: 455, r: 190, nhip: 0.35, to: 0.22 }], giay: 8.6, vao: 'mo', may: [[0, 0.42, 0.52, 1.1], [8.6, 0.42, 0.5, 1.01]], mua: '', moc: [[0, 'tatNhac', 1.5], [4.05, 'tieng', 'ngan', 0.7], [5.4, 'lop', 'ph-hien']], la: { x: 420, y0: 120, y1: 330 },
       html: '<svg class="ph-la" viewBox="0 0 60 40" aria-hidden="true"><path d="M4 30Q14 4 54 8Q48 34 12 32Z" fill="#d98a3a" stroke="#4a2410" stroke-width="2.4" stroke-linejoin="round"/><path d="M4 30Q26 24 48 12M20 25l4-9M30 21l5-8" fill="none" stroke="#4a2410" stroke-width="1.6" stroke-linecap="round"/></svg><p class="ph-het">Hết chương 1</p>',
       moiKhung(st, k) { // rơi lững lờ bốn giây rồi đứng yên hẳn giữa trời
         const l = k.c.la, p = Math.min(1, k.t / 4), e = k.may.querySelector('.ph-la'); if (!e) return; const y = l.y0 + (l.y1 - l.y0) * p, x = l.x + Math.sin(p * 9) * 46 * (1 - p * 0.3); e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(Math.sin(p * 9 + 1) * 34).toFixed(1)}deg)`; } }
