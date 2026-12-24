@@ -7,7 +7,7 @@
    }
    Kịch bản quay của từng phim nằm ở phim-du-lieu.js (PHIM_CANH). Tranh ở phim/*.webp, cỡ chuẩn 1600 × 900, mọi tọa độ trong kịch bản quay tính theo cỡ đó.
    Mỗi cảnh quay:
-     anh    tên tranh · lop: các lớp cắt rời đặt trên tranh [{anh, x, y, w, d, tho, nhip, tat, di, lao}], tat = giây lớp đó biến mất, di = [lệch lúc đầu, lệch lúc cuối, giây đi, giây dừng, nhún mấy điểm ảnh, giây mỗi bước]: nhân vật bước ngang; lao = [lệch ngang, lệch dọc, giây bắt đầu, giây tới nơi, run mấy điểm ảnh]: lao tới mỗi lúc một nhanh rồi khựng lại, run là bị chặn mà vẫn đang ghì; d = gần hay xa (1 = dính vào tranh, lớn hơn = gần máy quay, trôi nhanh hơn), tho = biên độ thở (0.004 = nhô lên xuống bốn phần nghìn)
+     anh    tên tranh · lop: các lớp cắt rời đặt trên tranh [{anh, x, y, w, d, tho, nhip, tat, di, lao, lac}], lac = [ngang, dọc, mấy giây một lượt] = đung đưa qua lại (lau, vẫy), tat = giây lớp đó biến mất, di = [lệch lúc đầu, lệch lúc cuối, giây đi, giây dừng, nhún mấy điểm ảnh, giây mỗi bước]: nhân vật bước ngang; lao = [lệch ngang, lệch dọc, giây bắt đầu, giây tới nơi, run mấy điểm ảnh]: lao tới mỗi lúc một nhanh rồi khựng lại, run là bị chặn mà vẫn đang ghì; d = gần hay xa (1 = dính vào tranh, lớn hơn = gần máy quay, trôi nhanh hơn), tho = biên độ thở (0.004 = nhô lên xuống bốn phần nghìn)
      nv     true hoặc {d, tho, nhip, goc}: nhân vật cắt rời khỏi nền, là file <anh>-nv.webp cùng cỡ, đặt đúng chỗ cũ; <anh>.webp khi đó chỉ còn nền
      mat    [x, y, rộng, cao, [giây chớp...]]: mí mắt khép, file <anh>-mat.webp gồm hai ô chồng dọc (khép nửa, khép hẳn). Mỗi mục là giây bắt đầu chớp, hoặc [giây, nhắm bao lâu]
      mieng  [x, y, rộng, cao, ai]: miệng khép, file <anh>-mieng.webp. Che lên miệng đang mở trong tranh; người đó (ai, thường là 'lk') nói thì miệng mấp máy
@@ -97,6 +97,7 @@ window.Phim = (() => {
       const d = (o.d || 1) - 1, gx = (0.5 - x) * d * W, gy = (0.5 - y) * d * H * 0.6, tho = o.tho && !giam.matches ? 1 + Math.sin(k.t * (o.nhip || 1.5) + k.pha) * o.tho : 1, zz = 1 + (z - 1) * d; let bx = 0, by = 0;
       if (o.di) { const [tu, toi, t0, t1, nhun = 7, buoc = 0.6] = o.di, q = giam.matches ? 1 : kep((k.t - t0) / (t1 - t0), 0, 1); bx = tu + (toi - tu) * (1 - (1 - q) ** 1.35); if (q > 0 && q < 1) by = -Math.abs(Math.sin((k.t - t0) / buoc * Math.PI)) * nhun * Math.min(1, (1 - q) * 6); }
       if (o.lao) { const [xa, cao, t0, t1, run = 0] = o.lao, q = giam.matches ? 1 : kep((k.t - t0) / (t1 - t0), 0, 1), v = 1 - q ** 2.4; bx += xa * v; by += cao * v; if (q === 1 && run && !giam.matches) { const e = run * (0.35 + 0.65 * Math.exp((t1 - k.t) * 2.2)); bx += (Math.random() - 0.5) * e; by += (Math.random() - 0.5) * e; } }
+      if (o.lac && !giam.matches) { const g = Math.sin(k.t / (o.lac[2] || 1) * 6.283); bx += o.lac[0] * g; by += (o.lac[1] || 0) * g * g; }
       o.el.style.transform = `translate(${(gx + bx).toFixed(1)}px, ${(gy + by).toFixed(1)}px) scale(${zz.toFixed(4)}, ${(zz * tho).toFixed(4)})`;
       if (o.tat !== undefined) o.el.style.visibility = k.t < o.tat ? '' : 'hidden';
     }
