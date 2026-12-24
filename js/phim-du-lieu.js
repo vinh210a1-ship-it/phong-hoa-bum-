@@ -207,7 +207,7 @@ window.PHIM_TAY = {};
     { anh: '5-3', nv: { d: 1.08, tho: 0.003, nhip: 1.7 }, mat: [731, 518, 140, 57, [0.7, 4.3]], noi: [798, 609, 35, 18, 'lk'], den: [{ x: 733, y: 201, r: 80, nhip: 1.3, to: 0.35 }, { x: 887, y: 201, r: 80, nhip: 1.3, to: 0.35 }], giay: 5.6, vao: 'mo', may: [[0, 0.5, 0.46, 1.03], [1.2, 0.5, 0.48, 1.06], [5.6, 0.505, 0.62, 1.5]], loi: [lk('Gắn vô đó là nó mòn mất đó chú.', 1.2)] },
     { anh: '5-4', giay: 8, vao: 'mo', may: [[0, 0.5, 0.42, 1.02], [9, 0.5, 0.4, 1.14]], loi: [fe('Bá tước thì ta làm đủ rồi.', 1.4), fe('Ta làm chú của con thôi.', 0, { nghi: 700 })] },
     { anh: '2-9', may: [[0, 0.5, 0.5, 1.03]], cho: { x: 800, y: 360, r: 175 }, lam: 'ganHuan' },
-    { anh: '5-6', giay: 15, may: [[0, 0.5, 0.62, 1.22], [6, 0.5, 0.55, 1.12], [15, 0.5, 0.5, 1]], mua: 'len', muaTo: 0.9, muaMau: 'nuoc', muaSau: 0.05, moc: [[0, 'mua', 'dung', 0.9, 1.2], [4.2, 'mua', 'xuong', 0.9, 2.4], [2.4, 'nhac', 'hy-vong', 0.85, 1.6, 95.6]] },
+    { anh: '5-6', bien: [668, 890], giay: 15, may: [[0, 0.497, 0.7, 2.1], [3.6, 0.497, 0.69, 1.9], [13.5, 0.5, 0.5, 1], [15, 0.5, 0.5, 1]], mua: 'len', muaTo: 0.9, muaMau: 'nuoc', muaSau: 0.05, moc: [[0, 'mua', 'dung', 0.9, 1.2], [4.2, 'mua', 'xuong', 0.9, 2.4], [2.4, 'nhac', 'hy-vong', 0.85, 1.6, 95.6]] },
     { anh: '5-7', giay: 10, vao: 'mo', may: [[0, 0.5, 0.5, 1.02], [10, 0.5, 0.42, 1.16]], mua: 'xuong', muaTo: 0.6, loi: [lk('Vậy là con về kịp nha chú!', 2)] }
   ] };
   // Kéo huân chương lên chỗ trống giữa bản lề
