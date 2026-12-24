@@ -88,7 +88,7 @@ window.Phim = (() => {
     const { w, h } = st.co, s = Math.max(w / W, h / H) * z, L = kep(w / 2 - x * W * s, w - W * s, 0), Tr = kep(h / 2 - y * H * s, h - H * s, 0);
     k.may.style.transform = `translate(${(L + dx).toFixed(2)}px, ${(Tr + dy).toFixed(2)}px) scale(${s.toFixed(5)})`;
     for (const o of k.lop) { // lớp gần thì trôi ngược hướng máy nhiều hơn lớp xa
-      const d = (o.d || 1) - 1, gx = (0.5 - x) * d * W, gy = (0.5 - y) * d * H * 0.6, tho = o.tho ? 1 + Math.sin(k.t * (o.nhip || 1.5) + k.pha) * o.tho : 1, zz = 1 + (z - 1) * d;
+      const d = (o.d || 1) - 1, gx = (0.5 - x) * d * W, gy = (0.5 - y) * d * H * 0.6, tho = o.tho && !giam.matches ? 1 + Math.sin(k.t * (o.nhip || 1.5) + k.pha) * o.tho : 1, zz = 1 + (z - 1) * d;
       o.el.style.transform = `translate(${gx.toFixed(1)}px, ${gy.toFixed(1)}px) scale(${zz.toFixed(4)}, ${(zz * tho).toFixed(4)})`;
     }
     for (const o of k.den) o.el.style.opacity = ((o.to === undefined ? 0.75 : o.to) * (0.72 + 0.28 * Math.sin(k.t * (o.nhip || 2) + (o.lech || 0)))).toFixed(3);

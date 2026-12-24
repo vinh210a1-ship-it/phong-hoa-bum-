@@ -29,7 +29,8 @@
 .ph-vong { position: absolute; width: 200px; height: 200px; border-radius: 50%; border: 3px solid rgba(255, 250, 232, .95); box-shadow: 0 0 16px 5px rgba(255, 238, 190, .7), inset 0 0 14px 4px rgba(170, 220, 255, .55); pointer-events: none; }
 /* đoạn tự tay làm: nằm trong tranh (lau, gắn huân chương) hoặc nằm trên màn phim (tờ giấy) */
 .ph-tay { position: absolute; inset: 0; transition: opacity .5s; } .ph-tan { opacity: 0; }
-.ph-lau .lr-gie { width: 840px; transform: translate(-18.5%, -29%); } .ph-lau .lr-gie img { display: block; width: 100%; filter: brightness(.86) saturate(.92) drop-shadow(0 12px 10px rgba(0, 0, 0, .45)); }
+.ph-lau .lr-gie { width: 1586px; transform: translate(-9.8%, -19.8%); } .ph-lau .lr-moi > img { animation-name: phMoi; transform-origin: 10% 20%; } @keyframes phMoi { 0%, 100% { transform: translate(-70px, -24px); } 25% { transform: translate(8px, -72px) rotate(3deg); } 50% { transform: translate(74px, 8px); } 75% { transform: translate(0, 62px) rotate(-3deg); } } /* tay lau thử một vòng, mời người chơi cầm lấy */
+.ph-lau .lr-gie img { display: block; width: 100%; filter: brightness(.86) saturate(.92) drop-shadow(0 12px 10px rgba(0, 0, 0, .45)); }
 .ph-vach { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #20262e; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; } .ph-vach g { filter: drop-shadow(0 2px 0 rgba(255, 255, 255, .5)); }
 .ph-vach g.hien { animation: phVach 1.5s ease-out; } @keyframes phVach { 12% { stroke: #fff6d6; filter: drop-shadow(0 0 16px #ffd88a) drop-shadow(0 0 5px #fff); } 100% { stroke: #20262e; } }
 .ph-giup { position: absolute; z-index: 5; right: 14px; bottom: max(2.2dvh, env(safe-area-inset-bottom)); min-height: 40px; padding: 6px 16px; border-radius: 20px; border: 1px solid rgba(255, 230, 172, .5); background: rgba(0, 0, 0, .6); color: #ffe6ac; font: 600 14px/1 var(--f-chu); cursor: pointer; } .ph-giup[hidden] { display: none; }
@@ -51,6 +52,6 @@
 @media (max-aspect-ratio: 1/1) { /* cầm dọc */
   .ph-man { top: 11dvh; bottom: 29dvh; } .ph-duoi { bottom: auto; top: 73dvh; } .ph-loi, .ph-nhac { align-self: start; }
   .ph-loi { font-size: clamp(18px, 4.8vw, 25px); } .ph-loi small { font-size: clamp(15px, 3.9vw, 19px); } .ph-nhac { font-size: clamp(15px, 4.1vw, 20px); } .ph-tiep { bottom: 7dvh; }
-  .ph-lau .lr-gie { width: 1040px; } .ph-giup { bottom: 7dvh; } .ph-to { width: 96%; } .ph-het { font-size: 74px; }
+  .ph-lau .lr-gie { width: 1964px; } .ph-giup { bottom: 7dvh; } .ph-to { width: 96%; } .ph-het { font-size: 74px; }
 }
 @media (prefers-reduced-motion: reduce) { .ph-mon, .ph-tiep, .ph-dich, .ph-dong.moi, .ph-thu, .ph-dai-mg { animation: none; } .ph-canh { transition-duration: .2s; } }
