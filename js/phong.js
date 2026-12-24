@@ -419,15 +419,20 @@ const Phong = (() => {
     if (o.log !== false) ghiLog('gs', chu);
     LuotLoi.noi('gs', () => hienLoiGS(chu, bc, o), o);
   }
+  // Câu tếu theo khoảnh khắc (js/khoanh-khac.js), kèm mặt truyện tranh
+  function teuGS(khi, bc, o = {}) {
+    const c = window.KhoanhKhac && KhoanhKhac.cau(khi); if (!c) return false;
+    P.G.mangDaNghe.add(c.khoa); P.capNhatSo(); P.luu(); noiGS(c.chu, bc, { mat: c.mat, ...o }); return true;
+  }
   function hienLoiGS(chu, bc, o) {
     const chuot = GS2.bh.has('giongChuot');
     if (chuot) chu = chu.replace(/([.!?])(\s|$)/g, ' chít$1$2');
     GS2.bieuCam(bc || GS2.bc);
-    const b = $('gsLoi'), s = $('gsLoiChu');
+    const b = $('gsLoi'), s = $('gsLoiChu'), im = o.mat && window.KhoanhKhac ? KhoanhKhac.hien(o.mat, $('sanGS')) : 0; // mặt truyện tranh bật trước, nửa giây sau mới nói
     b.classList.toggle('chuot', chuot); b.classList.add('hien');
     clearInterval(goId); s.textContent = ''; dangGo = chu; GS2.noi(true);
-    let i = 0;
-    goId = setInterval(() => { s.textContent = chu.slice(0, ++i); if (i % 2 === 0 && chu[i] !== ' ') AmThanh.noi(chuot ? 2.4 : bc === 'bocHoa' || bc === 'gian' ? 0.85 : 1.1); if (i >= chu.length) { clearInterval(goId); dangGo = ''; GS2.noi(false); } }, 26);
+    let i = -Math.round(im / 26);
+    goId = setInterval(() => { if (++i <= 0) return; s.textContent = chu.slice(0, i); if (i % 2 === 0 && chu[i] !== ' ') AmThanh.noi(chuot ? 2.4 : bc === 'bocHoa' || bc === 'gian' ? 0.85 : 1.1); if (i >= chu.length) { clearInterval(goId); dangGo = ''; GS2.noi(false); } }, 26);
     return o.giu || Math.max(4200, chu.length * 75);
   }
   function ghiLog(ai, chu) {
@@ -494,7 +499,9 @@ const Phong = (() => {
       if (dsBH.includes('coBap')) AmThanh.no(2.5);
       if (dsBH.length >= 3) { AmThanh.khamPha(); $('sanGS').classList.add('sieu-bh'); setTimeout(() => $('sanGS').classList.remove('sieu-bh'), 2500); }
     }
-    noiGS(chon(t.noi), t.bc, { giu: 6000 });
+    const do_ = ['choang', 'khoc', 'buon', 'soHai', 'gian', 'bocHoa'].includes(t.bc); // uống vào mà nhăn mặt
+    noiGS(chon(t.noi), t.bc, { giu: 6000, mat: do_ ? 'lietLuoi' : '' });
+    if (!dsBH.length && Math.random() < 0.4) teuGS(do_ ? 'uongDo' : 'uongHay', t.bc, { cho: true });
     if (t.that) setTimeout(() => ghiLog('gs', t.that), 800);
     if (!t.bh) setTimeout(() => GS2.bieuCam('binhThuong'), m.giay * 1000);
     setTimeout(() => (dangUong = false), 2200);
@@ -547,7 +554,8 @@ const Phong = (() => {
   let cocDaCam = false; sanGS.addEventListener('pointerdown', (e) => { if (e.target.closest('[data-cam="coc"]')) cocDaCam = true; });
   if (window.ResizeObserver) new ResizeObserver(() => { if (!cocDaCam) datCoc(); }).observe(sanGS);
   function roi(el) { el.classList.add('roi'); el.style.top = '86%'; AmThanh.bop(); }
-  GS2.el.addEventListener('click', () => noiGS(chon(['Sao em chọc vào tôi?', 'Có chuyện gì thế?', 'Hỏi gì thì hỏi đi, đừng nhìn tôi chằm chằm thế.', 'Tôi đang suy nghĩ về phản ứng tiếp theo đấy.']), chon(['nghiNgo', 'ngacNhien', 'ngai', 'binhThuong'])));
+  let choc = []; // chọc ba cái trong vài giây thì thầy nhột
+  GS2.el.addEventListener('click', () => { const n = performance.now(); choc = choc.filter((t) => n - t < 4500).concat(n); if (choc.length >= 3 && teuGS('nhot', 'cuoiLon')) { choc = []; return; } noiGS(chon(['Sao em chọc vào tôi?', 'Có chuyện gì thế?', 'Hỏi gì thì hỏi đi, đừng nhìn tôi chằm chằm thế.', 'Tôi đang suy nghĩ về phản ứng tiếp theo đấy.']), chon(['nghiNgo', 'ngacNhien', 'ngai', 'binhThuong'])); });
   // sổ biểu cảm
   $('nBC').onclick = () => {
     const h = $('hopThe');

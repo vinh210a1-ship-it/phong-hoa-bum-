@@ -40,8 +40,10 @@
     const m = G.gian;
     return m <= 0 ? chon(['binhThuong', 'nghiNgo', 'ngai']) : m === 1 ? chon(['nghiNgo', 'gian', 'buon']) : m === 2 ? 'gian' : chon(['bocHoa', 'khoc']);
   }
+  const KK = window.KhoanhKhac; // mặt truyện tranh và câu tếu theo khoảnh khắc (js/khoanh-khac.js)
+  const teu = (khi, o) => { const c = KK && KK.cau(khi); if (c) noi(c, { vui: true, ...o }); return !!c; };
   function noi(cau, o = {}) {
-    // cau: {chu, khoa} hoặc chuỗi
+    // cau: {chu, khoa, mat} hoặc chuỗi
     let chu = typeof cau === 'string' ? cau : cau.chu;
     if (cau.khoa) { if (!G.mangDaNghe.has(cau.khoa)) { G.mangDaNghe.add(cau.khoa); capNhatSo(); luu(); } }
     if (GS1.bh.has('giongChuot')) chu = chu.replace(/([.!?])(\s|$)/g, ' chít$1$2');
@@ -49,10 +51,13 @@
     thay.classList.add('vao'); thay.classList.toggle('gian', !!o.gian);
     GS1.bieuCam(bcTheoGian(o));
     clearInterval(goChu); clearTimeout(hetLoi);
-    span.textContent = ''; loi.classList.add('hien'); GS1.noi(true);
-    let i = 0;
+    const mat = KK && (cau.mat || KK.matCua(cau.khoa)), im = mat ? KK.hien(mat, $('san')) : 0; // im bao nhiêu mili giây cho người chơi kịp thấy mặt thầy
+    span.textContent = ''; loi.classList.toggle('hien', !im); GS1.noi(!im);
+    let i = -Math.round(im / (o.nhanh ? 18 : 28));
     goChu = setInterval(() => {
-      span.textContent = chu.slice(0, ++i);
+      if (++i <= 0) return;
+      if (i === 1) { loi.classList.add('hien'); GS1.noi(true); }
+      span.textContent = chu.slice(0, i);
       if (i % 2 === 0 && chu[i] !== ' ') AmThanh.noi(GS1.bh.has('giongChuot') ? 2.4 : o.gian ? 0.85 : 1.15);
       if (i >= chu.length) { clearInterval(goChu); GS1.noi(false); }
     }, o.nhanh ? 18 : 28);
@@ -158,7 +163,9 @@
     G.dangChay = false; khoaNut(false);
     const pu = timPU();
     if (pu && pu.tucThi && (pu.can.includes(id) || (pu.can.includes('@nuoc') && NHOM_NUOC.includes(id)))) chay(pu);
+    else if (pu && pu.suCo && !G.khamPha.has(pu.id) && !daLo.has(pu.id) && Math.random() < 0.6) { daLo.add(pu.id); teu('sapNo', { giu: 3000 }); }
   }
+  const daLo = new Set(), lanSai = {}; // phản ứng thầy đã "lùi ra một chút" · đổ sai cùng một bộ chất mấy lần
   function tron() {
     if (G.dangChay || G.suCo) return;
     if (!G.coc.length) { if (Canh.st.lua) { toast('Đốt không khí à? Cho gì đó vào cốc đã.'); } else toast('Cốc đang trống.'); return; }
@@ -168,7 +175,8 @@
   async function khongGi() {
     G.dangChay = true; khoaNut(true);
     const t = Canh.chay({ k: 'khongGi' });
-    toast((window.Truyen && window.Truyen.thuSai(G.coc)) || chon(KHONG_GI), 3600);
+    const bo = [...G.coc].sort().join('+'), nhacTruyen = window.Truyen && window.Truyen.thuSai(G.coc); lanSai[bo] = (lanSai[bo] || 0) + 1;
+    if (nhacTruyen || !(lanSai[bo] === 3 ? teu('saiBa') : Math.random() < 0.35 && teu('khongHop'))) toast(nhacTruyen || chon(KHONG_GI), 3600);
     chamDoan('khong');
     await choHieuUng(t);
     donCoc(); G.dangChay = false; khoaNut(false);
@@ -236,7 +244,8 @@
     capNhatTinhTrang();
     setTimeout(() => {
       if (!G.suCo) return;
-      const lan = G.soSuCo;
+      const lan = G.soSuCo, to = pu.fx && pu.fx.p >= 5;
+      if (lan === 1 ? teu('noDau', { roi: false }) : Math.random() < 0.4 && teu(to ? 'noTo' : 'no', { roi: false })) return;
       const cau = lan >= 5 && Math.random() < 0.5 ? cauTu('gian') : cauMang(pu.suCo, pu);
       noi(cau, { gian: true, roi: false });
     }, 500);
@@ -284,7 +293,7 @@
       G.gian = Math.min(4, G.gian + 1);
       const iSai = { co2: 0, nuoc: 1, abc: sc.loai === 'chay-kim-loai' ? 2 : 7, lau: 3, voisen: 1, tuhut: 5 }[id];
       const i = sc.loai === 'axit-bam' ? 4 : sc.loai === 'khi-doc' && id !== 'tuhut' ? 6 : iSai != null ? iSai : 7;
-      noi({ chu: MANG.sai[i], khoa: 'sai:' + i }, { gian: true, roi: false });
+      if (!(Math.random() < 0.35 && teu('dapSai', { roi: false }))) noi({ chu: MANG.sai[i], khoa: 'sai:' + i }, { gian: true, roi: false });
     } else { sc.sai += 0.5; AmThanh.sai(); if (Math.random() < 0.5) noi({ chu: MANG.sai[7], khoa: 'sai:7' }, { gian: true, roi: false }); }
     if (id === 'ruamat') await cho(2100 / Math.max(0.35, Canh.tocDo));
     moKhoaDungCu();
@@ -310,7 +319,7 @@
     luu(); capNhatSo(); capNhatTinhTrang();
     $('phanHoi').className = 'phan-hoi tot'; $('phanHoi').textContent = `Đã xử lý xong sau ${giay.toFixed(1)} giây. +${diem} điểm lab.`;
     Canh.chu('AN TOÀN!', { co: 56, mau: '#8be33d', vien: '#2b1a4a' }); AmThanh.ting();
-    noi(sc.sai === 0 ? cauTu('khen') : { chu: 'Dập được rồi đấy, nhưng em dùng sai dụng cụ. Đọc lại thẻ đi!', khoa: null }, { vui: sc.sai === 0, giu: 3600 });
+    if (!(sc.sai === 0 && Math.random() < 0.4 && teu('dapXong', { giu: 3600 }))) noi(sc.sai === 0 ? cauTu('khen') : { chu: 'Dập được rồi đấy, nhưng em dùng sai dụng cụ. Đọc lại thẻ đi!', khoa: null }, { vui: sc.sai === 0, giu: 3600 });
     await cho(1400);
     if (sc.moi) moThe(sc.pu, true);
     layMau(sc.pu);
@@ -339,14 +348,14 @@
     const li = (ds || []).map((k) => NGUON[k]).filter(Boolean).map((n) => n.url ? `<li><a href="${n.url}" target="_blank" rel="noopener">${n.ten}</a></li>` : `<li>${n.ten}</li>`).join('');
     return li ? `<div class="muc"><h3>Nguồn</h3><ul class="nguon">${li}</ul></div>` : '';
   }
-  let sauThe = null; // vùng kiến thức thầy sẽ nói khi đóng thẻ khám phá mới
+  let sauThe = null, theMoi = false; // vùng kiến thức thầy sẽ nói khi đóng thẻ khám phá mới · thẻ đang mở là khám phá mới, không có sự cố
   function moThe(pu, laMoi) {
     const h = $('hopThe'); h.className = 'hop';
     const sc = pu.suCo ? SU_CO[pu.suCo] : null;
     const nguy = [1, 2, 3, 4, 5].map((i) => `<i class="${i <= pu.nguyHiem ? 'on' : ''}"></i>`).join('');
     const tenNhan = { A: 'A: đã đọc nguồn', 'A-abs': 'A-abs: chỉ đọc tóm tắt', B: 'B: nguồn thứ cấp', G: 'G: suy luận' }[pu.nhan] || pu.nhan;
     const vung = window.BanDo ? window.BanDo.vungCua(pu.id) : [];
-    sauThe = laMoi && vung.length ? chon(vung) : null; // đóng thẻ thì thầy nói một câu về vùng này
+    theMoi = laMoi && !sc; sauThe = laMoi && vung.length ? chon(vung) : null; // đóng thẻ thì thầy nói một câu về vùng này
     // đợt 5: bớt chữ. Hiện tên, phương trình, vùng kiến thức, ngoài đời, mức nguy hiểm; phần còn lại gấp vào "Thêm".
     h.innerHTML = `${laMoi ? '<span class="mac">KHÁM PHÁ MỚI! +100</span>' : ''}<h2>${pu.ten}</h2>
       <div class="pt">${pu.pt}</div>
@@ -372,7 +381,8 @@
   }
   function dongThe() {
     $('manThe').hidden = true;
-    const v = sauThe; sauThe = null;
+    const v = sauThe, moi = theMoi; sauThe = null; theMoi = false;
+    if (moi && !G.suCo && Math.random() < 0.4) { setTimeout(() => { if (!G.suCo && !G.dangChay) teu('moi'); }, 350); return; }
     if (v && v.noi && v.noi.length && !G.suCo && Math.random() < 0.7) setTimeout(() => { if (!G.suCo && !G.dangChay) noi(chon(v.noi), { bc: chon(['vui', 'tuHao', 'binhThuong']), giu: 5200 }); }, 350);
   }
   $('manThe').addEventListener('click', (e) => { if (e.target === $('manThe') && !G.suCo && $('nDong')) dongThe(); });
@@ -398,7 +408,7 @@
   }
   function moMang() {
     const h = $('hopThe');
-    const ten = { chung: 'Mắng chung', 'chay-kim-loai': 'Cháy kim loại', 'axit-bam': 'Axit bắn', 'chay-dau': 'Cháy dầu', 'chay-thuong': 'Cháy thường', 'khi-doc': 'Khí độc', 'bot-tran': 'Bọt tràn', sai: 'Dùng sai dụng cụ', gian: 'Giận tím người (từ sự cố thứ 5)', khen: 'Khen (hiếm)', khenDung: 'Khen làm đúng', tanHoang: 'Phòng tan hoang' };
+    const ten = { chung: 'Mắng chung', 'chay-kim-loai': 'Cháy kim loại', 'axit-bam': 'Axit bắn', 'chay-dau': 'Cháy dầu', 'chay-thuong': 'Cháy thường', 'khi-doc': 'Khí độc', 'bot-tran': 'Bọt tràn', sai: 'Dùng sai dụng cụ', gian: 'Giận tím người (từ sự cố thứ 5)', khen: 'Khen (hiếm)', khenDung: 'Khen làm đúng', tanHoang: 'Phòng tan hoang', teu: 'Tếu tếu, mỗi lúc một câu' };
     let html = '';
     for (const [k, ds] of Object.entries(MANG)) {
       html += `<h4>${ten[k] || k}</h4>` + ds.map((t, i) => G.mangDaNghe.has(k + ':' + i) ? `<li>${t}</li>` : '<li class="an">??? Chưa nghe câu này</li>').join('');
@@ -451,7 +461,8 @@
   }));
   $('nVao').onclick = () => {
     AmThanh.khoiDong(); $('manDau').hidden = true;
-    setTimeout(() => noi(G.khamPha.size ? 'Lại là em à. Hôm nay đừng làm cháy gì nhé. Làm ơn.' : 'Chào em. Đây là phòng lab của tôi. Đừng. Làm. Nổ. Gì. Cả. Rõ chưa?', { vui: true }), 400);
+    const gio = new Date().getHours();
+    setTimeout(() => teu(!G.khamPha.size ? 'chaoDau' : gio >= 23 || gio < 4 ? 'chaoKhuya' : G.soSuCo && Math.random() < 0.5 ? 'chaoNo' : 'chao'), 400);
   };
 
   /* ---------- khởi động ---------- */
@@ -477,6 +488,13 @@
     const l = LOI_VAT[id.split(':')[0]];
     if (l && !G.suCo && !G.dangChay && Math.random() < 0.75) noi(chon(l.chu), { bc: l.bc, giu: 3200 });
   });
-  GS1.el.addEventListener('click', () => { if (G.suCo) return; noi(chon(['Đừng chọc tôi! Muốn nói chuyện thì sang phòng tôi.', 'Tôi đang canh em đấy. Làm tiếp đi.', 'Hỏi gì thì sang phòng tôi, có cà phê.', 'Cười gì? Mặt tôi dính bồ hóng à?']), { bc: chon(['nghiNgo', 'ngai', 'ngacNhien', 'vui']) }); });
+  let choc = []; // chọc ba cái trong vài giây thì thầy nhột
+  GS1.el.addEventListener('click', () => { if (G.suCo) return; const n = performance.now(); choc = choc.filter((t) => n - t < 4500).concat(n); if (choc.length >= 3 && teu('nhot', { nhanh: true })) { choc = []; return; } noi(chon(['Đừng chọc tôi! Muốn nói chuyện thì sang phòng tôi.', 'Tôi đang canh em đấy. Làm tiếp đi.', 'Hỏi gì thì sang phòng tôi, có cà phê.', 'Cười gì? Mặt tôi dính bồ hóng à?']), { bc: chon(['nghiNgo', 'ngai', 'ngacNhien', 'vui']) }); });
+  // Đứng im lâu quá thì thầy nói một câu, mỗi lần mở game đúng một lần
+  let bamCuoi = performance.now(); for (const k of ['pointerdown', 'keydown']) window.addEventListener(k, () => { bamCuoi = performance.now(); }, true);
+  const canhLau = setInterval(() => {
+    if (performance.now() - bamCuoi < 80000 || document.hidden || !$('manDau').hidden || !$('manThe').hidden || G.suCo || G.dangChay || (typeof Phong !== 'undefined' && Phong.phong !== 'lab') || document.body.matches('.tr-mo, .kho-mo')) return;
+    clearInterval(canhLau); teu('dungLau');
+  }, 4000);
   window.__phb = { G, timPU, chay, themChat, tron, giaiQuyet, toast, noi, GS1, moThe, veKe, luu, capNhatSo, ghiBC: null };
 })();

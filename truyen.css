@@ -201,3 +201,12 @@ html[data-tr-liko="vang"] #likoKhung, html[data-tr-liko="vang"] #likoLoi { displ
 .tr-so .tr-cong { margin: 10px 0 0; font: 500 12.500px/1.5 var(--f-chu); color: #6f5a40; }
 @media (max-width: 760px) { .tr-chay { padding: 36px 24px 32px; } .tr-chay p { font-size: 21px; } .tr-chay p:first-child { font-size: 17px; } .tr-omat { width: 166px; left: 0; } .tr-hoi-ds button { font-size: 16px; min-height: 50px; padding: 10px 18px; } .tr-khung p.tr-tham { font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { .tr-chay, .tr-to, .tr-hoi-ds button, .tr-xam, .tr-giot, .tr-mua-cs path { animation: none; } .tr-lop, .tr-omat, .tr-omat.hien { transition: none; } html[data-tr-buoc] [data-dv="rem"] { animation: none; } }
+
+/* ---------- Mặt truyện tranh của thầy ở ngoài truyện (js/khoanh-khac.js) ---------- */
+.kk-mat { position: absolute; z-index: 4; right: 12px; bottom: 10px; width: min(250px, 42%); opacity: 0; transform: translateY(26px) scale(.55) rotate(9deg); transform-origin: 60% 100%; transition: opacity .16s, transform .16s; pointer-events: none; }
+.kk-mat.hien { opacity: 1; transform: rotate(-2.5deg); transition: opacity .1s, transform .38s cubic-bezier(.2, 1.9, .4, 1); }
+.kk-mat svg { box-sizing: border-box; display: block; width: 100%; height: auto; border: 3px solid #1d110d; border-radius: 9px; outline: 4px solid #f7ead0; box-shadow: 0 12px 22px rgba(0, 0, 0, .5); }
+.kk-co > .thay svg, .kk-co > .gs-khung svg { opacity: 0; }
+.san-gs > .kk-mat { right: auto; left: 46%; bottom: 3%; width: min(28%, 240px); }
+@media (max-width: 760px) { .san-gs > .kk-mat { left: 37%; width: 40%; } }
+@media (prefers-reduced-motion: reduce) { .kk-mat, .kk-mat.hien { transition: none; } }
