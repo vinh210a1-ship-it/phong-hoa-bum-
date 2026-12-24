@@ -52,7 +52,7 @@ window.PHIM_TAY = {};
     { chu: 'Chú ơi, con đi một chút.', y: 100, x: 88, w: 684 }, { chu: 'Chú tự lau nha.', y: 192, x: 88, w: 422 }, { chu: 'Đừng chờ con rồi mới lau.', y: 284, x: 88, w: 718 },
     { chu: 'Để rỉ là đau đó.', y: 376, x: 88, w: 446 }, { chu: 'Liko.', y: 492, x: 480, w: 168 }];
   CUA_FILE[2] = { ten: 'Đừng chờ con', canh: [
-    { anh: '2-1', giay: 7, vao: 'mo', may: [[0, 0.5, 0.42, 1.16], [7, 0.5, 0.5, 1.02]], mua: 'len', muaTo: 0.5, muaMau: 'nuoc', muaSau: 1.5, moc: [[0, 'tatNhac', 1], [5, 'tieng', 'giay', 0.35]] },
+    { anh: '2-1', giay: 7, vao: 'mo', may: [[0, 0.57, 0.36, 1.3], [7, 0.5, 0.56, 1.04]], den: [{ x: 555, y: 306, r: 150, nhip: 3.1, to: 0.36 }, { x: 886, y: 208, r: 44, nhip: 0.9, to: 0.34 }, { x: 980, y: 203, r: 44, nhip: 0.9, to: 0.34 }], mua: 'len', muaTo: 0.5, muaMau: 'nuoc', muaSau: 1.5, moc: [[0, 'tatNhac', 1], [5, 'tieng', 'giay', 0.35]] },
     { anh: '2-2', lua: { x: 800, y: 330 }, may: [[0, 0.5, 0.42, 1.04]], lam: 'soiGiay', can: ['giay', 'thu'] },
     { anh: '2-3', giay: 6, vao: 'mo', may: [[0, 0.5, 0.5, 1.02], [7, 0.5, 0.5, 1.12]], loi: [fe('Ta không thấy rõ.', 1), fe('Ngươi đọc cho ta.', 0, { nghi: 500 })] },
     { anh: '2-2', vao: 'mo', kieu: 'ph-mo', may: [[0, 0.5, 0.42, 1.2]], lam: 'docGiay' },
@@ -112,7 +112,7 @@ window.PHIM_TAY = {};
     ban.classList.add('ph-tan'); await st.doi(0.5); ban.remove();
   };
 
-  const MAT_48 = [{ x: 706, y: 334, r: 104, nhip: 0.5, to: 0.3 }, { x: 944, y: 334, r: 104, nhip: 0.5, to: 0.3 }]; // hai mắt kính của Bá tước ở tranh 4-8, sáng lên rồi dịu xuống theo nhịp thở
+  const MAT_48 = [{ x: 706, y: 334, r: 104, nhip: 0.5, to: 0.3 }, { x: 944, y: 334, r: 104, nhip: 0.5, to: 0.3 }], RIA_48 = [612, 413, 431, 127]; // tranh 4-8: hai mắt kính của Bá tước sáng lên rồi dịu xuống theo nhịp thở; bộ ria
   /* ================= PHIM 3. "BẢY NĂM" ================= tranh khắc nâu, không lời, nhạc đứt giữa nốt */
   CUA_FILE[3] = { ten: 'Bảy năm', canh: [
     { anh: '3-1', giay: 7.6, vao: 'mo', may: [[0, 0.5, 0.5, 1.02], [7.6, 0.5, 0.56, 1.14]], mua: 'len', muaTo: 0.2, muaMau: 'nau', muaSau: 0.3, moc: [[0, 'loe', '#fff3d6', 1.6, 0.9], [0, 'nhac', 'ky-uc', 0.5, 1.2]] },
@@ -122,7 +122,7 @@ window.PHIM_TAY = {};
     { anh: '3-5', giay: 6.6, vao: 'mo', may: [[0, 0.5, 0.6, 1.1], [6.6, 0.5, 0.42, 1.1]], moc: [[1, 'tieng', 'khac', 0.7], [2.7, 'tieng', 'khac', 0.7], [4.4, 'tieng', 'khac', 0.7], [1.6, 'not', 1, 0, 2, 420, 0.8, 5], [3.3, 'not', 1, 2, 4, 420, 0.8, 5], [5, 'not', 1, 4, 6, 420, 0.8, 5]] },
     { anh: '3-6', giay: 6, may: [[0, 0.5, 0.5, 1.2], [6, 0.5, 0.5, 1.02]], mua: 'len', muaTo: 0.5, muaMau: 'nau', muaSau: 0.4, moc: [[0, 'loe', '#fff', 1.2, 1], [0, 'tieng', 'bum', 1], [0, 'rung', 22, 1.4], [0.1, 'tieng', 'gio', 1], [1.6, 'tieng', 'nut', 0.9], [3, 'tieng', 'sap', 0.7], [3, 'rung', 12, 0.8]] },
     { anh: '3-7', giay: 7.4, vao: 'mo', may: [[0, 0.5, 0.5, 1.04], [5.2, 0.5, 0.52, 1.26]], moc: [[1.1, 'not', 0, 0, 5, 760, 0.95, 5], [4.55, 'im', 2.6], [4.55, 'mua', '', 0, 0.05]] },
-    { anh: '4-8', nv: { d: 1.08, tho: 0.004, nhip: 1.1 }, den: MAT_48, giay: 7, vao: 'den', may: [[0, 0.5, 0.42, 1.04], [8, 0.5, 0.4, 1.12]], mua: 'len', muaTo: 0.4, muaMau: 'nuoc', muaSau: 1.5, loi: [fe('Má nó bụ bẫm.', 1.2), fe('Áo nó số bảy.', 0, { nghi: 500 })] },
+    { anh: '4-8', nv: { d: 1.08, tho: 0.004, nhip: 1.1 }, ria: RIA_48, den: MAT_48, giay: 7, vao: 'den', may: [[0, 0.5, 0.42, 1.04], [8, 0.5, 0.4, 1.12]], mua: 'len', muaTo: 0.4, muaMau: 'nuoc', muaSau: 1.5, loi: [fe('Má nó bụ bẫm.', 1.2), fe('Áo nó số bảy.', 0, { nghi: 500 })] },
     { anh: '4-1', nv: { d: 1.06, tho: 0.003 }, giay: 6.4, may: [[0, 0.725, 0.68, 2.1], [6.4, 0.71, 0.66, 1.75]], loi: [fe('...Nó đang đứng kia.', 1.5)] }
   ] };
 
@@ -135,20 +135,20 @@ window.PHIM_TAY = {};
   /* ================= PHIM 4. "KHUỶU TAY TRÁI" ================= */
   CUA_FILE[4] = { ten: 'Khuỷu tay trái', canh: [
     { anh: '4-1', nv: { d: 1.08, tho: 0.003 }, giay: 9, may: [[0, 0.71, 0.62, 1.5], [3.4, 0.45, 0.5, 1.04], [9, 0.4, 0.5, 1]], mua: 'len', muaTo: 0.5, muaMau: 'nuoc', muaSau: 1.5, moc: [[0, 'tatNhac', 1]] },
-    { anh: '4-2', nv: { d: 1.12, tho: 0.004, nhip: 1.1 }, giay: 4, may: [[0, 0.5, 0.42, 1.02], [12, 0.5, 0.36, 1.16]], den: [{ x: 684, y: 354, r: 74, nhip: 0.9, to: 0.34 }, { x: 906, y: 350, r: 74, nhip: 0.9, to: 0.34 }], loi: [fe('Con không nhớ ta.', 1.3), fe('Không sao.', 0, { nghi: 700 }), fe('Về đi, trời lạnh.', 0, { nghi: 500 })] },
+    { anh: '4-2', nv: { d: 1.12, tho: 0.004, nhip: 1.1 }, ria: [600, 429, 362, 106], giay: 4, may: [[0, 0.5, 0.42, 1.02], [12, 0.5, 0.36, 1.16]], den: [{ x: 684, y: 354, r: 74, nhip: 0.9, to: 0.34 }, { x: 906, y: 350, r: 74, nhip: 0.9, to: 0.34 }], loi: [fe('Con không nhớ ta.', 1.3), fe('Không sao.', 0, { nghi: 700 }), fe('Về đi, trời lạnh.', 0, { nghi: 500 })] },
     { anh: '4-3', nv: { d: 1.16, tho: 0.005, nhip: 2 }, giay: 6.4, may: [[0, 0.5, 0.5, 1.12], [6.4, 0.5, 0.46, 1]], loi: [lk('Con xin lỗi chú.', 1.4)] },
     { anh: '4-4', giay: 3.4, may: [[0, 0.5, 0.5, 1.04], [3.4, 0.5, 0.5, 1.1]], moc: [[1.1, 'tieng', 'ket', 1], [1.15, 'vay', 0.47, 0.37, 12]] },
-    { anh: '4-5', nv: { d: 1.14, tho: 0.005, nhip: 2 }, giay: 4.2, may: [[0, 0.52, 0.42, 1.04], [4.2, 0.52, 0.4, 1.12]], moc: [[0, 'im', 2.6]] },
+    { anh: '4-5', nv: { d: 1.14, tho: 0.005, nhip: 2 }, mat: [755, 309, 230, 104, [1.5, 1.78, 3.7]], giay: 4.2, may: [[0, 0.52, 0.42, 1.04], [4.2, 0.52, 0.4, 1.12]], moc: [[0, 'im', 2.6]] },
     { anh: '4-6', giay: 4.8, vao: 'mo', may: [[0, 0.5, 0.5, 1.02], [4.8, 0.5, 0.5, 1.1]], moc: [[1.1, 'tieng', 'xi', 0.9]] },
     { anh: '4-7', giay: 4.6, vao: 'mo', may: [[0, 0.5, 0.5, 1.14], [4.6, 0.5, 0.5, 1.04]], moc: [[1.4, 'tieng', 'giay', 0.22]] },
-    { anh: '4-8', nv: { d: 1.08, tho: 0.004, nhip: 1.1 }, den: MAT_48, giay: 4, may: [[0, 0.5, 0.42, 1.02], [6, 0.5, 0.4, 1.14]], loi: [fe('Sao con biết phải lau chỗ đó trước?', 1.2)] },
-    { anh: '4-9', nv: { d: 1.12, tho: 0.005, nhip: 2.2 }, giay: 5.4, may: [[0, 0.47, 0.62, 1.12], [2.4, 0.48, 0.5, 1.04], [6, 0.5, 0.44, 1.08]], loi: [lk('Con không biết.', 1.8)] },
-    { anh: '4-10', nv: { d: 1.14, tho: 0.008, nhip: 2.6 }, giay: 6.6, vao: 'mo', may: [[0, 0.5, 0.45, 1], [7, 0.5, 0.42, 1.14]], moc: [[0, 'im', 2]], loi: [lk('Tay con biết.', 2.4)] },
+    { anh: '4-8', nv: { d: 1.08, tho: 0.004, nhip: 1.1 }, ria: RIA_48, den: MAT_48, giay: 4, may: [[0, 0.5, 0.42, 1.02], [6, 0.5, 0.4, 1.14]], loi: [fe('Sao con biết phải lau chỗ đó trước?', 1.2)] },
+    { anh: '4-9', nv: { d: 1.12, tho: 0.005, nhip: 2.2 }, mat: [672, 327, 207, 88, [0.9, 4.1]], mieng: [753, 465, 60, 36], giay: 5.4, may: [[0, 0.47, 0.62, 1.12], [2.4, 0.48, 0.5, 1.04], [6, 0.5, 0.44, 1.08]], loi: [lk('Con không biết.', 1.8)] },
+    { anh: '4-10', nv: { d: 1.14, tho: 0.008, nhip: 2.6 }, mat: [740, 326, 301, 127, [[1.3, 0.24], [5.1, 0.5]]], giay: 6.6, vao: 'mo', may: [[0, 0.5, 0.45, 1], [7, 0.5, 0.42, 1.14]], moc: [[0, 'im', 2]], loi: [lk('Tay con biết.', 2.4)] },
     { anh: '4-11', vao: 'mo', may: [[0, 0.62, 0.5, 1], [3, 0.65, 0.5, 1.08]], lam: 'lauTay', can: ['4-11-ri', 'tay'], ri: '4-11-ri',
       // vai trái, khuỷu tay, bàn tay và ống chân trái (ông ngồi đối mặt với mình nên bên trái của ông nằm bên phải tranh)
       vung: { d: 'M900 300L1000 296L1070 340L1130 326Q1190 340 1194 400L1192 470L1170 560L1180 620L1202 770L1090 780L1060 640L1010 600L930 640L890 610L900 560L1010 450L980 470L930 440L890 390Z' } },
     { anh: '4-12', vao: 'mo', may: [[0, 0.5, 0.5, 1], [3, 0.5, 0.52, 1.06]], lam: 'lauChan', can: ['4-12-ri', 'tay'], ri: '4-12-ri', vung: { d: 'M575 30L815 150L880 40L925 260L940 460L1000 660L1040 800L920 750L700 885L655 850L660 700L600 460L585 250Z' }, vach: { x: 702, w: 150, y0: 722, y1: 218, so: 38, to: 1.1 } }, // ống chân trái, chỗ có bảy vạch
-    { anh: '4-13', nv: { d: 1.08, tho: 0.005, nhip: 2 }, html: vachSVG({ x: 1052, w: 96, y0: 790, y1: 196, so: 30, to: 0.9 }), giay: 7, vao: 'mo', may: [[0, 0.52, 0.62, 1.12], [7, 0.52, 0.42, 1.12]], moc: [[0, 'nhac', 'doi-tay-1', 0.3, 1]], loi: [fe('Con lớn rồi.', 2.4)] },
+    { anh: '4-13', nv: { d: 1.08, tho: 0.005, nhip: 2 }, mat: [769, 255, 153, 63, [1.5, 4.4]], html: vachSVG({ x: 1052, w: 96, y0: 790, y1: 196, so: 30, to: 0.9 }), giay: 7, vao: 'mo', may: [[0, 0.52, 0.62, 1.12], [7, 0.52, 0.42, 1.12]], moc: [[0, 'nhac', 'doi-tay-1', 0.3, 1]], loi: [fe('Con lớn rồi.', 2.4)] },
     { anh: '4-14', giay: 4.8, may: [[0, 0.46, 0.6, 1.22], [4.8, 0.5, 0.6, 1.06]], moc: [[0, 'im', 0.9], [1.3, 'tieng', 'khac', 0.8], [1.5, 'bui', 0.41, 0.71, 10, '#ffd98a']] },
     { anh: '4-15', nv: { d: 1.08, tho: 0.004, nhip: 1.1 }, giay: 17, vao: 'mo', may: [[0, 0.5, 0.5, 1.34], [4, 0.5, 0.5, 1.26], [17, 0.5, 0.5, 1]], mua: 'len', muaTo: 0.34, muaSau: 3, den: [{ x: 800, y: 520, r: 420, nhip: 0.8, to: 0.26, mau: '255,200,120' }],
       moc: [[0, 'nhac', 'doi-tay-2', 0.95, 0.5], [2.6, 'bui', 0.5, 0.55, 16, '#ffd98a'], [6, 'bui', 0.5, 0.6, 14, '#ffd98a'], [10, 'bui', 0.5, 0.6, 12, '#ffd98a']] }

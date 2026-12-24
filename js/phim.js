@@ -9,6 +9,9 @@
    Mỗi cảnh quay:
      anh    tên tranh · lop: các lớp cắt rời đặt trên tranh [{anh, x, y, w, d, tho, nhip}], d = gần hay xa (1 = dính vào tranh, lớn hơn = gần máy quay, trôi nhanh hơn), tho = biên độ thở (0.004 = nhô lên xuống bốn phần nghìn)
      nv     true hoặc {d, tho, nhip, goc}: nhân vật cắt rời khỏi nền, là file <anh>-nv.webp cùng cỡ, đặt đúng chỗ cũ; <anh>.webp khi đó chỉ còn nền
+     mat    [x, y, rộng, cao, [giây chớp...]]: mí mắt khép, file <anh>-mat.webp gồm hai ô chồng dọc (khép nửa, khép hẳn). Mỗi mục là giây bắt đầu chớp, hoặc [giây, nhắm bao lâu]
+     mieng  [x, y, rộng, cao, ai]: miệng khép, file <anh>-mieng.webp. Che lên miệng đang mở trong tranh; người đó (ai, thường là 'lk') nói thì miệng mấp máy
+     ria    [x, y, rộng, cao]: bộ ria của Bá tước cắt rời, file <anh>-ria.webp, nhúc nhích lúc ông nói
      may    đường máy quay [[giây, x, y, phóng]], x và y là điểm muốn nhìn vào, 0–1. Màn dọc của điện thoại chỉ thấy một phần bề ngang nên máy luôn bám theo điểm đó
      giay   dài tối thiểu; còn lời chưa nói hết thì cảnh tự dài ra
      loi    [{ai, chu, o, nghi}]: o = giây bắt đầu câu, nghi = nghỉ thêm sau câu trước (ms)
@@ -91,9 +94,21 @@ window.Phim = (() => {
       const d = (o.d || 1) - 1, gx = (0.5 - x) * d * W, gy = (0.5 - y) * d * H * 0.6, tho = o.tho && !giam.matches ? 1 + Math.sin(k.t * (o.nhip || 1.5) + k.pha) * o.tho : 1, zz = 1 + (z - 1) * d;
       o.el.style.transform = `translate(${gx.toFixed(1)}px, ${gy.toFixed(1)}px) scale(${zz.toFixed(4)}, ${(zz * tho).toFixed(4)})`;
     }
+    if (k.mat || k.mieng || k.ria) veMat(st, k);
     for (const o of k.den) o.el.style.opacity = ((o.to === undefined ? 0.75 : o.to) * (0.72 + 0.28 * Math.sin(k.t * (o.nhip || 2) + (o.lech || 0)))).toFixed(3);
     while (k.moc.length && k.moc[0][0] <= k.t) { const [, ten, ...ts] = k.moc.shift(); if (VIEC[ten]) VIEC[ten](st, k, ...ts); }
     if (c.moiKhung) c.moiKhung(st, k, dt);
+  }
+  // Chớp mắt, mấp máy miệng: miếng vá nằm đúng trên mặt nên phải đi theo lớp nhân vật từng điểm ảnh
+  const MO = [1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0]; // nhịp mở miệng khi nói, mỗi ô 0,11 giây
+  function veMat(st, k) {
+    const theo = k.c.nv && k.lop[0] ? k.lop[0].el.style.transform : '', n = st.dangNoi, noiDo = (ai) => !giam.matches && n && n.ai === ai && st.gio < n.den;
+    if (k.mat) {
+      let v = -1; if (!giam.matches) for (const m of k.c.mat[4] || []) { const [t0, dai] = [].concat(m, 0.11), u = k.t - t0; if (u >= 0 && u < dai + 0.12) v = u < 0.05 || u > dai + 0.05 ? 0 : 1; }
+      k.mat.style.transform = theo; k.mat.style.visibility = v < 0 ? 'hidden' : 'visible'; if (v >= 0) k.mat.style.backgroundPosition = `0 ${v * 100}%`;
+    }
+    if (k.mieng) { k.mieng.style.transform = theo; k.mieng.style.visibility = giam.matches || (noiDo(k.c.mieng[4] || 'lk') && MO[Math.floor(st.gio / 0.11) % MO.length]) ? 'hidden' : 'visible'; }
+    if (k.ria) { const len = noiDo('fe') ? MO[Math.floor(st.gio / 0.13) % MO.length] : 0; k.ria.style.transform = `${theo} translateY(${len ? -3.5 : 0}px)`; k.ria.style.visibility = len ? 'visible' : 'hidden'; }
   }
   const MAU_MUA = { nuoc: ['#bfe6f2', '#9fd8ea', '#fff'], ri: ['#d9803c', '#b5622a', '#ffd2a0'], nau: ['#7a5230', '#7a5230', '#c9a878'], xam: ['#d6d6d6', '#b4b4b4', '#fff'] }; // [vệt, giọt, đốm sáng]
   // Các việc bấm giờ trong một cảnh quay
@@ -139,12 +154,14 @@ window.Phim = (() => {
 
   /* ---------- diễn một cảnh quay ---------- */
   const lopCua = (c) => [...(c.nv ? [{ anh: c.anh + '-nv', d: 1.1, tho: 0.004, nhip: 1.4, ...(c.nv === true ? {} : c.nv) }] : []), ...(c.lop || [])];
-  const canAnh = (c) => [c.anh, ...lopCua(c).map((l) => l.anh), ...(c.can || [])].filter(Boolean); // mọi file ảnh một cảnh cần
+  const VA = ['mat', 'mieng', 'ria']; // các miếng vá trên mặt nhân vật
+  const canAnh = (c) => [c.anh, ...lopCua(c).map((l) => l.anh), ...VA.map((v) => c[v] && `${c.anh}-${v}`), ...(c.can || [])].filter(Boolean); // mọi file ảnh một cảnh cần
   async function dungCanh(st, c) {
     const el = document.createElement('div'); el.className = 'ph-canh ' + (c.kieu || ''); el.innerHTML = '<div class="ph-may"></div>'; const may = el.firstChild;
     if (c.anh) { const i = await st.doiViec(Promise.race([nap(c.anh), new Promise((r) => setTimeout(() => r(null), 6000))])); if (i) { const n = i.cloneNode(); n.className = 'ph-anh'; n.alt = ''; may.appendChild(n); } }
     const k = { c, el, may, t: 0, pha: Math.random() * 6, lop: [], den: [], moc: (c.moc || []).slice().sort((a, b) => a[0] - b[0]) };
     for (const o of lopCua(c)) { const i = await st.doiViec(nap(o.anh)); if (!i) continue; const n = i.cloneNode(); n.className = 'ph-lp ' + (o.kieu || ''); n.alt = ''; n.style.cssText = `left:${o.x || 0}px;top:${o.y || 0}px;width:${o.w || W}px;transform-origin:${o.goc || '50% 100%'}`; may.appendChild(n); k.lop.push({ ...o, el: n }); }
+    for (const v of VA) if (c[v]) { const [x, y, w, h] = c[v], n = document.createElement('i'); n.className = 'ph-va ph-va-' + v; n.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;background-image:url("${duong(`${c.anh}-${v}`)}");transform-origin:${W / 2 - x}px ${H - y}px`; may.appendChild(n); k[v] = n; }
     for (const o of c.den || []) { const n = document.createElement('i'); n.className = 'ph-dom'; n.style.cssText = `left:${o.x - o.r}px;top:${o.y - o.r}px;width:${o.r * 2}px;height:${o.r * 2}px;--m:${o.mau || '255,176,72'}`; may.appendChild(n); k.den.push({ ...o, el: n }); }
     if (c.html) may.insertAdjacentHTML('beforeend', c.html);
     return k;
@@ -163,7 +180,7 @@ window.Phim = (() => {
   }
   async function noi(st, d) { // một câu: hiện cả câu, đứng đủ lâu để đọc, chạm thì qua
     const e = st.loi; e.innerHTML = `${TEN[d.ai] ? `<small data-ai="${d.ai}">${TEN[d.ai]}</small>` : ''}<span>${esc(d.chu)}</span>`; e.dataset.ai = d.ai; if (d.lam && VIEC[d.lam[0]]) VIEC[d.lam[0]](st, st.canh[st.canh.length - 1], ...d.lam.slice(1));
-    e.classList.add('hien'); await st.doi(d.giu || Math.max(2.2, 1.2 + d.chu.length * 0.055), true); e.classList.remove('hien'); await st.doi(0.22);
+    st.dangNoi = { ai: d.ai, den: st.gio + 0.15 + d.chu.length * 0.06 }; e.classList.add('hien'); await st.doi(d.giu || Math.max(2.2, 1.2 + d.chu.length * 0.055), true); e.classList.remove('hien'); await st.doi(0.22);
   }
   const api2 = { noi, nap, dungCanh, VIEC, W, H, duong, esc, em, kep, T }; // đồ nghề cho các đoạn tự tay làm
 
@@ -176,20 +193,29 @@ window.Phim = (() => {
   }
 
   /* ================= NHÌN QUANH MỘT TẤM TRANH =================
-     o = { anh, vao: câu mở, mon: [{ten, x, y, r, z, tieng, chu}], ra: câu kết }. Câu là một chuỗi (lời kể), một {ai, chu}, hoặc một danh sách. Bấm đủ món thì hiện nút đi tiếp. */
+     o = { anh, vao: câu mở, mon: [{ten, x, y, r, z, lia, tieng, chu}], ra: câu kết }. lia = [x đầu, x cuối]: máy lướt dọc món đồ dài trong lúc đọc. Câu là một chuỗi (lời kể), một {ai, chu}, hoặc một danh sách. Bấm đủ món thì hiện nút đi tiếp. */
   const thanhCau = (x) => [].concat(x || []).map((d) => (typeof d === 'string' ? { ai: 'ke', chu: d } : d));
   async function nhinQuanh(o) {
     if (T) T.mo(); manDen(); const st = moSan('Nhìn quanh chân cổng');
     try {
-      const k = await dungCanh(st, { anh: o.anh, may: [[0, 0.5, 0.5, 1.02]], den: o.den || [] }); st.ds.appendChild(k.el); st.canh.push(k); VIEC.mua(st, k, 'len', 0.55, 0.5); goDen(); await st.doi(1.2);
+      const Z = 1.02, ti = () => Math.max(st.co.w / W, st.co.h / H) * Z, nua = () => Math.min(0.5, st.co.w / ti() / W / 2), hep = nua() < 0.45; // nua = nửa bề ngang đang thấy. Màn dọc của điện thoại chỉ thấy một phần tranh
+      const k = await dungCanh(st, { anh: o.anh, may: hep ? [[0, nua(), 0.5, Z], [6, 1 - nua(), 0.5, Z]] : [[0, 0.5, 0.52, 1.14], [6, 0.5, 0.5, Z]], den: o.den || [] }); st.ds.appendChild(k.el); st.canh.push(k); VIEC.mua(st, k, 'len', 0.55, 0.5); goDen(); await st.doi(1.2);
       for (const d of thanhCau(o.vao)) await noi(st, d);
       const da = new Set(), nut = document.createElement('button'); nut.type = 'button'; nut.className = 'ph-tiep'; nut.textContent = o.nut || 'Đi tiếp'; nut.hidden = true; st.lop.appendChild(nut); let ban = false;
-      st.nhacEl.textContent = 'Nhìn quanh xem. Chạm vào chỗ đang sáng.'; st.nhacEl.classList.add('hien');
+      // màn hẹp: kéo để nhìn quanh, hoặc bấm mũi tên để máy quay đưa tới món chưa xem ở phía đó
+      let nx = 0.5, keo = null, keoXong = 0; const con = () => o.mon.filter((m) => !da.has(m.ten)), gan = (ds) => ds.slice().sort((a, b) => Math.abs(a.x / W - nx) - Math.abs(b.x / W - nx))[0];
+      const ten = [-1, 1].map((h) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ph-ten ' + (h < 0 ? 'trai' : 'phai'); b.textContent = h < 0 ? '‹' : '›'; b.setAttribute('aria-label', h < 0 ? 'Nhìn sang trái' : 'Nhìn sang phải'); b.hidden = true; st.man.appendChild(b); b.onclick = (e) => { e.stopPropagation(); const m = gan(phia(h)); if (m && !ban) nhinToi(m.x / W, 0.8); }; return b; });
+      const phia = (h) => con().filter((m) => (m.x / W - nx) * h > nua() - 0.03), veTen = () => ten.forEach((b, i) => { b.hidden = ban || !phia(i ? 1 : -1).length; });
+      const nhinToi = (x, giay) => { nx = kep(x, nua(), 1 - nua()); k.c.may = [[k.t, ...nay(k)], [k.t + giay, nx, 0.5, Z]]; veTen(); };
+      st.man.style.touchAction = 'none'; st.man.addEventListener('pointerdown', (e) => { if (!ban && nua() < 0.49) { [nx] = nay(k); keo = { x: e.clientX, nx: kep(nx, nua(), 1 - nua()), di: false }; } });
+      st.man.addEventListener('pointermove', (e) => { if (!keo || ban) return; const d = e.clientX - keo.x; if (!keo.di && Math.abs(d) < 8) return; keo.di = true; nx = kep(keo.nx - d / ti() / W, nua(), 1 - nua()); k.c.may = [[0, nx, 0.5, Z]]; veTen(); });
+      for (const n of ['pointerup', 'pointercancel', 'pointerleave']) st.man.addEventListener(n, () => { if (keo && keo.di) keoXong = performance.now(); keo = null; });
+      if (hep) nhinToi(gan(con()).x / W, 1.2); st.nhacEl.textContent = hep ? 'Kéo để nhìn quanh. Chạm vào chỗ đang sáng.' : 'Nhìn quanh xem. Chạm vào chỗ đang sáng.'; st.nhacEl.classList.add('hien');
       for (const m of o.mon) {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'ph-mon'; b.setAttribute('aria-label', m.ten); b.style.cssText = `left:${m.x - m.r}px;top:${m.y - m.r}px;width:${m.r * 2}px;height:${m.r * 2}px`; k.may.appendChild(b);
         b.onclick = async () => {
-          if (ban || st.het) return; ban = true; st.nhacEl.classList.remove('hien'); if (T) T.tieng(m.tieng || 'giot', { to: 0.5 }); b.classList.add('da'); k.c.may = [[k.t, ...nay(k)], [k.t + 1.4, m.x / W, m.y / H, m.z || 1.5]];
-          try { for (const d of thanhCau(m.chu)) await noi(st, d); da.add(m.ten); k.c.may = [[k.t, ...nay(k)], [k.t + 1.2, 0.5, 0.5, 1.02]]; if (da.size === o.mon.length) { nut.hidden = false; nut.focus({ preventScroll: true }); } } catch (e) { /* bỏ qua */ } ban = false;
+          if (ban || st.het || performance.now() - keoXong < 250) return; ban = true; veTen(); st.nhacEl.classList.remove('hien'); if (T) T.tieng(m.tieng || 'giot', { to: 0.5 }); b.classList.add('da'); k.c.may = [[k.t, ...nay(k)], ...(m.lia || [m.x]).map((x, i) => [k.t + 1.3 + i * 3.4, x / W, m.y / H, m.z || 1.5])];
+          try { for (const d of thanhCau(m.chu)) await noi(st, d); da.add(m.ten); ban = false; const sau = gan(con()); nhinToi(hep ? (sau || m).x / W : 0.5, 1.2); if (!sau) { nut.hidden = false; nut.focus({ preventScroll: true }); } } catch (e) { /* bỏ qua */ } ban = false;
         };
       }
       await st.doiViec(new Promise((r) => { nut.onclick = r; })); nut.remove(); for (const d of thanhCau(o.ra)) await noi(st, d);

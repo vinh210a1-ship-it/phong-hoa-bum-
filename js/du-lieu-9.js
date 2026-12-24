@@ -216,13 +216,13 @@ const ARC1 = {
       { ai: 'gs', bc: 'ngacNhien', mat: 'haoHung', chu: 'Giọt thuốc rơi lên trần nhà luôn! Khoan nhỏ thêm, trần nhà tôi mới sơn.' }
     ],
     /* Cảnh 7: chân cổng, chưa thấy ai. Bấm quanh, mỗi món một dòng */
-    chanCong: {
-      vao: 'Biển phẳng như kính. Dưới chân Cổng Triều, có người cất đồ rất ngay ngắn.',
+    chanCong: { // x, y, r = chỗ bấm trên tranh phim/7-1.webp (1600 × 900), z = máy quay lại gần bao nhiêu, lia = lướt từ x này tới x kia
+      anh: '7-1', vao: 'Biển phẳng như kính. Dưới chân Cổng Triều, có người cất đồ rất ngay ngắn.',
       mon: [
-        { id: 'giay', ten: 'Dãy giày trẻ con', chu: 'Một dãy giày trẻ con, bảy đôi, xếp từ nhỏ tới lớn. Đôi nào cũng được lau sạch.' },
-        { id: 'mu', ten: 'Cái mũ rơm', chu: 'Một cái mũ rơm. Bên trong viết: "Của bá tước".' },
-        { id: 'da', ten: 'Tảng đá', chu: 'Một tảng đá. Mặt trên mòn vừa một chỗ ngồi nhỏ.' },
-        { id: 'dau', ten: 'Chai dầu', chu: 'Một chai dầu còn đầy. Bụi phủ kín nắp. Ngay cạnh nó, sắt rỉ đỏ.' }
+        { id: 'giay', ten: 'Dãy giày trẻ con', x: 640, y: 700, r: 118, z: 1.42, lia: [300, 1010], chu: 'Một dãy giày trẻ con, bảy đôi, xếp từ nhỏ tới lớn. Đôi nào cũng được lau sạch.' },
+        { id: 'mu', ten: 'Cái mũ rơm', x: 204, y: 236, r: 128, z: 2, chu: 'Một cái mũ rơm. Bên trong viết: "Của bá tước".' },
+        { id: 'da', ten: 'Tảng đá', x: 1494, y: 610, r: 96, z: 1.9, chu: 'Một tảng đá. Mặt trên mòn vừa một chỗ ngồi nhỏ.' },
+        { id: 'dau', ten: 'Chai dầu', x: 1210, y: 630, r: 108, z: 1.55, chu: 'Một chai dầu còn đầy. Bụi phủ kín nắp. Ngay cạnh nó, sắt rỉ đỏ.' }
       ],
       ra: 'Dầu ở ngay đây. Sao ông không lau?'
     },

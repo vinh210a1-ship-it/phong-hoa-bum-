@@ -6,6 +6,7 @@
 .ph-canh { overflow: hidden; background: #000; transition: opacity 1s linear; } .ph-canh.ph-an { opacity: 0; } .ph-canh.ph-tat { opacity: 0; transition-duration: .65s; }
 .ph-may { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; will-change: transform; }
 .ph-anh { position: absolute; inset: 0; width: 1600px; height: 900px; display: block; } .ph-lp { position: absolute; display: block; height: auto; will-change: transform; } .ph-may img { -webkit-user-drag: none; pointer-events: none; }
+.ph-va { position: absolute; background-size: 100% 100%; visibility: hidden; pointer-events: none; will-change: transform; } .ph-va-mat { background-size: 100% 200%; } /* mí mắt, miệng, ria vá lên mặt */
 .ph-dom { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(var(--m), .95), rgba(var(--m), .35) 38%, transparent 70%); mix-blend-mode: screen; pointer-events: none; }
 .ph-mua { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ph-vien { background: radial-gradient(120% 105% at 50% 48%, transparent 52%, rgba(2, 3, 10, .62) 100%); }
@@ -22,6 +23,7 @@
 @keyframes phNhich { 50% { transform: translateX(-50%) translateY(-4px); } }
 /* nhìn quanh: chỗ bấm được */
 .ph-mon { position: absolute; border: 4px solid rgba(255, 240, 190, .9); border-radius: 50%; background: radial-gradient(circle, rgba(255, 226, 140, .28), transparent 68%); box-shadow: 0 0 34px rgba(255, 214, 120, .65), inset 0 0 24px rgba(255, 226, 150, .4); cursor: pointer; animation: phMon 1.7s ease-in-out infinite; } @keyframes phMon { 50% { transform: scale(1.09); opacity: .6; } }
+.ph-ten { position: absolute; z-index: 4; top: 50%; width: 52px; height: 76px; margin-top: -38px; padding: 0 0 6px; border: 1px solid rgba(255, 240, 190, .5); border-radius: 14px; background: rgba(10, 16, 34, .62); color: #ffe9b0; font: 700 44px/1 var(--f-chu); cursor: pointer; animation: phNhich2 1.5s ease-in-out infinite; } .ph-ten.trai { left: 8px; } .ph-ten.phai { right: 8px; } .ph-ten[hidden] { display: none; } @keyframes phNhich2 { 50% { background: rgba(80, 60, 20, .8); } } /* mũi tên nhìn sang bên, màn hẹp mới có */
 .ph-mon.da { border-color: rgba(255, 240, 190, .25); box-shadow: none; animation: none; background: none; }
 .ph-nhac small { display: block; margin-top: 3px; font: 500 clamp(13px, 1.1vw, 15px)/1.35 var(--f-chu); color: #d9c8a4; }
 /* PHIM 1, cú búng tay: hình mất màu, rồi một vòng sáng lan ra trả màu lại */
@@ -54,4 +56,4 @@
   .ph-loi { font-size: clamp(18px, 4.8vw, 25px); } .ph-loi small { font-size: clamp(15px, 3.9vw, 19px); } .ph-nhac { font-size: clamp(15px, 4.1vw, 20px); } .ph-tiep { bottom: 7dvh; }
   .ph-lau .lr-gie { width: 1964px; } .ph-giup { bottom: 7dvh; } .ph-to { width: 96%; } .ph-het { font-size: 74px; }
 }
-@media (prefers-reduced-motion: reduce) { .ph-mon, .ph-tiep, .ph-dich, .ph-dong.moi, .ph-thu, .ph-dai-mg { animation: none; } .ph-canh { transition-duration: .2s; } }
+@media (prefers-reduced-motion: reduce) { .ph-mon, .ph-ten, .ph-tiep, .ph-dich, .ph-dong.moi, .ph-thu, .ph-dai-mg { animation: none; } .ph-canh { transition-duration: .2s; } }

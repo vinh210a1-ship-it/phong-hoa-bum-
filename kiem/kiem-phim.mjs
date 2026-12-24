@@ -11,9 +11,9 @@ function coAnh(ten) {
   return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
 }
 const daXem = new Set();
-function anh(ten, o, dungCo = true) {
+function anh(ten, o, co = [1600, 900]) { // co = null: cỡ nào cũng được
   if (!ten || daXem.has(ten)) return; daXem.add(ten); const c = coAnh(ten);
-  if (!c) loi.push(`${o}: thiếu tranh phim/${ten}.webp`); else if (dungCo && (c[0] !== 1600 || c[1] !== 900)) loi.push(`${o}: phim/${ten}.webp cỡ ${c.join(' × ')}, phải là 1600 × 900`);
+  if (!c) loi.push(`${o}: thiếu tranh phim/${ten}.webp`); else if (co && c.join() !== co.join()) loi.push(`${o}: phim/${ten}.webp cỡ ${c.join(' × ')}, phải là ${co.join(' × ')}`);
 }
 
 const s = {}; s.window = s; s.Truyen = { NHAC: [[], []] }; vm.createContext(s); vm.runInContext(doc('js/phim-du-lieu.js'), s);
@@ -23,7 +23,8 @@ if (TIENG.size < 10) loi.push('không đọc được danh sách tiếng động
 
 let soCau = 0;
 for (const [ma, F] of Object.entries(s.PHIM_CANH)) F.canh.forEach((c, i) => {
-  const o = `Phim ${ma}, cảnh ${i + 1} (${c.anh})`; anh(c.anh, o); if (c.nv) anh(c.anh + '-nv', o); for (const l of c.lop || []) anh(l.anh, o, false); for (const a of c.can || []) anh(a, o, false); anh(c.ri, o);
+  const o = `Phim ${ma}, cảnh ${i + 1} (${c.anh})`; anh(c.anh, o); if (c.nv) anh(c.anh + '-nv', o); for (const l of c.lop || []) anh(l.anh, o, null); for (const a of c.can || []) anh(a, o, null); anh(c.ri, o);
+  for (const [v, tang] of [['mat', 2], ['mieng', 1], ['ria', 1]]) if (c[v]) anh(`${c.anh}-${v}`, o, [c[v][2], c[v][3] * tang]); // miếng vá trên mặt: mí mắt có hai ô chồng dọc
   if (c.lam && !s.PHIM_TAY[c.lam]) loi.push(`${o}: không có đoạn tự tay làm tên ${c.lam}`); if (!c.lam && !(c.giay > 0)) loi.push(`${o}: chưa ghi dài mấy giây`);
   for (const m of c.moc || []) {
     if (!VIEC.has(m[1])) loi.push(`${o}: không có việc tên ${m[1]}`); if (m[1] === 'tieng' && !TIENG.has(m[2])) loi.push(`${o}: không có tiếng ${m[2]}`);
