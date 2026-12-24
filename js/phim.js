@@ -120,7 +120,7 @@ window.Phim = (() => {
     if (k.ria) { const len = noiDo('fe') ? MO[Math.floor(st.gio / 0.13) % MO.length] : 0; k.ria.style.transform = `${theo} translateY(${len ? -(k.c.ria[4] || 3.5) : 0}px)`; k.ria.style.visibility = len ? 'visible' : 'hidden'; }
   }
   const MAU_MUA = { nuoc: ['#bfe6f2', '#9fd8ea', '#fff'], ri: ['#d9803c', '#b5622a', '#ffd2a0'], nau: ['#7a5230', '#7a5230', '#c9a878'], den: ['#23252e', '#23252e', '#fff'] }; // [vệt, giọt, đốm sáng]
-  const MAU_DA = { nau: ['#cdbfa6', '#8b7a62', '#2b2118'], dem: ['#61718a', '#39465e', '#141a28'] }; // [mặt sáng, mặt khuất, nét viền]
+  const MAU_DA = { nau: ['#cdbfa6', '#8b7a62', '#2b2118'], dem: ['#628082', '#364a50', '#11191e'] }; // [mặt sáng, mặt khuất, nét viền]
   // Các việc bấm giờ trong một cảnh quay
   const VIEC = {
     tieng(st, k, ten, to, them) { if (T) T.tieng(ten, { to, ...them }); },
