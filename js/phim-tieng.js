@@ -1,8 +1,9 @@
 /* PHÒNG HÓA BÙM! — NHẠC VÀ TIẾNG CỦA PHIM (nạp trước phim.js và truyen.js)
-   window.PhimTieng = { nhac, tatNhac, tieng, not, lau, mua, im, het }
-     nhac(ten, {to, vao, lap})  mở một bài trong phim/nhac/, to = độ to 0–1, vao = giây to dần; đang phát đúng bài đó thì chỉ chỉnh độ to
+   window.PhimTieng = { nhac, nghi, tatNhac, tieng, not, lau, mua, im, het }
+     nhac(ten, {to, vao, lap, tu})  mở một bài trong phim/nhac/, to = độ to 0–1, vao = giây to dần, tu = bắt đầu từ giây thứ mấy; đang phát đúng bài đó thì chỉ chỉnh độ to
+     nghi(giay)                 nhỏ dần rồi đứng lại, gọi nhac() lần nữa thì chơi tiếp đúng chỗ đó (phim 4: ngừng tay thì nhạc ngừng)
      tatNhac(giay)              nhỏ dần rồi tắt; 0 = đứt ngay
-     tieng(ten, {to, tre})      tiếng động ngắn: file thật nhúng ở TIENG, còn lại tự tổng hợp ở TONG
+     tieng(ten, {to, tre, f, tren})  tiếng động ngắn: file thật nhúng ở TIENG, còn lại tự tổng hợp ở TONG. f = nốt trầm đi kèm (buoc); tren = nghe được cả lúc im()
      not(tanSo, {to})           một nốt hộp nhạc
      lau(v)                     tiếng giẻ cọ, v = độ nhanh của tay 0–1, gọi liên tục khi lau
      mua(to, giay)              tiếng mưa chạy vòng
@@ -20,13 +21,13 @@ window.PhimTieng = (() => {
   };
   const NHA = ((document.currentScript || {}).src || 'js/phim-tieng.js').replace(/js\/phim-tieng\.js[^/]*$/, 'phim/nhac/');
   const bat = () => typeof AmThanh === 'undefined' || AmThanh.bat;
-  let ctx = null, ra = null, vang = null, on = null; // máy phát · đường ra chung · tiếng vọng · tiếng ồn trắng
+  let ctx = null, ra = null, ra2 = null, bus = null, vang = null, on = null; // máy phát · đường ra chung · đường ra không bị im() chặn · đường đang dùng · tiếng vọng · tiếng ồn trắng
   const kho = {}, cho = {}; // tiếng đã giải mã · tiếng được gọi lúc chưa giải mã xong
 
   function mo() {
     if (!ctx) {
       try {
-        ctx = new (window.AudioContext || window.webkitAudioContext)(); ra = ctx.createGain(); ra.connect(ctx.destination); ra.gain.value = bat() ? 1 : 0;
+        ctx = new (window.AudioContext || window.webkitAudioContext)(); ra = ctx.createGain(); ra2 = ctx.createGain(); for (const g of [ra, ra2]) { g.connect(ctx.destination); g.gain.value = bat() ? 1 : 0; }
         const n = ctx.sampleRate; on = ctx.createBuffer(1, n * 2, n); const d = on.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         // căn phòng đá rộng: tiếng vọng tắt dần trong hai giây
         const v = ctx.createBuffer(2, n * 2, n); for (let c = 0; c < 2; c++) { const x = v.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / x.length, 3.2); }
@@ -37,7 +38,7 @@ window.PhimTieng = (() => {
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;
   }
-  const loiRa = (to, tre, xa) => { const g = ctx.createGain(); g.gain.value = to; g.connect(ra); if (xa) { const x = ctx.createGain(); x.gain.value = xa; g.connect(x); x.connect(vang); } return g; };
+  const loiRa = (to, tre, xa) => { const g = ctx.createGain(); g.gain.value = to; g.connect(bus || ra); if (xa) { const x = ctx.createGain(); x.gain.value = xa; g.connect(x); x.connect(vang); } return g; };
   // hai viên gạch để tổng hợp tiếng: một tiếng ồn lọc, một âm trượt
   function nhieu(dai, kieu, f0, f1, q, to, tre = 0, xa = 0, len = 0.01) {
     const t = ctx.currentTime + tre, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = loiRa(0, tre, xa); s.buffer = on; s.loop = true;
@@ -60,7 +61,7 @@ window.PhimTieng = (() => {
     giot(v) { ton('sine', 1650, 620, 0.09, 0.3 * v, 0, 1.2); ton('sine', 900, 1500, 0.06, 0.13 * v, 0.06, 1); },
     sap(v) { ton('sine', 92, 30, 1, 1 * v, 0, 0.7); nhieu(0.5, 'lowpass', 900, 120, 0.7, 0.9 * v, 0, 0.6); for (const f of [410, 655, 1130, 1730]) ton('triangle', f, f * 0.985, 1.3, 0.05 * v, 0.03, 0.7); },
     keng(v) { for (const [f, d, a] of [[1870, 0.9, 0.16], [2930, 0.6, 0.1], [4410, 0.35, 0.07]]) { ton('sine', f, null, d, a * v, 0, 0.8); ton('sine', f * 1.01, null, d * 0.5, a * 0.6 * v, 0.17, 0.8); ton('sine', f * 0.99, null, d * 0.3, a * 0.4 * v, 0.28, 0.8); } nhieu(0.03, 'highpass', 3000, 3000, 0.5, 0.4 * v); },
-    buoc(v) { ton('sine', 74, 32, 0.42, 0.9 * v, 0, 0.5); nhieu(0.18, 'lowpass', 500, 120, 0.8, 0.6 * v, 0, 0.4); for (const f of [640, 990]) ton('triangle', f, f * 0.97, 0.3, 0.04 * v, 0.02, 0.6); },
+    buoc(v, f) { if (f) for (const [n, a] of [[1, 0.5], [2, 0.16], [3, 0.07]]) ton('triangle', f * n, null, 2.2, a * v, 0.03, 0.7, 0.05); ton('sine', 74, 32, 0.42, 0.9 * v, 0, 0.5); nhieu(0.18, 'lowpass', 500, 120, 0.8, 0.6 * v, 0, 0.4); for (const f of [640, 990]) ton('triangle', f, f * 0.97, 0.3, 0.04 * v, 0.02, 0.6); },
     gio(v) { nhieu(3.6, 'bandpass', 320, 820, 0.7, 0.36 * v, 0, 0.4, 1.2); nhieu(3, 'highpass', 2400, 4200, 0.4, 0.06 * v, 0.2, 0.2, 1); },
     giay(v) { for (let i = 0; i < 5; i++) nhieu(0.05 + Math.random() * 0.07, 'highpass', 2600 + Math.random() * 2600, 3000, 0.6, 0.18 * v, i * 0.055 + Math.random() * 0.03); },
     lach(v) { nhieu(0.02, 'highpass', 2800, 2800, 0.6, 0.5 * v); ton('square', 1500, 500, 0.03, 0.08 * v); },
@@ -69,9 +70,10 @@ window.PhimTieng = (() => {
   };
   function tieng(ten, o = {}) {
     if (!bat() || !mo()) return; const to = o.to === undefined ? 1 : o.to;
-    if (TONG[ten]) { if (o.tre) setTimeout(() => bat() && TONG[ten](to), o.tre * 1000); else TONG[ten](to); return; }
+    const phat = (viec) => { bus = o.tren ? ra2 : ra; viec(); bus = null; };
+    if (TONG[ten]) { if (o.tre) setTimeout(() => bat() && phat(() => TONG[ten](to, o.f)), o.tre * 1000); else phat(() => TONG[ten](to, o.f)); return; }
     if (!TIENG[ten]) return; if (!kho[ten]) { cho[ten] = o; return; }
-    const s = ctx.createBufferSource(); s.buffer = kho[ten]; s.connect(loiRa(to, 0, ten === 'bung' ? 0.9 : 0.35)); s.start(ctx.currentTime + (o.tre || 0));
+    phat(() => { const s = ctx.createBufferSource(); s.buffer = kho[ten]; s.connect(loiRa(to, 0, ten === 'bung' ? 0.9 : 0.35)); s.start(ctx.currentTime + (o.tre || 0)); });
   }
   function not(f, o = {}) { // răng lược thép của hộp nhạc: âm chính và hai âm bồi lệch, tắt nhanh
     if (!bat() || !mo()) return; const v = 0.3 * (o.to === undefined ? 1 : o.to);
@@ -100,9 +102,10 @@ window.PhimTieng = (() => {
   function nhac(ten, o = {}) {
     const to = o.to === undefined ? 0.6 : o.to, vao = o.vao === undefined ? 1.5 : o.vao;
     if (bai && bai.ten === ten) { bai.to = to; luot(bai, to, vao); if (bai.a.paused) bai.a.play().catch(() => {}); return; }
-    tatNhac(Math.min(1.5, vao)); const a = new Audio(NHA + ten + '.mp3'); a.loop = !!o.lap; a.muted = !bat(); a.volume = vao > 0 ? 0 : to; bai = { ten, a, to }; const b = bai;
+    tatNhac(Math.min(1.5, vao)); const a = new Audio(NHA + ten + '.mp3'); a.loop = !!o.lap; a.muted = !bat(); a.volume = vao > 0 ? 0 : to; if (o.tu) a.currentTime = o.tu; bai = { ten, a, to }; const b = bai;
     a.play().then(() => luot(b, to, vao)).catch(() => { /* trình duyệt chưa cho phát hoặc thiếu file: xem phim không nhạc */ });
   }
+  function nghi(giay = 1) { const b = bai; if (b && !b.a.paused) luot(b, 0, giay, () => { if (bai === b) b.a.pause(); }); }
   function tatNhac(giay = 1.5) { const b = bai; bai = null; if (b) luot(b, 0, giay, () => { b.a.pause(); b.a.removeAttribute('src'); }); }
   const nap = (ten) => { const a = new Audio(); a.preload = 'auto'; a.src = NHA + ten + '.mp3'; };
 
@@ -111,8 +114,8 @@ window.PhimTieng = (() => {
   }
   function het() { tatNhac(1.2); mua(0, 0.8); if (co) lau(0); }
   // nút tiếng của game, và lúc chuyển sang cửa sổ khác
-  function capNhat() { const b = bat(); if (ctx) { ra.gain.cancelScheduledValues(ctx.currentTime); ra.gain.setTargetAtTime(b ? 1 : 0, ctx.currentTime, 0.03); } if (bai) bai.a.muted = !b; }
+  function capNhat() { const b = bat(); if (ctx) { for (const g of [ra, ra2]) { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setTargetAtTime(b ? 1 : 0, ctx.currentTime, 0.03); } } if (bai) bai.a.muted = !b; }
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('#nAm')) setTimeout(capNhat, 0); });
-  document.addEventListener('visibilitychange', () => { if (bai) { if (document.hidden) bai.a.pause(); else bai.a.play().catch(() => {}); } if (ctx) { if (document.hidden) ctx.suspend(); else ctx.resume(); } });
-  return { nhac, tatNhac, tieng, not, lau, mua, im, het, nap, mo, get bai() { return bai && bai.ten; } };
+  document.addEventListener('visibilitychange', () => { if (bai) { if (document.hidden) { bai.dung = bai.a.paused; bai.a.pause(); } else if (!bai.dung) bai.a.play().catch(() => {}); } if (ctx) { if (document.hidden) ctx.suspend(); else ctx.resume(); } });
+  return { nhac, nghi, tatNhac, tieng, not, lau, mua, im, het, nap, mo, get bai() { return bai && bai.ten; } };
 })();

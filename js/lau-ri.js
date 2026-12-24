@@ -1,7 +1,7 @@
 /* PHÒNG HÓA BÙM! — LAU RỈ BẰNG TAY (nạp trước truyen.js và phim.js; kiểu ở tro-nho.css, tiền tố lr-)
    window.LauRi = {
      canh(o) → Promise<bool>   cả màn hình: lau đồng hồ (Cảnh 3), lau biển tên hộp nhạc (Cảnh 10). false = bấm Để sau
-     tao(o)  → { xong, phu, tuLau, huy }   phần lõi, gắn vào một khung có sẵn; phim 4 dùng thẳng
+     tao(o)  → { xong, phu, daSach, tuLau, huy }   phần lõi, gắn vào một khung có sẵn; phim 4 dùng thẳng. daSach(x, y, r) = quanh điểm đó đã hết rỉ chưa
      gieSVG                    miếng giẻ
    }
    Lớp rỉ là một tấm canvas phủ lên hình sạch; tay đi tới đâu thì khoét canvas tới đó. o:
@@ -10,6 +10,7 @@
      anh    ảnh lớp rỉ (phim); bỏ trống thì tự vẽ rỉ theo vung, hat = số gieo cho hình rỉ
      den    true = lau bằng nước ngọt: rỉ hóa đen rồi mới bong · false = lau bằng dầu, bong ngay
      to     bán kính vết lau · khi(p, khung) = gọi mỗi khi diện tích đã sạch tăng (p từ 0 tới 1)
+     khiDi(d)  gọi mỗi lần giẻ nhích, d = quãng vừa đi tính theo cỡ canvas (phim dùng để nhạc chạy theo tay)
    Không hẹn giờ, không thể làm sai, không hiện phần trăm. Sạch quá bốn phần năm thì chỗ còn lại tự bong. */
 window.LauRi = (() => {
   const MAU = ['#4d1c0a', '#6e2a10', '#8f3d17', '#b0541f', '#c96f2e'], NGUONG = 0.82;
@@ -78,7 +79,7 @@ window.LauRi = (() => {
     function di(x, y) { // kéo từ chỗ trước tới chỗ này, dập dấu liền nhau
       const p = truoc || { x, y, t: performance.now() - 16 }, d = Math.hypot(x - p.x, y - p.y), n = Math.max(1, Math.ceil(d / (to * 0.35))), t = performance.now();
       for (let i = 1; i <= n && !het; i++) cham(p.x + (x - p.x) * i / n, p.y + (y - p.y) * i / n);
-      tieng('lau', Math.min(1, d / W / Math.max(8, t - p.t) * 260)); truoc = { x, y, t }; datGie(x, y); gie.style.setProperty('--nghieng', Math.max(-24, Math.min(24, (x - p.x) * 90 / W * 4)) + 'deg'); thuc();
+      tieng('lau', Math.min(1, d / W / Math.max(8, t - p.t) * 260)); if (o.khiDi) o.khiDi(d); truoc = { x, y, t }; datGie(x, y); gie.style.setProperty('--nghieng', Math.max(-24, Math.min(24, (x - p.x) * 90 / W * 4)) + 'deg'); thuc();
     }
     const diem = (e) => { const q = ri.getBoundingClientRect(); return [(e.clientX - q.left) / q.width * W, (e.clientY - q.top) / q.height * H]; };
     let dangLau = false;
@@ -98,7 +99,8 @@ window.LauRi = (() => {
       ri.classList.add('lr-het'); gie.classList.add('lr-het'); setTimeout(() => { don(); tra(true); }, 900);
     }
     function don() { cancelAnimationFrame(vong); clearInterval(tuChay); tieng('lau', 0); ri.remove(); bay.remove(); gie.remove(); }
-    return { xong, phu: () => soSach / luoi.length, tuLau, huy() { if (!het) { het = true; don(); tra(false); } } };
+    const daSach = (x, y, k) => { const g = luoi.filter((p) => Math.hypot(p.x - x, p.y - y) < k); return het || (g.length > 0 && g.every((p) => p.sach)); };
+    return { xong, phu: () => soSach / luoi.length, daSach, tuLau, huy() { if (!het) { het = true; don(); tra(false); } } };
   }
 
   function canh(o) {

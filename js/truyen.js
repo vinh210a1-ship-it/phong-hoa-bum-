@@ -91,7 +91,8 @@ window.Truyen = (() => {
   function ranh(o = {}) {
     const G = P.G;
     if (ban || dangCanh || !$('manDau').hidden || G.dangChay || G.suCo || !$('manThe').hidden || !$('manGram').hidden) return false;
-    if (document.querySelector('.st-kp, .tr-nhat, #loi.hien, #xLoi.hien') || (Phong.phong === 'gs' && LuotLoi.dangNoi)) return false; // thầy, Liko nói xong đã
+    if (document.querySelector('.st-kp, .tr-nhat') || ['loi', 'xLoi'].some((id) => { const n = $(id); return n && n.classList.contains('hien') && n.getClientRects().length; })) return false; // thầy, Liko nói xong đã (câu dở ở phòng khác thì thôi)
+    if (Phong.phong === 'gs' && LuotLoi.dangNoi) { if (o.ngat) LuotLoi.xoa(); return false; } // o.ngat: cảnh truyện mở đầu, khỏi đợi hết hàng lời khen nhiệm vụ
     if (!o.kho && document.body.classList.contains('kho-mo')) return false;
     return !o.phong || Phong.phong === o.phong;
   }
@@ -162,7 +163,7 @@ window.Truyen = (() => {
     nhac1() { hat(0); },
     nhac2() { hat(1); },
     nganNho() { hat(1, 620, 0.32); }, // Liko ngân nửa sau lúc buồn ngủ, rất nhỏ; không ai nhắc tới
-    chieu() { GOC.dataset.trTroi = 'chieu'; am('nhac', false); const r = $('dvRadio'); if (r) r.classList.remove('bat'); tieng('nhac', 'simplicity', { to: 0.5, vao: 2.5 }); },
+    chieu() { GOC.dataset.trTroi = 'chieu'; am('nhac', false); const r = $('dvRadio'); if (r) r.classList.remove('bat'); tieng('nhac', 'simplicity', { to: 0.5, vao: 2.5, lap: true }); },
     toi() { GOC.dataset.trTroi = ''; tieng('tatNhac', 3); },
     muaNguoc() { if (!lop.classList.contains('tr-ngoai')) { GOC.dataset.trTroi = 'mua'; $('trMua').innerHTML = window.TruyenCanh.mua(giam.matches ? 14 : 60, 5); } am('suiBot', 1.4); },
     roi() { am('cong'); am('giay'); },
@@ -246,6 +247,9 @@ window.Truyen = (() => {
       document.addEventListener('keydown', phim, true);
       lop.onclick = (e) => { if (e.target.closest('#trQua')) boQua(); else tiep(); };
       lop.classList.remove('tr-co-mat', 'tr-co-fe', 'tr-chon');
+      // Ai không có mặt thì đừng đứng ở đó: thầy không qua Cổng Triều, Liko đi vắng thì phòng thầy chỉ còn mình thầy
+      const noi = new Set(ds.flatMap((d) => (d.chon ? d.chon.flatMap((c) => c.tiep || []) : [d])).map((d) => d.ai)), ngoai = lop.classList.contains('tr-ngoai');
+      lop.classList.toggle('tr-vang-gs', ngoai && !noi.has('gs')); lop.classList.toggle('tr-vang-lk', !noi.has('lk') && (ngoai || likoVang()));
       $('trTiep').focus({ preventScroll: true });
       cau();
     });
@@ -421,7 +425,7 @@ window.Truyen = (() => {
     const mon = chai(); if (ban || dangCanh || !mon || S.b !== 'xuong') return;
     await canhLon(async () => {
       await dien(D1.lauDau);
-      const xong = await window.LauRi.canh({ ten: 'Lau đồng hồ', nhac: 'Kéo miếng giẻ quanh mặt đồng hồ', hinh: dongHoTo(), W: 720, H: 720, vung: { x: 360, y: 360, r: 316 }, den: false, hat: 1912, khi: (p) => GOC.style.setProperty('--trLau', p.toFixed(2)) });
+      const xong = await window.LauRi.canh({ ten: 'Lau đồng hồ', nhac: 'Kéo miếng giẻ quanh mặt đồng hồ', hinh: dongHoTo(), W: 720, H: 720, vung: { x: 360, y: 360, r: 316 }, den: false, hat: 1912, khi: (p, khung) => { const kim = p > 0.6 ? 2 : p > 0.3 ? 1 : 0; if (+(khung.style.getPropertyValue('--kim') || 0) !== kim) { khung.style.setProperty('--kim', kim); am('tach', 0.8); } } }); // sạch tới đâu kim nhích tới đó
       if (!xong) return;
       Phong.xoaTui(mon); S.b = 'chieu'; S.da.chieu = S.da.co = 0; luu(); // lưu ngay: đóng trang giữa chừng thì đồng hồ vẫn sạch
       GOC.dataset.tr = 'xong'; am('cong'); for (let i = 0; i < 8; i++) setTimeout(() => am('tach', 0.5), 300 + i * 500);
@@ -705,10 +709,10 @@ ${lanDau ? `<p class="tr-thuong"><i class="tr-rang" aria-hidden="true"></i><b>+$
     const b = buoc();
     if (b === 'gs') {
       const banDo = !window.BanDo || window.BanDo.S.truyen.gt; // lần đầu vào phòng thì nhường chuyện tấm bản đồ kể trước
-      setTimeout(() => choRanh('mo', batDau, { phong: 'gs' }), banDo ? 700 : 2500);
+      setTimeout(() => choRanh('mo', batDau, { phong: 'gs', ngat: !!banDo }), banDo ? 700 : 2500);
       return !!banDo;
     }
-    if (TU_MO[b]) { setTimeout(() => choRanh('mo2', TU_MO[b], { phong: 'gs' }), 700); return true; }
+    if (TU_MO[b]) { setTimeout(() => choRanh('mo2', TU_MO[b], { phong: 'gs', ngat: true }), 700); return true; }
     const n = ARC1.noiCho[b]; if (!n) return false;
     setTimeout(() => { if (Phong.phong === 'gs' && !ban && !dangCanh) Phong.noiGS(...n, { cho: true }); }, 350);
     return true;

@@ -141,6 +141,8 @@ body:has(.st-kp) #toast, body:has(:is(.st-kp, #manThe:not([hidden]))) .tr-nhat {
 .tr-mua i { position: absolute; bottom: -40px; width: 2.4px; height: var(--c); border-radius: 50% 50% 2px 2px; background: linear-gradient(0deg, transparent, #bfeaf0 80%); animation: mrRoi var(--t) linear infinite; }
 .tr-fe { left: 4px; width: 250px; transform: translateY(10px); }
 .tr-lop:not(.tr-co-fe) .tr-fe, .tr-lop.tr-co-fe .tr-gs { display: none; }
+.tr-vang-gs .tr-gs, .tr-vang-lk .tr-lk { display: none; } /* người không có mặt trong cảnh */
+body.tr-mo .dau .nut { visibility: hidden; } /* nút Bỏ qua đứng đúng chỗ này */
 .tr-lop[data-ai="fe"] .tr-fe { filter: none; transform: none; }
 .tr-lop[data-ai="fe"] .tr-khung small { color: #8a3c16; }
 /* hộp nhạc: rỉ → sạch, hiện chữ L → nắp mở */

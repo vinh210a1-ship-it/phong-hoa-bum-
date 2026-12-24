@@ -1,85 +1,91 @@
-// Phép kiểm trên trình duyệt: đi hết phần 1 (chương 1) của cốt truyện (js/truyen.js), ở 1280 và 390 px.
-//   A. người mới: 5 phản ứng → thầy gọi → danh thiếp → hai cái đinh → chế Dầu Phủ Sương → kéo chai lên đồng hồ → +20 bánh răng
-//   B. tiến độ cũ (đã có phb:* từ trước, chưa có phb:arc1): vào phòng thầy là truyện bắt đầu, không mất gì
-//   C. tải lại trang giữa chừng, chơi lại chương (không cộng thưởng lần hai), dữ liệu lưu hỏng, bấm "Bỏ qua"
-// Chạy: node kiem/kiem-truyen-trinh-duyet.mjs [địa chỉ trang] [thư mục ảnh]
-import { loi, kiem, moTrang, ket } from './truyen-chung.mjs';
+// Phép kiểm trên trình duyệt: đi hết phần 1 (Cảnh 1–5 và PHIM 1) của chương 1, ở 1280 và 390 px.
+//   A. người mới: 5 phản ứng → thầy gọi → hai cái đinh → Dầu Phủ Sương → lau đồng hồ → một buổi chiều, ván cờ → bột gỉ + nước ngọt → Mưa rỉ ba phòng → PHIM 1 → +20 bánh răng
+//   B. tiến độ cũ (đã có phb:* từ trước): vào phòng thầy là truyện bắt đầu; gợi ý trừ đúng điểm; tải lại ở từng mốc không mất bước
+//   C. bản lưu của truyện cũ (v: 1) chuyển sang truyện mới, dữ liệu hỏng, chơi lại không cộng thưởng lần hai
+// Chạy: node kiem/kiem-truyen-trinh-duyet.mjs [địa chỉ trang, bỏ trống = mở thẳng file] [thư mục ảnh, hoặc -] [chạy riêng: A1280 | A390 | B | C]
+import { loi, kiem, moTrang, ket, giua, sanSang, taiLai, sangPhong, ghep, dungMon, lauRi, vanCo, xemPhim } from './truyen-chung.mjs';
 
-async function tuLabToiHet(t, moiTinh) {
-  const { p, chup, buoc, doi, docCanh, phanUng, w, ten } = t;
-  // LAB
-  await p.evaluate(() => Phong.diToi('lab')); await docCanh({ 1: moiTinh && '04-lab-liko' });
-  kiem(await buoc() === 'lab', `${ten}: phải ở bước lab`);
-  kiem(/Câu hỏi 1/.test(await p.textContent('.viec small')), `${ten}: thẻ việc ở lab không đổi theo truyện`);
-  if (moiTinh) { await p.evaluate(() => { document.querySelectorAll('#tab button').forEach((x) => { if (x.textContent === NHOM.find((n) => n.id === 'la').ten) x.click(); }); Kho.mo('khoLab'); }); await p.waitForTimeout(500); await chup('05-ke-ri'); await p.evaluate(() => Kho.dong()); }
-  await phanUng('dinh-ri', moiTinh && '06-dinh-tran'); await doi(() => Truyen.S.bc.includes('dinh-ri')); await p.waitForTimeout(500); if (moiTinh) await chup('07-manh-moi');
-  await phanUng('dinh-dau', moiTinh && '08-dinh-dau');
-  await docCanh(); kiem(await buoc() === 'xuong', `${ten}: đủ hai đinh mà chưa sang bước xưởng`);
-  // XƯỞNG: ghép bằng cách bấm hai lọ thật
-  await p.evaluate(() => Phong.diToi('xuong')); await p.waitForTimeout(700);
-  kiem(await p.isVisible('.tr-ghim'), `${ten}: không thấy mẩu giấy nhắc việc ở Xưởng`); if (moiTinh) await chup('09-xuong');
-  await p.evaluate(() => { GhepNhanh.datCheDo('ghep'); Kho.mo('khoXuong'); }); await p.waitForTimeout(300);
-  await p.click('.nl[data-nl="n-dau"]'); await p.click('.nl[data-nl="x-khoi"]');
-  if (await p.waitForSelector('.st-kp', { timeout: moiTinh ? 8000 : 3000 }).catch(() => null)) { await p.waitForTimeout(700); if (moiTinh) await chup('10-dau-phu-suong'); await p.keyboard.press('Escape'); await p.waitForTimeout(200); await p.evaluate(() => { const k = document.querySelector('.st-kp'); if (k) (k.querySelector('button') || k).click(); }); }
-  await docCanh(); kiem(await buoc() === 'dung', `${ten}: chế xong mà chưa sang bước dùng`);
-  // PHÒNG THẦY: kéo chai lên đồng hồ (máy tính) hoặc bấm đồng hồ (điện thoại)
-  await p.evaluate(() => Phong.diToi('gs')); await p.waitForTimeout(3500);
-  kiem(await p.isVisible('.tr-chai'), `${ten}: không thấy chai để phủ`); if (moiTinh) await chup('11-chai');
-  const giua = (s) => p.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, s);
-  const [dx, dy] = await giua('[data-dv="dongho"] circle');
-  const nl0 = await p.evaluate(() => NgauBien.soDu());
-  if (w > 500) { const [x, y] = await giua('.tr-chai svg, .tr-chai img, .tr-chai'); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move((x + dx) / 2, (y + dy) / 2, { steps: 5 }); await p.mouse.move(dx, dy, { steps: 5 }); await p.mouse.up(); }
-  else await p.mouse.click(dx, dy);
-  await p.waitForTimeout(1500); if (moiTinh) await chup('12-phu');
-  const cau = await docCanh({ 3: moiTinh && '13-tinh' });
-  kiem(cau.some((c) => /Cửa sổ vẫn đóng kín/.test(c)), `${ten}: cảnh cuối thiếu câu`);
-  await p.waitForTimeout(500); if (moiTinh) await chup('14-het-chuong');
-  kiem(await buoc() === 'gs2', `${ten}: hết phần 1 mà chưa sang phần 2`);
-  kiem(!(await p.evaluate(() => Phong.TUI.some((m) => m.thuoc === 'dauPhuSuong'))), `${ten}: chai đã dùng vẫn còn trong túi`);
+// một phòng trong cơn Mưa rỉ; sai = thử nhầm trước cho đủ các câu nhắc
+async function motPhong(t, k, sai) {
+  const { p, chup, doi, ten, w } = t;
+  await doi((k) => document.querySelector('.mr-ten') && document.querySelector('.mr-ten').textContent.endsWith(`${k + 1}/3`), k); await p.waitForTimeout(700);
+  const tt = () => p.evaluate(() => [...document.querySelectorAll('[data-mr]')].map((n) => n.dataset.tt)), chon = (d) => p.click(`[data-do="${d}"]`);
+  if (sai) {
+    let v = await tt(); const ri = v.indexOf('ri'), kh = v.indexOf('khong'), so = v.filter((x) => x === 'ri').length;
+    await chon('dau'); await p.focus(`[data-mr="${ri}"]`); await p.keyboard.press('Enter'); await p.waitForTimeout(80);
+    kiem(/Dầu chỉ chặn rỉ mới/.test(await p.textContent('.mr-loi p')), `${ten}: phủ dầu lên rỉ mà không nhắc`);
+    v = await tt(); kiem(v[ri] === 'ri', `${ten}: dầu tẩy được rỉ là sai`); kiem(v.filter((x) => x === 'ri').length === so + 1, `${ten}: phòng ${k + 1} thử nhầm mà mưa không lan đúng một món`);
+    await p.focus(`[data-mr="${kh}"]`); await p.keyboard.press('Enter'); await p.waitForTimeout(80); kiem((await tt())[kh] === 'khong', `${ten}: món không phải sắt bị đổi`); if (!k) await chup('09-mua-ri');
+  }
+  for (let v = 0; v < 12; v++) {
+    const ds = await tt(), i = ds.findIndex((x) => x === 'ri' || x === 'sach'); if (i < 0) break; await chon(ds[i] === 'ri' ? 'bong' : 'dau');
+    if (v % 2 && w > 500) { await p.focus(`[data-mr="${i}"]`); await p.keyboard.press('Enter'); } else await p.click(`[data-mr="${i}"]`, { force: true });
+    await p.waitForTimeout(ds[i] === 'ri' ? 1050 : 150);
+  }
+  kiem(!(await tt()).some((x) => x === 'ri' || x === 'sach'), `${ten}: phòng ${k + 1} còn món chưa cứu`);
+}
+
+async function tuLabToiHet(t, dau) {
+  const { p, chup, buoc, doi, docCanh, phanUng, ten } = t;
+  // Cảnh 2
+  await sangPhong(p, 'lab'); await docCanh(); kiem(await buoc() === 'lab', `${ten}: phải ở bước lab`); kiem(/Câu hỏi 1/.test(await p.textContent('.viec small')), `${ten}: thẻ việc ở lab không đổi theo truyện`);
+  await phanUng('dinh-ri'); await doi(() => Truyen.S.bc.includes('dinh-ri')); await phanUng('dinh-dau'); await docCanh(); await sanSang(t, 'xuong');
+  // Cảnh 3
+  await sangPhong(p, 'xuong'); await p.waitForTimeout(500); kiem(await p.isVisible('.tr-ghim'), `${ten}: không thấy mẩu giấy nhắc việc ở Xưởng`);
+  await ghep(t, 'n-dau', 'x-khoi'); await docCanh(); await sanSang(t, 'dung'); if (!dau) await taiLai(t, 'dung');
+  await dungMon(t, 'dung', '[data-dv="dongho"] circle', dau && '02-gie'); await docCanh(); await lauRi(t, dau && '03-lau-dong-ho'); await docCanh(); // câu thầy nói khi đồng hồ sạch
+  // Cảnh 4
+  await docCanh(); await p.waitForTimeout(500); kiem(await buoc() === 'chieu' && await p.evaluate(() => document.documentElement.dataset.trTroi) === 'chieu', `${ten}: chưa sang buổi chiều`); if (dau) await chup('04-buoi-chieu');
+  if (!dau) { await taiLai(t, 'chieu'); await sangPhong(p, 'gs'); await p.waitForTimeout(1800); }
+  for (const n of ['#trHopNhac', '[data-dv="rem"]', '#likoKhung']) { await p.evaluate((n) => document.querySelector(n).dispatchEvent(new MouseEvent('click', { bubbles: true })), n); await docCanh(); }
+  await doi(() => Truyen.S.da.moiCo && document.querySelector('.tr-lop').hidden); if (await p.evaluate(() => !document.querySelector('.tr-lop').hidden)) await docCanh();
+  await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('#banCoLk').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await vanCo(t, dau && '05-van-co');
+  await docCanh(); await docCanh(); await sanSang(t, 'lab2'); if (dau) await chup('06-mua-nguoc-ngoai-cua-so'); // trời tối, rồi nửa đêm mưa tới
+  kiem(await p.evaluate(() => document.documentElement.dataset.trCo) === 'do', `${ten}: ván cờ dở không còn trên bàn`);
+  // Cảnh 5
+  await sangPhong(p, 'lab'); await docCanh(); kiem(await p.evaluate(() => !!Truyen.moChat('fe2o3')), `${ten}: bột gỉ chưa mở`);
+  kiem(/Giấm/.test(await p.evaluate(() => Truyen.thuSai(['fe2o3', 'giam']) || '')), `${ten}: thử giấm không có câu nhắc`); kiem(await p.evaluate(() => Truyen.thuSai(['giam', 'soda'])) === null, `${ten}: câu nhắc hiện nhầm chỗ`);
+  await phanUng('cola-gi'); await docCanh();
+  for (let k = 0; k < 3; k++) {
+    if (dau && k === 1) { // để sau rồi vào lại: phòng đã cứu vẫn tính
+      await doi(() => document.querySelector('.mr-ten') && document.querySelector('.mr-ten').textContent.endsWith('2/3')); await p.click('.mr-sau'); await p.waitForTimeout(300); kiem(await buoc() === 'mua', `${ten}: để sau mà mất bước`); await sangPhong(p, 'gs');
+    }
+    await motPhong(t, k, dau);
+  }
+  const nl0 = await p.evaluate(() => NgauBien.soDu()), cau = await xemPhim(t, () => Truyen.buoc() === 'gs2');
+  kiem(cau.some((c) => /Ướt hết sách/.test(c)) && cau.some((c) => /Nhóc chọn thì tôi nghe/.test(c)), `${ten}: PHIM 1 thiếu câu (${cau.length} câu)`); kiem(!cau.some((c) => /Vinh.*Liko/.test(c)), `${ten}: thầy gọi tên Liko trong phim`);
+  await p.waitForSelector('#hopThe.tr-ket', { timeout: 9000 }).catch(() => loi.push(`${ten}: không thấy bảng hết phần 1`)); if (dau) await chup('07-het-phan-1');
+  kiem(await p.evaluate(() => document.documentElement.dataset.trLiko) === 'vang', `${ten}: Liko đi rồi mà còn ngồi trong phòng`);
   return (await p.evaluate(() => NgauBien.soDu())) - nl0;
 }
 
-/* A. người mới */
 async function A(w, h) {
-  const t = await moTrang(w, h, {}, 'người mới'); const { p, chup, doi, buoc, docCanh, phanUng } = t;
-  await p.evaluate(() => Phong.diToi('gs')); await p.waitForTimeout(600);
-  kiem(await buoc() === 'cho', 'người mới: truyện chạy quá sớm'); await p.waitForTimeout(4500); await chup('00-truoc-truyen');
-  await p.evaluate(() => Phong.diToi('lab'));
+  const t = await moTrang(w, h, { 'phb:huong-dan': { v: 1, tat: true, lai: false, da: {}, thay: {} } }, 'người mới'), { p, chup, doi, buoc, docCanh, phanUng } = t;
+  await sangPhong(p, 'gs'); await p.waitForTimeout(500); kiem(await buoc() === 'cho', 'người mới: truyện chạy quá sớm'); await p.waitForTimeout(3500); await sangPhong(p, 'lab');
   for (const id of ['nui-lua', 'bapcai-giam', 'bapcai-soda', 'ran-den', 'tim-gali']) await phanUng(id);
-  await doi(() => Truyen.S.bao); kiem(await buoc() === 'gs', 'người mới: đủ 5 phản ứng mà thầy chưa gọi');
-  kiem(await p.evaluate(() => document.querySelector('.cua-phong[data-phong="gs"]').classList.contains('tr-day-ne')), 'người mới: tab Phòng thầy không có dấu ?');
-  await p.evaluate(() => Phong.diToi('gs'));
-  const cau = await docCanh({ 1: '01-dong-ho-ri', 2: '02-danh-thiep', 5: '02b-thay', 6: '02c-liko', 8: '03-cau-hoi' });
-  kiem(cau.length === 9, `người mới: cảnh mở đầu có ${cau.length} câu, phải 9`);
-  await p.waitForTimeout(400); await chup('03b-phong-ri');
+  await doi(() => Truyen.S.bao); kiem(await buoc() === 'gs', 'người mới: đủ 5 phản ứng mà thầy chưa gọi'); await sangPhong(p, 'gs'); await docCanh({ 3: '01-danh-thiep' });
   kiem(await p.evaluate(() => getComputedStyle(document.querySelector('.kim-dai')).animationPlayState) === 'paused', 'người mới: kim đồng hồ chưa đứng');
   const them = await tuLabToiHet(t, true); kiem(them === 20, `người mới: thưởng ${them} bánh răng, phải 20`);
-  await p.click('[data-tr-so]'); await p.waitForTimeout(400); await chup('15-so-cau-hoi'); await p.click('[data-tr-dong]');
-  await p.waitForTimeout(300); await chup('16-sau-chuong');
-  kiem(await p.evaluate(() => getComputedStyle(document.querySelector('.kim-dai')).animationPlayState) === 'running', 'người mới: kim đồng hồ chưa chạy lại');
+  await p.click('[data-tr-so]'); await p.waitForTimeout(400); await chup('08-so-cau-hoi'); kiem(await p.isVisible('[data-tr-phim="1"]'), 'xem xong PHIM 1 mà không xem lại được'); await p.click('[data-tr-dong]');
   kiem(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `người mới (${w}): trang bị tràn ngang`);
 }
-/* B + C. tiến độ cũ, tải lại giữa chừng, chơi lại */
+const damDo = (p) => p.evaluate(() => { const G = __phb.G; PHAN_UNG.filter((x) => !/^dinh-|cola-gi/.test(x.id)).slice(0, 30).forEach((x) => G.khamPha.add(x.id)); G.diem = 200; __phb.luu(); BanDo.S.truyen.gt = 1; });
 async function B() {
-  const cu = { 'phb:cong-thuc': ['tangHinh'], 'phb:ban-do': null };
-  const t = await moTrang(1280, 800, cu, 'tiến độ cũ'); const { p, buoc, doi, docCanh } = t;
-  await p.evaluate(() => { const G = __phb.G; PHAN_UNG.slice(0, 30).forEach((x) => G.khamPha.add(x.id)); G.diem = 200; __phb.luu(); BanDo.S.truyen.gt = 1; });
-  await p.evaluate(() => Phong.diToi('gs')); await docCanh(); kiem(await buoc() === 'lab', 'tiến độ cũ: vào phòng thầy mà truyện không chạy');
-  // gợi ý trừ đúng Điểm lab
+  const t = await moTrang(1280, 800, { 'phb:cong-thuc': ['tangHinh'] }, 'tiến độ cũ'), { p, buoc, docCanh } = t; await damDo(p);
+  await sangPhong(p, 'gs'); await docCanh(); kiem(await buoc() === 'lab', 'tiến độ cũ: vào phòng thầy mà truyện không chạy');
   await p.evaluate(() => Truyen.moSo()); const d0 = await p.evaluate(() => __phb.G.diem); await p.click('[data-tr-goi]'); kiem(await p.evaluate(() => __phb.G.diem) === d0 - 10, 'gợi ý nấc 1 phải trừ 10 Điểm lab'); await p.click('[data-tr-dong]');
-  await p.reload(); await p.click('#nVao'); kiem(await buoc() === 'lab', 'tải lại trang thì mất bước'); kiem(await p.evaluate(() => __phb.G.khamPha.size) === 30, 'mất phản ứng cũ');
-  await p.evaluate(() => { document.querySelector('.tr-lop').hidden || document.querySelector('#trQua').click(); Phong.diToi('xuong'); });
-  await p.waitForTimeout(900); if (!(await p.evaluate(() => document.querySelector('.tr-lop').hidden))) await p.click('#trQua');
-  await p.evaluate(() => { Truyen.S.da = {}; });
+  await taiLai(t, 'lab'); kiem(await p.evaluate(() => __phb.G.khamPha.size) === 30, 'mất phản ứng cũ'); await sangPhong(p, 'xuong'); await p.waitForTimeout(300);
   const them = await tuLabToiHet(t, false); kiem(them === 20, `tiến độ cũ: thưởng ${them}, phải 20`);
-  await p.evaluate(() => { document.getElementById('manThe').hidden = true; Truyen.choiLai(); });
-  await doi(() => !document.querySelector('.tr-lop').hidden); await p.click('#trQua'); await doi(() => Truyen.buoc() === 'lab');
-  kiem(await p.evaluate(() => document.documentElement.dataset.tr) === 'hong', 'bỏ qua cảnh mở đầu thì đồng hồ vẫn phải rỉ');
-  const lan2 = await tuLabToiHet(t, false); kiem(lan2 === 0, `chơi lại vẫn cộng ${lan2} bánh răng`);
 }
-async function D() {
-  const t = await moTrang(1280, 800, { 'phb:arc1': '{"b":"lung tung","bc":["x",5],"xong":[9,1,1],"da":3}' }, 'lưu hỏng');
-  kiem(await t.buoc() === 'cho' && await t.p.evaluate(() => Truyen.soChuong() === 1 && !Truyen.S.bc.length), 'dữ liệu lưu hỏng không được làm sạch');
+async function C() {
+  const X = { 'lung tung': 'cho', cho: 'cho', bien: 'phim1', muc: 'phim1', xong2: 'phim1', xong3: 'xong3' };
+  await Promise.all(Object.entries(X).map(async ([b, moi]) => { const t = await moTrang(900, 700, { 'phb:arc1': { v: 1, b, bc: ['the', 5, 'x'], xong: [9, 1, 1], da: 3 } }, `bản lưu cũ ${b}`), S = await t.p.evaluate(() => Truyen.S); kiem(S.b === moi && S.xong.join() === '1' && S.v === 2, `bản lưu cũ ở bước ${b} phải thành ${moi}, đang là ${S.b}`); await t.p.close(); }));
+  const t = await moTrang(1280, 800, { 'phb:arc1': { v: 2, b: 'cua', bc: ['the', 'dinh-ri', 'dinh-dau', 'cola-gi'], xong: [1], phim: [1], da: { co: 1 } } }, 'chơi lại phần 1'), { p, docCanh } = t; await damDo(p); await p.evaluate(() => Truyen.choiLai(1));
+  await docCanh(); await sanSang(t, 'lab'); await sangPhong(p, 'xuong'); const lan2 = await tuLabToiHet2(t); kiem(lan2 === 0, `chơi lại vẫn cộng ${lan2} bánh răng`);
 }
-await Promise.all([A(1280, 800), A(390, 844), B(), D()].map((x) => x.catch((e) => loi.push('DỪNG: ' + e.message.split('\n').slice(0, 3).join(' | ')))));
-await ket('Truyện chương 1, phần 1: người mới (1280 và 390 px), tiến độ cũ, tải lại, chơi lại, lưu hỏng');
+// chơi lại: đi tắt tới PHIM 1 rồi xem có về đúng chỗ cũ không
+async function tuLabToiHet2(t) { const { p } = t, n = await p.evaluate(() => NgauBien.soDu()); await p.evaluate(() => { Truyen.S.b = 'phim1'; Phong.diToi('gs'); }); await xemPhim(t, () => ['cheMua', 'cuaSo'].includes(Truyen.buoc())); return (await p.evaluate(() => NgauBien.soDu())) - n; }
+
+const CAC = { A1280: () => A(1280, 800), A390: () => A(390, 844), B, C }, chi = process.argv[4];
+await Promise.all(Object.keys(CAC).filter((k) => !chi || k === chi).map((k) => CAC[k]().catch((e) => loi.push(`DỪNG ${k}: ` + e.stack.split('\n').slice(0, 6).join(' | ')))));
+await ket(`Truyện chương 1, phần 1 (${chi || '1280 và 390 px, tiến độ cũ, bản lưu cũ, chơi lại'})`);
