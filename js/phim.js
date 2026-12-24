@@ -11,11 +11,12 @@
      nv     true hoặc {d, tho, nhip, goc}: nhân vật cắt rời khỏi nền, là file <anh>-nv.webp cùng cỡ, đặt đúng chỗ cũ; <anh>.webp khi đó chỉ còn nền
      mat    [x, y, rộng, cao, [giây chớp...]]: mí mắt khép, file <anh>-mat.webp gồm hai ô chồng dọc (khép nửa, khép hẳn). Mỗi mục là giây bắt đầu chớp, hoặc [giây, nhắm bao lâu]
      mieng  [x, y, rộng, cao, ai]: miệng khép, file <anh>-mieng.webp. Che lên miệng đang mở trong tranh; người đó (ai, thường là 'lk') nói thì miệng mấp máy
-     ria    [x, y, rộng, cao]: bộ ria của Bá tước cắt rời, file <anh>-ria.webp, nhúc nhích lúc ông nói
+     ria    [x, y, rộng, cao, nhích]: bộ ria của Bá tước cắt rời, file <anh>-ria.webp, nhúc nhích lúc ông nói (nhích = mấy điểm ảnh, thường 3.5)
      may    đường máy quay [[giây, x, y, phóng]], x và y là điểm muốn nhìn vào, 0–1. Màn dọc của điện thoại chỉ thấy một phần bề ngang nên máy luôn bám theo điểm đó
      giay   dài tối thiểu; còn lời chưa nói hết thì cảnh tự dài ra
      loi    [{ai, chu, o, nghi}]: o = giây bắt đầu câu, nghi = nghỉ thêm sau câu trước (ms)
      moc    [[giây, tên việc, ...tham số]]: tiếng, nhac, tatNhac, im, rung, loe, mua, phim... xem VIEC bên dưới
+     le     [[x, y đầu, y cuối, cỡ, giây trễ]...]: giọt nước lăn xuống (nước mắt của Bá tước)
      bien   [y chân trời, y mép dưới]: mặt biển lấp lánh, nằm giữa nền và lớp nhân vật nên chỉ dùng cho cảnh có nv
      den    đốm sáng thở trên tranh [{x, y, r, mau, nhip}] · mua 'len' | 'dung' | 'xuong' | '' (muaMau 'ri' | 'nuoc' | 'nau') · vao 'cat' | 'mo' | 'den' cách nối với cảnh trước
      lam    tên một đoạn người chơi tự tay làm, trong PHIM_TAY
@@ -95,6 +96,7 @@ window.Phim = (() => {
       const d = (o.d || 1) - 1, gx = (0.5 - x) * d * W, gy = (0.5 - y) * d * H * 0.6, tho = o.tho && !giam.matches ? 1 + Math.sin(k.t * (o.nhip || 1.5) + k.pha) * o.tho : 1, zz = 1 + (z - 1) * d;
       o.el.style.transform = `translate(${gx.toFixed(1)}px, ${gy.toFixed(1)}px) scale(${zz.toFixed(4)}, ${(zz * tho).toFixed(4)})`;
     }
+    if (k.le) k.le.style.transform = c.nv && k.lop[0] ? k.lop[0].el.style.transform : '';
     if (k.mat || k.mieng || k.ria) veMat(st, k);
     for (const o of k.den) o.el.style.opacity = ((o.to === undefined ? 0.75 : o.to) * (0.72 + 0.28 * Math.sin(k.t * (o.nhip || 2) + (o.lech || 0)))).toFixed(3);
     while (k.moc.length && k.moc[0][0] <= k.t) { const [, ten, ...ts] = k.moc.shift(); if (VIEC[ten]) VIEC[ten](st, k, ...ts); }
@@ -109,7 +111,7 @@ window.Phim = (() => {
       k.mat.style.transform = theo; k.mat.style.visibility = v < 0 ? 'hidden' : 'visible'; if (v >= 0) k.mat.style.backgroundPosition = `0 ${v * 100}%`;
     }
     if (k.mieng) { k.mieng.style.transform = theo; k.mieng.style.visibility = giam.matches || (noiDo(k.c.mieng[4] || 'lk') && MO[Math.floor(st.gio / 0.11) % MO.length]) ? 'hidden' : 'visible'; }
-    if (k.ria) { const len = noiDo('fe') ? MO[Math.floor(st.gio / 0.13) % MO.length] : 0; k.ria.style.transform = `${theo} translateY(${len ? -3.5 : 0}px)`; k.ria.style.visibility = len ? 'visible' : 'hidden'; }
+    if (k.ria) { const len = noiDo('fe') ? MO[Math.floor(st.gio / 0.13) % MO.length] : 0; k.ria.style.transform = `${theo} translateY(${len ? -(k.c.ria[4] || 3.5) : 0}px)`; k.ria.style.visibility = len ? 'visible' : 'hidden'; }
   }
   const MAU_MUA = { nuoc: ['#bfe6f2', '#9fd8ea', '#fff'], ri: ['#d9803c', '#b5622a', '#ffd2a0'], nau: ['#7a5230', '#7a5230', '#c9a878'], xam: ['#d6d6d6', '#b4b4b4', '#fff'] }; // [vệt, giọt, đốm sáng]
   // Các việc bấm giờ trong một cảnh quay
@@ -165,6 +167,7 @@ window.Phim = (() => {
       const p = Math.pow((i + Math.random()) / 22, 1.7), w = 26 + p * 170, n = document.createElement('i'); n.className = 'ph-song'; n.style.cssText = `left:${(Math.random() * W - w / 2).toFixed(0)}px;top:${(c.bien[0] + (c.bien[1] - c.bien[0]) * p).toFixed(0)}px;width:${w.toFixed(0)}px;height:${(1.5 + p * 2.5).toFixed(1)}px;animation-duration:${(2.6 + Math.random() * 2.6).toFixed(2)}s;animation-delay:${(-Math.random() * 5).toFixed(2)}s`; may.appendChild(n);
     }
     for (const o of lopCua(c)) { const i = await st.doiViec(nap(o.anh)); if (!i) continue; const n = i.cloneNode(); n.className = 'ph-lp ' + (o.kieu || ''); n.alt = ''; n.style.cssText = `left:${o.x || 0}px;top:${o.y || 0}px;width:${o.w || W}px;transform-origin:${o.goc || '50% 100%'}`; may.appendChild(n); k.lop.push({ ...o, el: n }); }
+    if (c.le && !giam.matches) { const l = document.createElement('div'); l.className = 'ph-le'; l.innerHTML = c.le.map(([x, y0, y1, to = 1, tre = 0]) => `<i style="left:${x}px;top:${y0}px;--roi:${y1 - y0}px;--to:${to};animation-delay:${tre}s"></i>`).join(''); may.appendChild(l); k.le = l; }
     for (const v of VA) if (c[v]) { const [x, y, w, h] = c[v], n = document.createElement('i'); n.className = 'ph-va ph-va-' + v; n.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;background-image:url("${duong(`${c.anh}-${v}`)}");transform-origin:${W / 2 - x}px ${H - y}px`; may.appendChild(n); k[v] = n; }
     for (const o of c.den || []) { const n = document.createElement('i'); n.className = 'ph-dom'; n.style.cssText = `left:${o.x - o.r}px;top:${o.y - o.r}px;width:${o.r * 2}px;height:${o.r * 2}px;--m:${o.mau || '255,176,72'}`; may.appendChild(n); k.den.push({ ...o, el: n }); }
     if (c.html) may.insertAdjacentHTML('beforeend', c.html);
