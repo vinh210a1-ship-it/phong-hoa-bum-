@@ -21,7 +21,7 @@ window.PHIM_TAY = {};
     { anh: '1-2', giay: 5, may: [[0, 0.5, 0.35, 1.2], [6, 0.5, 0.75, 1.06]], moc: [[0.2, 'tieng', 'giay', 0.5], [1.1, 'tieng', 'giay', 0.6], [2.2, 'tieng', 'giay', 0.5]], loi: [fe('Trả lại cho ta.', 1)] },
     { anh: '1-3', giay: 6, may: [[0, 0.5, 0.45, 1.05], [7, 0.5, 0.42, 1.2]], moc: [[0, 'nhac', 'katabasis', 0.16, 0.6], [0.2, 'mua', 'len', 0.45, 0.8], [1.1, 'not', 0, 0, 5, 430, 0.75, 3]], loi: [fe('Bài đó.', 3.9)] },
     { anh: '1-4', giay: 4.6, may: [[0, 0.5, 0.5, 1], [4.6, 0.52, 0.5, 1.35]], mua: 'len', muaTo: 1.2, muaMau: 'ri', muaSau: 1, moc: [[0, 'nhac', 'katabasis', 1, 2.5], [0, 'tieng', 'gio', 0.8], [1.6, 'tieng', 'gio', 1], [1.2, 'rung', 5, 3.4]] },
-    { anh: '1-5', tay: { x: 800, y: 330 }, lam: 'bungTay' },
+    { anh: '1-5', sau: '1-5b', can: ['1-5b'], tay: { x: 800, y: 330 }, lam: 'bungTay' }, // sau = bàn tay ngay sau tiếng búng
     { anh: '1-6', giay: 9, may: [[0, 0.42, 0.5, 1.14], [9, 0.56, 0.5, 1.02]], mua: 'dung', muaTo: 0.7, muaMau: 'nuoc', muaSau: 0.05, moc: [[0.4, 'tieng', 'giot', 0.35], [6.5, 'nhac', 'origami', 0.5, 3]], loi: [gs('Ướt hết sách tôi mượn thư viện rồi.', 2.6)] },
     { anh: '1-7', giay: 7.5, may: [[0, 0.62, 0.42, 1.25], [7.5, 0.5, 0.45, 1.04]], moc: [[0, 'tieng', 'vut', 0.7], [0.45, 'tieng', 'ket2', 0.8], [0.45, 'rung', 16, 0.5]], loi: [gs('Tay nghề được đấy.', 2), gs('Uống nước không?', 0, { nghi: 500 })] },
     { anh: '1-8', giay: 5.6, may: [[0, 0.5, 0.4, 1.02], [5.6, 0.5, 0.5, 1.18]], mua: 'dung', muaTo: 0.4, moc: [[0, 'nhac', 'origami', 0, 1.6], [0.5, 'tieng', 'buoc', 0.9], [0.5, 'rung', 10, 0.4], [2.2, 'tieng', 'ket', 1]] },
@@ -33,11 +33,11 @@ window.PHIM_TAY = {};
 
   // Khoảnh khắc búng tay: bão to nhất → búng → im bặt, hình đứng yên không màu → vòng sáng lan ra trả lại màu → tiếng trầm dội tới muộn → một giọt nước
   TAY.bungTay = async (st, k, a) => {
-    const { x, y } = k.c.tay, T = a.T, V = a.VIEC, anh = k.may.querySelector('.ph-anh');
+    const { x, y } = k.c.tay, T = a.T, V = a.VIEC, anh = k.may.querySelector('.ph-anh'), sau = await st.doiViec(a.nap(k.c.sau));
     k.c.may = [[0, x / a.W, y / a.H, 1], [2.1, x / a.W, y / a.H, 1.55]]; V.mua(st, k, 'len', 1.4, 1.2); V.rung(st, k, 7, 2.2); if (T) { T.nhac('katabasis', { to: 1, vao: 1 }); T.tieng('gio', { to: 1 }); T.tieng('tim', { to: 0.9, tre: 0.3 }); T.tieng('tim', { to: 1, tre: 1.1 }); }
     await st.doi(2);
     if (T) { T.im(5); T.tieng('bung', { to: 1, tren: true }); T.tieng('ngan', { to: 1, tren: true, tre: 0.35 }); }
-    st.rung = null; k.yen = true; V.mauMua(st, k, st.chop ? 'xam' : 'nuoc'); V.muaNgay(st, k, 'dung', 1); if (T) T.mua(0, 0.01);
+    if (anh && sau) anh.src = sau.src; st.rung = null; k.yen = true; V.mauMua(st, k, st.chop ? 'xam' : 'nuoc'); V.muaNgay(st, k, 'dung', 1); if (T) T.mua(0, 0.01);
     let mau = null; if (anh && st.chop) { mau = anh.cloneNode(); mau.style.clipPath = 'circle(0px)'; anh.classList.add('ph-xam'); anh.after(mau); }
     await st.doi(1.2);
     const vong = document.createElement('i'), t0 = k.t; vong.className = 'ph-vong'; vong.style.left = x + 'px'; vong.style.top = y + 'px'; k.may.appendChild(vong);
@@ -112,6 +112,7 @@ window.PHIM_TAY = {};
     ban.classList.add('ph-tan'); await st.doi(0.5); ban.remove();
   };
 
+  const MAT_48 = [{ x: 706, y: 334, r: 104, nhip: 0.5, to: 0.3 }, { x: 944, y: 334, r: 104, nhip: 0.5, to: 0.3 }]; // hai mắt kính của Bá tước ở tranh 4-8, sáng lên rồi dịu xuống theo nhịp thở
   /* ================= PHIM 3. "BẢY NĂM" ================= tranh khắc nâu, không lời, nhạc đứt giữa nốt */
   CUA_FILE[3] = { ten: 'Bảy năm', canh: [
     { anh: '3-1', giay: 7.6, vao: 'mo', may: [[0, 0.5, 0.5, 1.02], [7.6, 0.5, 0.56, 1.14]], mua: 'len', muaTo: 0.2, muaMau: 'nau', muaSau: 0.3, moc: [[0, 'loe', '#fff3d6', 1.6, 0.9], [0, 'nhac', 'ky-uc', 0.5, 1.2]] },
@@ -121,7 +122,7 @@ window.PHIM_TAY = {};
     { anh: '3-5', giay: 6.6, vao: 'mo', may: [[0, 0.5, 0.6, 1.1], [6.6, 0.5, 0.42, 1.1]], moc: [[1, 'tieng', 'khac', 0.7], [2.7, 'tieng', 'khac', 0.7], [4.4, 'tieng', 'khac', 0.7], [1.6, 'not', 1, 0, 2, 420, 0.8, 5], [3.3, 'not', 1, 2, 4, 420, 0.8, 5], [5, 'not', 1, 4, 6, 420, 0.8, 5]] },
     { anh: '3-6', giay: 6, may: [[0, 0.5, 0.5, 1.2], [6, 0.5, 0.5, 1.02]], mua: 'len', muaTo: 0.5, muaMau: 'nau', muaSau: 0.4, moc: [[0, 'loe', '#fff', 1.2, 1], [0, 'tieng', 'bum', 1], [0, 'rung', 22, 1.4], [0.1, 'tieng', 'gio', 1], [1.6, 'tieng', 'nut', 0.9], [3, 'tieng', 'sap', 0.7], [3, 'rung', 12, 0.8]] },
     { anh: '3-7', giay: 7.4, vao: 'mo', may: [[0, 0.5, 0.5, 1.04], [5.2, 0.5, 0.52, 1.26]], moc: [[1.1, 'not', 0, 0, 5, 760, 0.95, 5], [4.55, 'im', 2.6], [4.55, 'mua', '', 0, 0.05]] },
-    { anh: '4-8', giay: 7, vao: 'den', may: [[0, 0.5, 0.42, 1.04], [8, 0.5, 0.4, 1.12]], mua: 'len', muaTo: 0.4, muaMau: 'nuoc', muaSau: 1.5, loi: [fe('Má nó bụ bẫm.', 1.2), fe('Áo nó số bảy.', 0, { nghi: 500 })] },
+    { anh: '4-8', nv: { d: 1.08, tho: 0.004, nhip: 1.1 }, den: MAT_48, giay: 7, vao: 'den', may: [[0, 0.5, 0.42, 1.04], [8, 0.5, 0.4, 1.12]], mua: 'len', muaTo: 0.4, muaMau: 'nuoc', muaSau: 1.5, loi: [fe('Má nó bụ bẫm.', 1.2), fe('Áo nó số bảy.', 0, { nghi: 500 })] },
     { anh: '4-1', nv: { d: 1.06, tho: 0.003 }, giay: 6.4, may: [[0, 0.725, 0.68, 2.1], [6.4, 0.71, 0.66, 1.75]], loi: [fe('...Nó đang đứng kia.', 1.5)] }
   ] };
 
@@ -140,8 +141,8 @@ window.PHIM_TAY = {};
     { anh: '4-5', nv: { d: 1.14, tho: 0.005, nhip: 2 }, giay: 4.2, may: [[0, 0.52, 0.42, 1.04], [4.2, 0.52, 0.4, 1.12]], moc: [[0, 'im', 2.6]] },
     { anh: '4-6', giay: 4.8, vao: 'mo', may: [[0, 0.5, 0.5, 1.02], [4.8, 0.5, 0.5, 1.1]], moc: [[1.1, 'tieng', 'xi', 0.9]] },
     { anh: '4-7', giay: 4.6, vao: 'mo', may: [[0, 0.5, 0.5, 1.14], [4.6, 0.5, 0.5, 1.04]], moc: [[1.4, 'tieng', 'giay', 0.22]] },
-    { anh: '4-8', giay: 4, may: [[0, 0.5, 0.42, 1.02], [6, 0.5, 0.4, 1.14]], loi: [fe('Sao con biết phải lau chỗ đó trước?', 1.2)] },
-    { anh: '4-9', giay: 5, may: [[0, 0.5, 0.45, 1.02], [6, 0.5, 0.5, 1.1]], loi: [lk('Con không biết.', 1.8)] },
+    { anh: '4-8', nv: { d: 1.08, tho: 0.004, nhip: 1.1 }, den: MAT_48, giay: 4, may: [[0, 0.5, 0.42, 1.02], [6, 0.5, 0.4, 1.14]], loi: [fe('Sao con biết phải lau chỗ đó trước?', 1.2)] },
+    { anh: '4-9', nv: { d: 1.12, tho: 0.005, nhip: 2.2 }, giay: 5.4, may: [[0, 0.47, 0.62, 1.12], [2.4, 0.48, 0.5, 1.04], [6, 0.5, 0.44, 1.08]], loi: [lk('Con không biết.', 1.8)] },
     { anh: '4-10', nv: { d: 1.14, tho: 0.008, nhip: 2.6 }, giay: 6.6, vao: 'mo', may: [[0, 0.5, 0.45, 1], [7, 0.5, 0.42, 1.14]], moc: [[0, 'im', 2]], loi: [lk('Tay con biết.', 2.4)] },
     { anh: '4-11', vao: 'mo', may: [[0, 0.62, 0.5, 1], [3, 0.65, 0.5, 1.08]], lam: 'lauTay', can: ['4-11-ri', 'tay'], ri: '4-11-ri',
       // vai trái, khuỷu tay, bàn tay và ống chân trái (ông ngồi đối mặt với mình nên bên trái của ông nằm bên phải tranh)

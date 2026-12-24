@@ -12,7 +12,8 @@ export async function moTrang(w, h, luu, ten) {
   p.on('pageerror', (e) => loi.push(`${ten} PAGEERR ${e.message}`));
   p.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|Failed to load resource/.test(m.text())) loi.push(`${ten} CONSOLE ${m.text()}`); });
   luu = { 'phb:cong-3d': '0', ...luu }; // Cổng Triều dùng ảnh chụp sẵn cho nhanh; bản 3D có phép kiểm riêng (kiem-cong-trieu-trinh-duyet.mjs)
-  await cx.addInitScript((l) => { if (window.name === 'x') return; window.name = 'x'; localStorage.clear(); for (const k in l) localStorage.setItem(k, typeof l[k] === 'string' ? l[k] : JSON.stringify(l[k])); }, luu);
+  // Đặt bản lưu từ một trang nhẹ cùng chỗ rồi mới mở game. Đừng dùng addInitScript: chạm localStorage lúc đó ở file:// thì tải lại trang hay thấy kho trống.
+  await p.goto(new URL('phim/xem.html', dich).href); await p.evaluate((l) => { localStorage.clear(); for (const k in l) localStorage.setItem(k, typeof l[k] === 'string' ? l[k] : JSON.stringify(l[k])); }, luu);
   await p.goto(dich, { waitUntil: 'load' }); await p.click('#nVao'); await tua(p);
   const chup = async (n) => { if (anh) await p.screenshot({ path: path.join(anh, `${n}-${w}.png`) }); };
   const buoc = () => p.evaluate(() => Truyen.buoc());
