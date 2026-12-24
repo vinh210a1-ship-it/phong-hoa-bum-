@@ -41,7 +41,9 @@
     return m <= 0 ? chon(['binhThuong', 'nghiNgo', 'ngai']) : m === 1 ? chon(['nghiNgo', 'gian', 'buon']) : m === 2 ? 'gian' : chon(['bocHoa', 'khoc']);
   }
   const KK = window.KhoanhKhac; // mặt truyện tranh và câu tếu theo khoảnh khắc (js/khoanh-khac.js)
-  const teu = (khi, o) => { const c = KK && KK.cau(khi); if (c) noi(c, { vui: true, ...o }); return !!c; };
+  const teu = (khi, o = {}) => { const c = KK && KK.cau(khi); if (c) { c.chu = (o.truoc || '') + c.chu; noi(c, { vui: true, ...o }); } return !!c; };
+  // Có sự cố thì nói việc phải làm trước, đùa sau. Bảng VIEC_LAM nằm ở js/du-lieu-thay.js; chưa có file đó thì chỉ nói câu cũ
+  const viecLam = (loai, i) => (typeof VIEC_LAM !== 'undefined' && VIEC_LAM[loai] ? VIEC_LAM[loai][i] + ' ' : '');
   function noi(cau, o = {}) {
     // cau: {chu, khoa, mat} hoặc chuỗi
     let chu = typeof cau === 'string' ? cau : cau.chu;
@@ -245,8 +247,10 @@
     setTimeout(() => {
       if (!G.suCo) return;
       const lan = G.soSuCo, to = pu.fx && pu.fx.p >= 5;
-      if (lan === 1 ? teu('noDau', { roi: false }) : Math.random() < 0.4 && teu(to ? 'noTo' : 'no', { roi: false })) return;
+      const truoc = viecLam(pu.suCo, 0);
+      if (lan === 1 ? teu('noDau', { truoc, roi: false }) : Math.random() < 0.4 && teu(to ? 'noTo' : 'no', { truoc, roi: false })) return;
       const cau = lan >= 5 && Math.random() < 0.5 ? cauTu('gian') : cauMang(pu.suCo, pu);
+      cau.chu = truoc + cau.chu;
       noi(cau, { gian: true, roi: false });
     }, 500);
     clearInterval(nhip);
@@ -293,8 +297,8 @@
       G.gian = Math.min(4, G.gian + 1);
       const iSai = { co2: 0, nuoc: 1, abc: sc.loai === 'chay-kim-loai' ? 2 : 7, lau: 3, voisen: 1, tuhut: 5 }[id];
       const i = sc.loai === 'axit-bam' ? 4 : sc.loai === 'khi-doc' && id !== 'tuhut' ? 6 : iSai != null ? iSai : 7;
-      if (!(Math.random() < 0.35 && teu('dapSai', { roi: false }))) noi({ chu: MANG.sai[i], khoa: 'sai:' + i }, { gian: true, roi: false });
-    } else { sc.sai += 0.5; AmThanh.sai(); if (Math.random() < 0.5) noi({ chu: MANG.sai[7], khoa: 'sai:7' }, { gian: true, roi: false }); }
+      if (!(Math.random() < 0.35 && teu('dapSai', { truoc: viecLam(sc.loai, 1), roi: false }))) noi({ chu: viecLam(sc.loai, 1) + MANG.sai[i], khoa: 'sai:' + i }, { gian: true, roi: false });
+    } else { sc.sai += 0.5; AmThanh.sai(); if (Math.random() < 0.5) noi({ chu: viecLam(sc.loai, 1) + MANG.sai[7], khoa: 'sai:7' }, { gian: true, roi: false }); }
     if (id === 'ruamat') await cho(2100 / Math.max(0.35, Canh.tocDo));
     moKhoaDungCu();
     if (sc.cuong <= 0.05) giaiQuyet();
