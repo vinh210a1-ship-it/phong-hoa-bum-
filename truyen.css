@@ -126,6 +126,7 @@ html[data-tr-buoc="lab"] .lo:is([data-id="dinhsat"], [data-id="bunhi"]) .chai { 
 :is(.gs-loi, .lk-loi).hien { pointer-events: auto; cursor: pointer; }
 body:has(.bang-bao) #toast { top: 150px; }
 body:has(.st-kp) #toast, body:has(:is(.st-kp, #manThe:not([hidden]))) .tr-nhat { visibility: hidden; }
+@media (max-width: 850px) { html[data-canh="lab"] .tr-nhat { bottom: auto; top: 232px; } } /* màn hẹp: thầy nói ở đáy phòng lab, thẻ manh mối lên trên */
 
 /* Bá tước Ferro (js/ferro.js) */
 .ferro { display: block; width: 100%; height: auto; overflow: visible; }

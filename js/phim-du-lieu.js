@@ -125,6 +125,12 @@ window.PHIM_TAY = {};
     { anh: '4-1', nv: { d: 1.06, tho: 0.003 }, giay: 6.4, may: [[0, 0.725, 0.68, 2.1], [6.4, 0.71, 0.66, 1.75]], loi: [fe('...Nó đang đứng kia.', 1.5)] }
   ] };
 
+  // Bảy vạch khắc trên ống chân, một vạch một tuổi. Chữ số do một đứa bé khắc theo, nên nguệch ngoạc
+  const SO = ['M0-14L6-22V12', 'M-9-14Q-6-24 3-22Q13-18 6-6L-10 12H12', 'M-9-20Q8-26 9-14Q9-6-1-5Q12-4 10 5Q6 15-10 10', 'M5 13L7-22L-11 2L13 0', 'M10-22H-7L-9-6Q8-11 10 2Q9 14-10 10', 'M8-22Q-10-12-9 3Q-7 14 3 12Q12 8 8-1Q1-7-8 2', 'M-10-20L11-22Q0-4-3 13'];
+  // v = { x, w, y0, y1 }: mép trái, bề ngang, vạch thấp nhất, vạch cao nhất. Trả độ cao từng vạch và bức SVG đặt lên tranh
+  const caoVach = (v) => Array.from({ length: 7 }, (_, i) => v.y0 + (v.y1 - v.y0) * Math.pow(i / 6, 0.92));
+  const vachSVG = (v) => `<svg class="ph-vach" viewBox="0 0 1600 900" aria-hidden="true">${caoVach(v).map((y, i) => `<g data-i="${i}"><path d="M${v.x} ${y + 3}l${v.w * 0.3} -5 ${v.w * 0.36} 4 ${v.w * 0.34} -5"/><path d="${SO[i]}" transform="translate(${v.x + v.w + (v.so || 46)} ${y}) scale(${v.to || 1.25})"/></g>`).join('')}</svg>`;
+
   /* ================= PHIM 4. "KHUỶU TAY TRÁI" ================= */
   CUA_FILE[4] = { ten: 'Khuỷu tay trái', canh: [
     { anh: '4-1', nv: { d: 1.08, tho: 0.003 }, giay: 9, may: [[0, 0.71, 0.62, 1.5], [3.4, 0.45, 0.5, 1.04], [9, 0.4, 0.5, 1]], mua: 'len', muaTo: 0.5, muaMau: 'nuoc', muaSau: 1.5, moc: [[0, 'tatNhac', 1]] },
@@ -141,7 +147,7 @@ window.PHIM_TAY = {};
       // vai trái, khuỷu tay, bàn tay và ống chân trái (ông ngồi đối mặt với mình nên bên trái của ông nằm bên phải tranh)
       vung: { d: 'M900 300L1000 296L1070 340L1130 326Q1190 340 1194 400L1192 470L1170 560L1180 620L1202 770L1090 780L1060 640L1010 600L930 640L890 610L900 560L1010 450L980 470L930 440L890 390Z' } },
     { anh: '4-12', vao: 'mo', may: [[0, 0.5, 0.5, 1]], lam: 'lauChan', can: ['4-12-ri', 'tay'], ri: '4-12-ri', vung: { x: 560, y: 90, w: 480, h: 720 }, vach: { x: 690, w: 200, y0: 760, y1: 190 } },
-    { anh: '4-13', nv: { d: 1.08, tho: 0.005, nhip: 2 }, giay: 7, vao: 'mo', may: [[0, 0.52, 0.62, 1.12], [7, 0.52, 0.42, 1.12]], moc: [[0, 'nhac', 'doi-tay-1', 0.3, 1]], loi: [fe('Con lớn rồi.', 2.4)] },
+    { anh: '4-13', nv: { d: 1.08, tho: 0.005, nhip: 2 }, html: vachSVG({ x: 1052, w: 96, y0: 790, y1: 196, so: 30, to: 0.9 }), giay: 7, vao: 'mo', may: [[0, 0.52, 0.62, 1.12], [7, 0.52, 0.42, 1.12]], moc: [[0, 'nhac', 'doi-tay-1', 0.3, 1]], loi: [fe('Con lớn rồi.', 2.4)] },
     { anh: '4-14', giay: 4.8, may: [[0, 0.5, 0.5, 1.02], [4.8, 0.5, 0.45, 1.12]], moc: [[0, 'im', 0.9], [1.3, 'tieng', 'khac', 0.8], [1.5, 'bui', 0.5, 0.45, 10, '#ffd98a']] },
     { anh: '4-15', nv: { d: 1.08, tho: 0.004, nhip: 1.1 }, giay: 17, vao: 'mo', may: [[0, 0.5, 0.5, 1.34], [4, 0.5, 0.5, 1.26], [17, 0.5, 0.5, 1]], mua: 'len', muaTo: 0.34, muaSau: 3, den: [{ x: 800, y: 520, r: 420, nhip: 0.8, to: 0.26, mau: '255,200,120' }],
       moc: [[0, 'nhac', 'doi-tay-2', 0.95, 0.5], [2.6, 'bui', 0.5, 0.55, 16, '#ffd98a'], [6, 'bui', 0.5, 0.6, 14, '#ffd98a'], [10, 'bui', 0.5, 0.6, 12, '#ffd98a']] }
@@ -164,11 +170,9 @@ window.PHIM_TAY = {};
     const { L } = await phuRi(st, k, a, { khiDi: N.khiDi }); nhac(st, 'Cầm giẻ lau cho ông. Cứ từ từ.'); const giup = nutGiup(st, 'Lau giúp tôi', 14, () => L.tuLau());
     await L.xong; giup.remove(); nhac(st, ''); await st.doi(1.6); N.dung();
   };
-  // Bảy vạch khắc trên ống chân, một vạch một tuổi. Chữ số do một đứa bé khắc theo, nên nguệch ngoạc
-  const SO = ['M0-14L6-22V12', 'M-9-14Q-6-24 3-22Q13-18 6-6L-10 12H12', 'M-9-20Q8-26 9-14Q9-6-1-5Q12-4 10 5Q6 15-10 10', 'M5 13L7-22L-11 2L13 0', 'M10-22H-7L-9-6Q8-11 10 2Q9 14-10 10', 'M8-22Q-10-12-9 3Q-7 14 3 12Q12 8 8-1Q1-7-8 2', 'M-10-20L11-22Q0-4-3 13'];
   TAY.lauChan = async (st, k, a) => {
-    const v = k.c.vach, B = BAI(), cao = Array.from({ length: 7 }, (_, i) => v.y0 + (v.y1 - v.y0) * Math.pow(i / 6, 0.92));
-    k.c.duoiRi = `<svg class="ph-vach" viewBox="0 0 ${a.W} ${a.H}" aria-hidden="true">${cao.map((y, i) => `<g data-i="${i}"><path d="M${v.x} ${y + 3}l${v.w * 0.3} -5 ${v.w * 0.36} 4 ${v.w * 0.34} -5"/><path d="${SO[i]}" transform="translate(${v.x + v.w + 46} ${y}) scale(1.25)"/></g>`).join('')}</svg>`;
+    const v = k.c.vach, B = BAI(), cao = caoVach(v);
+    k.c.duoiRi = vachSVG(v);
     const N = nhacTheoTay(st, k, a), { khung, L } = await phuRi(st, k, a, { khiDi: N.khiDi, to: 104 }), con = new Set(cao.map((_, i) => i)), ngan = []; let den = 0;
     const cu = k.c.moiKhung; k.c.moiKhung = (s, q, dt) => { cu(s, q, dt); den -= dt; for (const i of con) if (L.daSach(v.x + v.w * 0.5, cao[i], 62)) { con.delete(i); ngan.push(i); } if (ngan.length && den <= 0) { khung.querySelector(`[data-i="${ngan.shift()}"]`).classList.add('hien'); const n = 7 - con.size - ngan.length - 1; den = 1.05; if (a.T) { a.T.not(dich(B[n * 2], 2), { to: 1 }); setTimeout(() => a.T.not(dich(B[n * 2 + 1], 2), { to: 1 }), 480 / Phim.nhanh); } } };
     const giup = nutGiup(st, 'Lau giúp tôi', 14, () => L.tuLau()); await L.xong; giup.remove(); while (con.size || ngan.length) await st.doi(0.2); await st.doi(3.2); N.dung();

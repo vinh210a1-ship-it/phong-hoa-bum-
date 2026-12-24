@@ -41,28 +41,29 @@ const keo = async (o, tu, den) => { const g = (s) => o.trong((s) => { const r = 
 const moCong = async (o) => { if (o.w < 500) { await o.p.waitForSelector('.tr-chai:not([hidden])', { timeout: 9000 }); await o.p.waitForTimeout(400); await o.p.click('.tr-chai', { force: true }); } else await keo(o, '.tr-chai :is(svg, img)', '[data-dv="rem"]'); await o.p.waitForSelector('.ct-canh', { timeout: 40000 }); };
 
 const CAC = {
-  // Mở cổng khi 3D chưa kịp dựng: hiện ảnh trước, sang câu sau thì đổi thành 3D. Kèm: ảnh thay thế, kéo để nhìn quanh, đọc hết Cảnh 8 và 9
+  // Dựng sẵn từ trong phòng thầy, mở cổng là 3D ngay. Kèm: ảnh thay thế đủ cỡ, kéo để nhìn quanh, đọc hết Cảnh 8 và 9
   async vinh() {
-    const o = await mo('vinh', 960, 600); await moCong(o); kiem(await o.trong(() => !!document.querySelector('.ct-anh image') && !document.documentElement.classList.contains('ct-3d')), 'vinh: lúc chờ 3D phải thấy ảnh');
+    const o = await mo('vinh', 960, 600); await o.lay3D(); await moCong(o); kiem(await o.trong(() => TruyenCanh.cong.trong().hien), 'vinh: đã dựng sẵn mà mở cổng chưa có 3D ngay');
     for (const [ten, w, h] of [['ngang', 2376, 1080], ['doc', 1352, 1600], ['ngang-ri', 156, 452], ['ngang-khoi', 156, 452], ['doc-ri', 188, 428], ['doc-khoi', 188, 428]])
       kiem(await o.trong(([t, w, h]) => new Promise((r) => { const i = new Image(); i.onload = () => r(i.naturalWidth === w && i.naturalHeight === h); i.onerror = () => r(false); i.src = `cong-trieu/anh/${t}.webp`; }), [ten, w, h]), `ảnh ${ten}.webp thiếu hoặc sai cỡ`);
-    await o.chup('anh'); await o.lay3D(); kiem(!(await o.trong(() => TruyenCanh.cong.trong().hien)), 'vinh: đang đọc dở câu mà cảnh đã đổi');
     await o.doc({ 1: async () => {
-      kiem(await o.trong(() => TruyenCanh.cong.trong().hien), 'vinh: sang câu sau mà chưa đổi sang 3D'); const cau = () => o.trong(() => document.querySelector('#trChu').textContent), may = () => o.trong(() => __c.camera.position.toArray()), c0 = await cau(), m0 = await may();
+      const cau = () => o.trong(() => document.querySelector('#trChu').textContent), may = () => o.trong(() => __c.camera.position.toArray()), c0 = await cau(), m0 = await may();
       await o.p.mouse.move(300, 200); await o.p.mouse.down(); await o.p.mouse.move(420, 230, { steps: 4 }); await o.p.mouse.up(); await o.nhich(1); const m1 = await may();
       kiem(Math.hypot(...m0.map((v, i) => v - m1[i])) > 0.2, 'vinh: kéo chuột mà máy quay không xoay'); kiem(await cau() === c0, 'vinh: kéo chuột làm nhảy câu thoại'); await o.chup('3d');
     } }); await o.doc(); await o.dongSach(); // Cảnh 8 xong, khung thoại đóng lại một nhịp rồi mới sang Cảnh 9
   },
-  // Dựng sẵn từ trong phòng thầy, màn hình điện thoại, Bá tước uống thuốc, rồi màn đen để vào PHIM 3
+  // Màn hình điện thoại: cũng dựng sẵn từ trong phòng, Bá tước uống thuốc, rồi màn đen để vào PHIM 3
   async dua() {
     const o = await mo('dua', 390, 844); await o.lay3D(); await moCong(o); kiem(await o.trong(() => TruyenCanh.cong.trong().hien), 'dua: đã dựng sẵn mà mở cổng chưa có 3D ngay');
     await o.doc({ 1: () => o.chup('uong') }); await o.p.waitForSelector('.ph-lop', { timeout: 15000 });
     kiem(await o.trong(() => Truyen.S.b === 'phim3' && !document.querySelector('.ct-canh') && !/ct-(3d|kin)/.test(document.documentElement.className)), 'dua: vào phim mà cổng chưa dọn sạch'); await o.p.context().close();
   },
-  // Xong chương 1, bấm tấm danh thiếp để ghé thăm: ông hết rỉ, mưa đã rơi xuống
+  // Xong chương 1, bấm tấm danh thiếp để ghé thăm: 3D chưa kịp dựng nên hiện ảnh trước, sang câu sau thì đổi. Ông hết rỉ, mưa đã rơi xuống
   async tham() {
-    const o = await mo('tham', 960, 600); await o.p.click('.tr-dt', { force: true }); await o.p.waitForSelector('.ct-canh', { timeout: 40000 }); await o.lay3D();
-    kiem(await o.trong(() => TruyenCanh.cong.trong().tt.khoi), 'tham: ông đã khỏi mà cảnh vẫn là lúc rỉ'); await o.doc({ 1: () => o.chup('khoi') }); await o.dongSach();
+    const o = await mo('tham', 960, 600); await o.p.click('.tr-dt', { force: true }); await o.p.waitForSelector('.ct-canh', { timeout: 40000 });
+    kiem(await o.trong(() => !!document.querySelector('.ct-anh image') && !document.documentElement.classList.contains('ct-3d')), 'tham: lúc chờ 3D phải thấy ảnh'); await o.chup('anh');
+    await o.lay3D(); kiem(await o.trong(() => { const t = TruyenCanh.cong.trong(); return !t.hien || t.tt.cau <= 1; }), 'tham: đang đọc dở câu mà cảnh đã đổi'); // dựng kịp trước câu đầu tiên thì được hiện ngay kiem(await o.trong(() => TruyenCanh.cong.trong().tt.khoi), 'tham: ông đã khỏi mà cảnh vẫn là lúc rỉ');
+    await o.doc({ 1: async () => { kiem(await o.trong(() => TruyenCanh.cong.trong().hien), 'tham: sang câu sau mà chưa đổi sang 3D'); await o.chup('khoi'); } }); await o.dongSach();
   }
 };
 await Promise.all(Object.keys(CAC).filter((k) => !chi || k === chi).map((k) => CAC[k]().catch((e) => loi.push(`DỪNG ${k}: ` + e.stack.split('\n').slice(0, 5).join(' | ')))));
