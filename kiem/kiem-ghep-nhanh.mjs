@@ -6,7 +6,7 @@
 import fs from 'fs'; import vm from 'vm'; import path from 'path'; import url from 'url';
 const goc = path.join(path.dirname(url.fileURLToPath(import.meta.url)), '..', 'js');
 const ctx = { window: {}, console }; vm.createContext(ctx);
-vm.runInContext(['du-lieu.js', 'du-lieu-2.js', 'du-lieu-3.js', 'du-lieu-4.js', 'du-lieu-5.js', 'du-lieu-6.js', 'du-lieu-7.js', 'du-lieu-8.js'].map((f) => fs.readFileSync(path.join(goc, f), 'utf8')).join('\n;\n')
+vm.runInContext(['du-lieu.js', 'du-lieu-2.js', 'du-lieu-3.js', 'du-lieu-4.js', 'du-lieu-5.js', 'du-lieu-6.js', 'du-lieu-7.js', 'du-lieu-8.js', 'du-lieu-9.js'].map((f) => fs.readFileSync(path.join(goc, f), 'utf8')).join('\n;\n')
   + '\n;globalThis.__d={NGUYEN_LIEU,CONG_THUC,THUOC,DO_HIEM,CUA_AI,CAU_DO,MON_LA,GIA_GOI_Y};', ctx);
 const { NGUYEN_LIEU, CONG_THUC, THUOC, DO_HIEM, CUA_AI, CAU_DO, MON_LA, GIA_GOI_Y } = ctx.__d;
 const loi = [];

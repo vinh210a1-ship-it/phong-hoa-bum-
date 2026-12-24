@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cổng Triều · cảnh 3D</title>
+<meta name="claude:search" content="Cảnh 3D tự chạy trong trình duyệt: Cổng Triều bằng đá giữa biển đêm, trăng tròn sau vòm cổng, mưa bay ngược từ mặt nước lên mắt bão, Bá tước Ferro bằng sắt rỉ nửa người đứng gác. Đưa Thuốc Hồi Âm thì mưa khựng lại, rỉ bong ra, rồi mưa đổi chiều.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--dong:#d8ad62;--dong-toi:#8a6630;--kinh:rgba(14,18,22,.62);--chu:#f3ead8;--mo:#c9bba0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0d10;color:var(--chu);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden}
+#khung,#khung canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#khung canvas{touch-action:none;cursor:grab}
+#khung canvas:active{cursor:grabbing}
+.vien{position:fixed;inset:10px;border:1px solid rgba(216,173,98,.45);border-radius:22px;pointer-events:none;box-shadow:inset 0 0 0 4px rgba(10,10,10,.25),inset 0 0 0 5px rgba(216,173,98,.18)}
+header{position:fixed;left:30px;top:26px;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+header::before{content:"";position:absolute;z-index:-1;inset:-46px -110px -52px -90px;background:radial-gradient(closest-side,rgba(8,9,26,.66),rgba(8,9,26,.42) 45%,transparent)}
+header small{display:block;font-size:12px;letter-spacing:.04em;color:#e4d8bf}
+header h1{margin:2px 0 0;font:600 clamp(30px,4.4vw,48px)/1.05 "Cormorant Garamond",Georgia,serif}
+.nhom{position:fixed;display:flex;gap:6px;flex-wrap:wrap;padding:5px;border-radius:999px;background:var(--kinh);border:1px solid rgba(216,173,98,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#cheDo{right:30px;top:28px}
+#dieu{left:30px;bottom:28px}
+.nhom,header,#chinh,#goc{transition:opacity .5s ease}
+.nhom svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nhom button{display:inline-flex;align-items:center;gap:8px}
+button{font:500 14px/1 "Be Vietnam Pro",system-ui,sans-serif;color:var(--chu);background:transparent;border:0;border-radius:999px;padding:0 16px;min-height:40px;cursor:pointer}
+button:hover{background:rgba(216,173,98,.14)}
+button[aria-pressed=true]{background:linear-gradient(#e9c983,#c99a4c);color:#21170b}
+button:disabled{cursor:default}
+button:focus-visible{outline:2px solid var(--dong);outline-offset:2px}
+#goc{position:fixed;right:30px;bottom:30px;text-align:right;font-size:12.5px;color:var(--mo);text-shadow:0 1px 8px rgba(0,0,0,.7);pointer-events:none}
+#goc::before{content:"";position:absolute;z-index:-1;inset:-30px -60px -40px -70px;background:radial-gradient(closest-side,rgba(8,9,26,.62),rgba(8,9,26,.38) 50%,transparent)}
+#fps{font:600 15px "Be Vietnam Pro",sans-serif;color:var(--chu)}
+#card{font-size:11px;opacity:.75;margin:2px 0 3px}
+#chanDoan{position:fixed;left:50%;top:110px;transform:translateX(-50%);z-index:6;width:min(640px,92vw);padding:14px 18px;border-radius:14px;background:rgba(14,12,10,.92);border:1px solid rgba(216,173,98,.6);color:var(--chu);font-size:13px}
+#chanDoan h3{margin:0 0 6px;font:600 16px "Be Vietnam Pro",sans-serif;color:#e8be6e}
+#chanDoan pre{margin:0;white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Consolas,monospace}
+#chanDoan p{margin:8px 0 0;color:var(--mo)}
+#chanDoan button{position:absolute;right:12px;top:10px;background:none;border:1px solid rgba(216,173,98,.5);color:var(--chu);border-radius:8px;padding:3px 10px;cursor:pointer;font:inherit}
+#chinh{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;width:min(600px,calc(100vw - 32px));pointer-events:none;z-index:2}
+#loi{margin:0;padding:9px 18px;border-radius:14px;background:var(--kinh);border:1px solid rgba(216,173,98,.32);font-size:14.5px;line-height:1.5;text-align:center;text-wrap:balance;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .35s ease}
+#loi:empty{opacity:0;transition:none}
+#loi sub{font-size:.72em;line-height:0}
+#nChinh{pointer-events:auto;font:600 17px/1 "Be Vietnam Pro",system-ui,sans-serif;min-height:54px;padding:0 34px;color:#21170b;background:linear-gradient(#f0d394,#c99a4c 62%,#b5853a);border:1px solid #6d4e22;box-shadow:0 0 0 3px rgba(20,16,10,.55),0 0 0 4px rgba(216,173,98,.75),0 10px 30px rgba(0,0,0,.45);transition:filter .2s ease,opacity .3s ease}
+#nChinh:hover:not(:disabled){filter:brightness(1.08)}
+#nChinh:active:not(:disabled){transform:translateY(1px)}
+#nChinh:disabled{color:var(--mo);background:rgba(20,18,16,.72);border-color:rgba(216,173,98,.3);box-shadow:0 0 0 1px rgba(216,173,98,.2)}
+body.dang-dien #cheDo,body.dang-dien #dieu,body.dang-dien header{opacity:0;pointer-events:none}
+.nhom button[hidden]{display:none}
+#man{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 60%,#17284a,#060a14 70%);transition:opacity 1.2s ease;z-index:5}
+#man.xong{opacity:0;pointer-events:none}
+#man div{width:min(420px,80vw);text-align:center}
+#man h2{font:600 34px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 14px}
+#ttTai{font-size:14px;color:var(--mo);min-height:1.5em}
+#ttTai button{margin-top:12px;border:1px solid rgba(216,173,98,.6)}
+#ray{height:3px;border-radius:2px;background:rgba(216,173,98,.18);margin-top:10px;overflow:hidden}
+#thanhTai{height:100%;width:0;background:var(--dong);transition:width .3s}
+@media(max-width:1440px){ /* màn hình hẹp: bỏ bớt chữ để cụm nút trái không chạm nút chính ở giữa */
+	#nToan span{display:none}
+	#nToan{padding:0 11px}
+}
+@media(max-width:900px){
+	.vien{inset:6px;border-radius:18px}
+	header{left:20px;top:18px;max-width:64%}
+	.nhom{flex-direction:column;flex-wrap:nowrap;border-radius:26px;right:16px;left:auto;bottom:auto}
+	.nhom button{width:44px;height:44px;min-height:44px;padding:0;justify-content:center}
+	.nhom button span{display:none}
+	#cheDo{top:84px;right:16px}
+	#dieu{top:246px;left:auto;bottom:auto}
+	#goc{right:20px;top:20px;bottom:auto;max-width:34%}
+	#goc .meo,#card{display:none}
+	#chinh{bottom:24px}
+	#loi{font-size:14px;padding:8px 14px}
+}
+@media(max-width:900px) and (max-height:700px){ /* điện thoại thấp */
+	.nhom button{width:40px;height:40px;min-height:40px}
+	#cheDo{top:74px}
+	#dieu{top:224px}
+}
+@media(max-height:480px){ /* điện thoại xoay ngang */
+	header{left:22px;top:14px;max-width:50%}
+	header h1{font-size:27px}
+	.nhom{flex-direction:row;border-radius:999px;gap:2px;padding:4px}
+	.nhom button{width:42px;height:42px;min-height:42px;padding:0;justify-content:center}
+	.nhom button span{display:none}
+	#cheDo{top:14px;right:20px}
+	#dieu{top:auto;left:20px;right:auto;bottom:14px}
+	#goc{top:auto;right:22px;bottom:16px}
+	#goc .meo,#card{display:none}
+	#chinh{bottom:14px;gap:8px;width:calc(100vw - 420px)}
+	#loi{font-size:13px;line-height:1.4;padding:6px 14px}
+	#nChinh{min-height:44px;font-size:15px;padding:0 24px;white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){#man{transition:none}}
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="khung"></div>
+<div class="vien"></div>
+<header><small>Rìa Vịnh Mưa Ngược</small><h1>Cổng Triều</h1></header>
+<div class="nhom" id="cheDo" role="group" aria-label="Góc nhìn">
+	<button data-goc="xa" aria-pressed="true" aria-label="Toàn cảnh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8.5a7 7 0 0 1 14 0V20M8.6 20v-8.3a3.4 3.4 0 0 1 6.8 0V20M3 20h18"/></svg><span>Toàn cảnh</span></button>
+	<button data-goc="ferro" aria-pressed="false" aria-label="Gặp Ferro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7.6 6.4 3.4l3.2 2L12 2.6l2.4 2.8 3.2-2L17 7.6M6.6 8.4h10.8v8.2a5.4 5.4 0 0 1-10.8 0z"/><circle cx="9.7" cy="12.2" r="1.5"/><circle cx="14.3" cy="12.2" r="1.5"/><path d="M8.6 16.3c1.4.9 2.4-.5 3.4-.5s2 1.4 3.4.5"/></svg><span>Gặp Ferro</span></button>
+	<button data-goc="vom" aria-pressed="false" aria-label="Dưới vòm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a1.6 1.6 0 1 1 1.6 1.6c-2.4 0-4-1.500-4-3.600a5.200 5.200 0 0 1 5.300-5c3.700 0 6.100 2.800 6.100 6.300M12 12a1.600 1.600 0 1 1-1.600-1.600c2.400 0 4 1.500 4 3.600a5.200 5.200 0 0 1-5.300 5C5.400 19 3 16.200 3 12.700"/></svg><span>Mắt bão</span></button>
+</div>
+<div class="nhom" id="dieu">
+	<button id="nMua" aria-label="Đổi chiều mưa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V9M8 5.500V4M12 14V4M12 20v-2.500M16 20V9M16 5.500V4"/></svg><span>Mưa bay lên</span></button>
+	<button id="nChatLuong" aria-label="Chất lượng hình"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20 8v8l-8 4.5L4 16V8l8-4.5zM4 8l8 4.5L20 8M12 12.5v8"/></svg><span>Vừa</span></button>
+	<button id="nToan" aria-label="Toàn màn hình" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Toàn màn hình</span></button>
+</div>
+<div id="chinh"><p id="loi" aria-live="polite"></p><button id="nChinh" type="button">Đưa Thuốc Hồi Âm</button></div>
+<div id="goc"><div id="fps">…</div><div id="card"></div><span class="meo">Kéo để xoay · cuộn để lại gần</span></div>
+<div id="man"><div><h2>Cổng Triều</h2><div id="ttTai">Đang tải thư viện 3D…</div><div id="ray"><div id="thanhTai"></div></div></div></div>
+<script src="../da-nan.js"></script>
+<script src="../ferro-nan.js"></script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -21,7 +21,7 @@
     const i = chon(pool); G.ganDay[nhom] = [i, ...cu].slice(0, Math.max(1, Math.floor(ds.length / 2)));
     return i;
   }
-  function toast(t, ms = 2600) { const d = document.createElement('div'); d.textContent = t; $('toast').appendChild(d); setTimeout(() => d.remove(), ms); }
+  const toast = (t, ms) => LuotLoi.thongBao(t, ms);
   const cho = (ms) => new Promise((r) => setTimeout(r, ms));
   function choHieuUng(giay) { // chờ theo thời gian hiệu ứng (tôn trọng quay chậm)
     const dich = Canh.tg + giay;
@@ -69,7 +69,8 @@
   function cauTu(nhom) { const i = chonKhongLap(nhom, MANG[nhom]); return { chu: MANG[nhom][i], khoa: nhom + ':' + i }; }
 
   /* ---------- kệ ---------- */
-  function moKhoa(ch) { if (!ch.khoa) return true; if (ch.khoa.pu) return G.khamPha.has(ch.khoa.pu); if (ch.khoa.so) return G.khamPha.size >= ch.khoa.so; return true; }
+  function moKhoa(ch) { if (!ch.khoa || (window.Truyen && window.Truyen.moChat(ch.id))) return true; // cốt truyện đưa chất sớm hơn
+    if (ch.khoa.pu) return G.khamPha.has(ch.khoa.pu); if (ch.khoa.so) return G.khamPha.size >= ch.khoa.so; return true; }
   function veTab() {
     $('tab').innerHTML = '';
     NHOM.forEach((n) => {
@@ -167,7 +168,7 @@
   async function khongGi() {
     G.dangChay = true; khoaNut(true);
     const t = Canh.chay({ k: 'khongGi' });
-    toast(chon(KHONG_GI));
+    toast((window.Truyen && window.Truyen.thuSai(G.coc)) || chon(KHONG_GI), 3600);
     chamDoan('khong');
     await choHieuUng(t);
     donCoc(); G.dangChay = false; khoaNut(false);
@@ -212,7 +213,7 @@
     }
   }
   function layMau(pu) {
-    if (typeof Phong !== 'undefined' && Phong.themTui({ loai: 'mau', pu: pu.id })) toast('Đã lấy một mẫu vào túi đồ. Sang phòng Mr. Vinh Messi để đưa thầy xem!', 3400);
+    if (typeof Phong !== 'undefined' && Phong.themTui({ loai: 'mau', pu: pu.id }) && !(window.HuongDan && window.HuongDan.dangDay())) toast('Đã lấy một mẫu vào túi đồ. Sang phòng Mr. Vinh Messi để đưa thầy xem!', 3400);
   }
   function kiemMoKhoa() {
     CHAT.forEach((ch) => { if (ch.khoa && moKhoa(ch) && !G.ganDay['mk:' + ch.id]) { G.ganDay['mk:' + ch.id] = 1; if (G.khamPha.size > 0) toast(`Mở khóa: ${ch.ten} (${ch.ct})!`, 3500); } });
@@ -393,7 +394,7 @@
     h.querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => moThe(PHAN_UNG.find((p) => p.id === b.dataset.id), false)));
     h.querySelectorAll('[data-goiy]').forEach((b) => (b.onclick = () => { const pu = PHAN_UNG.find((p) => p.id === b.dataset.goiy); h.querySelector(`[data-g="${pu.id}"]`).textContent = pu.goiY + (pu.lua ? ' (cần lửa)' : ''); b.remove(); }));
     let xn = false;
-    $('nXoa').onclick = () => { if (!xn) { xn = true; $('nXoa').textContent = 'Bấm lần nữa để xóa hết'; return; } G.khamPha.clear(); G.mangDaNghe.clear(); G.diem = 0; G.soSuCo = 0; luu(); capNhatSo(); veKe(); if (window.BanDo) window.BanDo.xoa(); moSo(); toast('Đã xóa tiến độ.'); };
+    $('nXoa').onclick = () => { if (!xn) { xn = true; $('nXoa').textContent = 'Bấm lần nữa để xóa hết'; return; } G.khamPha.clear(); G.mangDaNghe.clear(); G.diem = 0; G.soSuCo = 0; luu(); capNhatSo(); veKe(); if (window.BanDo) window.BanDo.xoa(); if (window.Truyen) window.Truyen.xoa(); if (window.HuongDan) window.HuongDan.xoa(); moSo(); toast('Đã xóa tiến độ.'); };
   }
   function moMang() {
     const h = $('hopThe');

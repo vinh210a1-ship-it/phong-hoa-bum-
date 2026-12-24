@@ -7,7 +7,7 @@ import fs from 'fs'; import vm from 'vm'; import path from 'path';
 const goc = path.join(import.meta.dirname, '..', 'js');
 const doc = (f) => fs.readFileSync(path.join(goc, f), 'utf8');
 const ctx = { window: {}, console }; vm.createContext(ctx);
-vm.runInContext(['du-lieu.js', 'du-lieu-2.js', 'du-lieu-3.js', 'du-lieu-4.js', 'du-lieu-5.js', 'du-lieu-6.js'].map(doc).join('\n;\n')
+vm.runInContext(['du-lieu.js', 'du-lieu-2.js', 'du-lieu-3.js', 'du-lieu-4.js', 'du-lieu-5.js', 'du-lieu-6.js', 'du-lieu-7.js', 'du-lieu-8.js', 'du-lieu-9.js'].map(doc).join('\n;\n')
   + '\n;globalThis.__d={PHAN_UNG,NGUON,NHIEM_VU,VUNG,TRUYEN};', ctx);
 const { PHAN_UNG, NGUON, NHIEM_VU, VUNG, TRUYEN } = ctx.__d;
 const loi = [], bao = [];
