@@ -7,7 +7,8 @@
    }
    Kịch bản quay của từng phim nằm ở phim-du-lieu.js (PHIM_CANH). Tranh ở phim/*.webp, cỡ chuẩn 1600 × 900, mọi tọa độ trong kịch bản quay tính theo cỡ đó.
    Mỗi cảnh quay:
-     anh    tên tranh · lop: các lớp cắt rời đặt trên tranh [{anh, x, y, w, d}], d = gần hay xa (1 = dính vào tranh, lớn hơn = gần máy quay, trôi nhanh hơn)
+     anh    tên tranh · lop: các lớp cắt rời đặt trên tranh [{anh, x, y, w, d, tho, nhip}], d = gần hay xa (1 = dính vào tranh, lớn hơn = gần máy quay, trôi nhanh hơn), tho = biên độ thở (0.004 = nhô lên xuống bốn phần nghìn)
+     nv     true hoặc {d, tho, nhip, goc}: nhân vật cắt rời khỏi nền, là file <anh>-nv.webp cùng cỡ, đặt đúng chỗ cũ; <anh>.webp khi đó chỉ còn nền
      may    đường máy quay [[giây, x, y, phóng]], x và y là điểm muốn nhìn vào, 0–1. Màn dọc của điện thoại chỉ thấy một phần bề ngang nên máy luôn bám theo điểm đó
      giay   dài tối thiểu; còn lời chưa nói hết thì cảnh tự dài ra
      loi    [{ai, chu, o, nghi}]: o = giây bắt đầu câu, nghi = nghỉ thêm sau câu trước (ms)
@@ -137,17 +138,19 @@ window.Phim = (() => {
   }
 
   /* ---------- diễn một cảnh quay ---------- */
+  const lopCua = (c) => [...(c.nv ? [{ anh: c.anh + '-nv', d: 1.1, tho: 0.004, nhip: 1.4, ...(c.nv === true ? {} : c.nv) }] : []), ...(c.lop || [])];
+  const canAnh = (c) => [c.anh, ...lopCua(c).map((l) => l.anh), ...(c.can || [])].filter(Boolean); // mọi file ảnh một cảnh cần
   async function dungCanh(st, c) {
     const el = document.createElement('div'); el.className = 'ph-canh ' + (c.kieu || ''); el.innerHTML = '<div class="ph-may"></div>'; const may = el.firstChild;
     if (c.anh) { const i = await st.doiViec(Promise.race([nap(c.anh), new Promise((r) => setTimeout(() => r(null), 6000))])); if (i) { const n = i.cloneNode(); n.className = 'ph-anh'; n.alt = ''; may.appendChild(n); } }
     const k = { c, el, may, t: 0, pha: Math.random() * 6, lop: [], den: [], moc: (c.moc || []).slice().sort((a, b) => a[0] - b[0]) };
-    for (const o of c.lop || []) { const i = await st.doiViec(nap(o.anh)); if (!i) continue; const n = i.cloneNode(); n.className = 'ph-lp ' + (o.kieu || ''); n.alt = ''; n.style.cssText = `left:${o.x || 0}px;top:${o.y || 0}px;width:${o.w || W}px;transform-origin:${o.goc || '50% 100%'}`; may.appendChild(n); k.lop.push({ ...o, el: n }); }
+    for (const o of lopCua(c)) { const i = await st.doiViec(nap(o.anh)); if (!i) continue; const n = i.cloneNode(); n.className = 'ph-lp ' + (o.kieu || ''); n.alt = ''; n.style.cssText = `left:${o.x || 0}px;top:${o.y || 0}px;width:${o.w || W}px;transform-origin:${o.goc || '50% 100%'}`; may.appendChild(n); k.lop.push({ ...o, el: n }); }
     for (const o of c.den || []) { const n = document.createElement('i'); n.className = 'ph-dom'; n.style.cssText = `left:${o.x - o.r}px;top:${o.y - o.r}px;width:${o.r * 2}px;height:${o.r * 2}px;--m:${o.mau || '255,176,72'}`; may.appendChild(n); k.den.push({ ...o, el: n }); }
     if (c.html) may.insertAdjacentHTML('beforeend', c.html);
     return k;
   }
   async function dienCanh(st, c, tiep) {
-    if (tiep && tiep.anh) nap(tiep.anh); const k = await dungCanh(st, c), vao = c.vao || 'cat', cu = st.canh.slice();
+    if (tiep) canAnh(tiep).forEach(nap); const k = await dungCanh(st, c), vao = c.vao || 'cat', cu = st.canh.slice();
     if (vao === 'den' && cu.length) { cu.forEach((x) => x.el.classList.add('ph-tat')); await st.doi(giam.matches ? 0.05 : 0.7); cu.forEach((x) => x.el.remove()); st.canh.length = 0; }
     if (vao !== 'cat') k.el.classList.add('ph-an'); st.ds.appendChild(k.el); st.canh.push(k); veCanh(st, k, 0); if (c.muaMau) VIEC.mauMua(st, k, c.muaMau); if (c.mua !== undefined) VIEC.mua(st, k, c.mua, c.muaTo, c.muaSau);
     if (vao !== 'cat') { void k.el.offsetWidth; k.el.classList.remove('ph-an'); }
@@ -166,8 +169,8 @@ window.Phim = (() => {
 
   async function chay(ma) {
     const F = window.PHIM_CANH && PHIM_CANH[ma]; if (!F) { goDen(); return; } if (T) T.mo();
-    manDen(); const st = moSan(F.ten); await Promise.race([Promise.all(F.canh.slice(0, 2).map((c) => c.anh && nap(c.anh))), new Promise((r) => setTimeout(r, 5000))]);
-    (async () => { for (const c of F.canh) { if (st.het) return; for (const a of [c.anh, ...(c.lop || []).map((l) => l.anh), ...(c.can || [])]) if (a) await nap(a); } })(); // tải dần các tranh sau
+    manDen(); const st = moSan(F.ten); await Promise.race([Promise.all(F.canh.slice(0, 2).flatMap(canAnh).map(nap)), new Promise((r) => setTimeout(r, 5000))]);
+    (async () => { for (const c of F.canh) { if (st.het) return; for (const a of canAnh(c)) await nap(a); } })(); // tải dần các tranh sau
     try { for (let i = 0; i < F.canh.length; i++) await dienCanh(st, F.canh[i], F.canh[i + 1]); } catch (e) { if (e !== BO) console.warn('Phim', ma, e); }
     await st.dong(); for (const k in khoAnh) delete khoAnh[k]; // trả bộ nhớ, xem lại thì tải lại
   }
