@@ -1,0 +1,197 @@
+/* PHÒNG HÓA BÙM! — BỘ CHẠY PHIM (nạp sau truyen-canh.js, cong-trieu.js, lau-ri.js, phim-tieng.js, phim-du-lieu.js; trước truyen.js)
+   window.Phim = {
+     chay(ma, {xemLai})   chiếu một phim: 1–5 hoặc 'ket' (hình cuối chương). Trả Promise, xong hay bấm Bỏ qua đều trả về bình thường
+     nhinQuanh(o)         một tấm tranh rộng để người chơi tự nhìn quanh, bấm từng món (chân Cổng Triều, Cảnh 7)
+     toi()                phủ màn đen rồi trả về, để đổi cảnh phía sau mà người chơi không thấy; phim chiếu kế tiếp tự gỡ màn đen
+     nhanh                số nhân đồng hồ phim (1 = bình thường), phép kiểm dùng để tua
+   }
+   Kịch bản quay của từng phim nằm ở phim-du-lieu.js (PHIM_CANH). Tranh ở phim/*.webp, cỡ chuẩn 1600 × 900, mọi tọa độ trong kịch bản quay tính theo cỡ đó.
+   Mỗi cảnh quay:
+     anh    tên tranh · lop: các lớp cắt rời đặt trên tranh [{anh, x, y, w, d}], d = gần hay xa (1 = dính vào tranh, lớn hơn = gần máy quay, trôi nhanh hơn)
+     may    đường máy quay [[giây, x, y, phóng]], x và y là điểm muốn nhìn vào, 0–1. Màn dọc của điện thoại chỉ thấy một phần bề ngang nên máy luôn bám theo điểm đó
+     giay   dài tối thiểu; còn lời chưa nói hết thì cảnh tự dài ra
+     loi    [{ai, chu, o, nghi}]: o = giây bắt đầu câu, nghi = nghỉ thêm sau câu trước (ms)
+     moc    [[giây, tên việc, ...tham số]]: tiếng, nhac, tatNhac, im, rung, loe, mua, phim... xem VIEC bên dưới
+     den    đốm sáng thở trên tranh [{x, y, r, mau, nhip}] · mua 'len' | 'dung' | 'xuong' | '' · vao 'cat' | 'mo' | 'den' cách nối với cảnh trước
+     lam    tên một đoạn người chơi tự tay làm, trong PHIM_TAY
+   Bật "Giảm chớp" (phb:giam-chop) thì bỏ lóe sáng, rung và đoạn trắng đen. Máy đặt giảm chuyển động thì máy quay đứng yên. */
+window.Phim = (() => {
+  const W = 1600, H = 900, NHA = ((document.currentScript || {}).src || 'js/phim.js').replace(/js\/phim\.js[^/]*$/, 'phim/');
+  const giam = matchMedia('(prefers-reduced-motion: reduce)');
+  const giamChop = () => { try { return localStorage.getItem('phb:giam-chop') === 'true'; } catch (e) { return false; } };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const T = window.PhimTieng, BO = Symbol('bỏ qua'); // BO: người chơi bấm Bỏ qua
+  const kep = (v, a, b) => Math.min(b, Math.max(a, v)), em = (p) => p * p * (3 - 2 * p);
+  const TEN = { gs: 'Mr. Vinh Messi', lk: 'Liko', fe: 'Bá tước Ferro', ke: '' };
+  const duong = (ten) => NHA + ten + '.webp';
+  const khoAnh = {}; // tên tranh → Promise<img>
+  const nap = (ten) => khoAnh[ten] || (khoAnh[ten] = new Promise((r) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => r(i)); i.onerror = () => { delete khoAnh[ten]; r(null); }; i.src = duong(ten); }));
+
+  let den = null; // màn đen nối hai cảnh
+  function manDen() { if (!den) { den = document.createElement('div'); den.className = 'ph-den'; den.setAttribute('aria-hidden', 'true'); document.body.appendChild(den); void den.offsetWidth; } den.classList.add('hien'); return den; }
+  function goDen() { const d = den; den = null; if (d) { d.classList.remove('hien'); setTimeout(() => d.remove(), 900); } }
+  async function toi() { manDen(); await new Promise((r) => setTimeout(r, giam.matches ? 60 : 900)); }
+
+  /* ================= MỘT BUỔI CHIẾU ================= */
+  function hatPhim() { // hạt phim: một ô nhiễu 256 × 256, nhích chỗ liên tục
+    if (hatPhim.u) return hatPhim.u; const v = document.createElement('canvas'); v.width = v.height = 256; const c = v.getContext('2d'), d = c.createImageData(256, 256);
+    for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 255; } c.putImageData(d, 0, 0); return (hatPhim.u = v.toDataURL('image/png'));
+  }
+  function moSan(nhan) {
+    const lop = document.createElement('div'); lop.className = 'ph-lop'; lop.setAttribute('role', 'dialog'); lop.setAttribute('aria-modal', 'true'); lop.setAttribute('aria-label', nhan);
+    lop.innerHTML = `<div class="ph-man"><div class="ph-ds"></div><canvas class="ph-mua" aria-hidden="true"></canvas><div class="ph-vien" aria-hidden="true"></div><div class="ph-hat" aria-hidden="true"></div><div class="ph-loe" aria-hidden="true"></div></div><div class="ph-duoi"><p class="ph-loi" aria-live="polite"></p><p class="ph-nhac"></p></div><button type="button" class="ph-qua">Bỏ qua</button>`;
+    document.body.appendChild(lop); document.body.classList.add('tr-mo', 'phim-mo');
+    const q = (s) => lop.querySelector(s), truoc = document.activeElement; q('.ph-hat').style.backgroundImage = `url(${hatPhim()})`;
+    const st = { lop, man: q('.ph-man'), ds: q('.ph-ds'), loi: q('.ph-loi'), nhacEl: q('.ph-nhac'), loeEl: q('.ph-loe'), gio: 0, canh: [], het: false, cho: new Set(), rung: null, roi: { huong: -1, dich: -1, to: 0, dichTo: 0, ds: [] }, hat: [], chop: !giamChop() };
+    const cv = q('.ph-mua'), c = cv.getContext('2d'); let vong = 0, truocT = 0, hatT = 0, co = { w: 0, h: 0, r: 1 };
+    function doCo() { const r = st.man.getBoundingClientRect(), tl = Math.min(1.5, window.devicePixelRatio || 1); co = { w: r.width, h: r.height, r: tl }; cv.width = Math.round(r.width * tl); cv.height = Math.round(r.height * tl); st.co = co; }
+    function khung(t) {
+      vong = requestAnimationFrame(khung); const dt = Math.min(0.05, truocT ? (t - truocT) / 1000 : 0) * (api.nhanh || 1); truocT = t; if (st.dung) return;
+      st.gio += dt; for (const x of [...st.cho]) x.nhip(dt);
+      for (const k of st.canh) veCanh(st, k, dt);
+      veMua(st, c, co, dt);
+      if (st.chop && t - hatT > 90) { hatT = t; q('.ph-hat').style.backgroundPosition = `${(Math.random() * 256) | 0}px ${(Math.random() * 256) | 0}px`; }
+    }
+    // chờ theo giờ phim: chuyển sang cửa sổ khác thì phim đứng lại đợi. boDuoc = chạm vào màn hình là qua ngay
+    st.doi = (giay, boDuoc) => new Promise((r, loi) => {
+      if (st.het) { loi(BO); return; } let con = giay;
+      const x = { nhip(dt) { con -= dt; if (con <= 0) xong(); }, cham() { if (boDuoc) xong(); }, huy() { st.cho.delete(x); loi(BO); } }; const xong = () => { st.cho.delete(x); r(); }; st.cho.add(x);
+    });
+    // chờ một Promise bên ngoài (đoạn người chơi tự làm) mà vẫn bỏ qua được
+    st.doiViec = (p) => new Promise((r, loi) => { if (st.het) { loi(BO); return; } const x = { nhip() {}, cham() {}, huy() { st.cho.delete(x); loi(BO); } }; st.cho.add(x); Promise.resolve(p).then((v) => { st.cho.delete(x); r(v); }, (e) => { st.cho.delete(x); loi(e); }); });
+    const boQua = () => { if (st.het) return; st.het = true; for (const x of [...st.cho]) x.huy(); };
+    let chamCuoi = 0; const cham = () => { const n = performance.now(); if (n - chamCuoi < 320) return; chamCuoi = n; for (const x of [...st.cho]) x.cham(); };
+    q('.ph-qua').onclick = (e) => { e.stopPropagation(); boQua(); }; lop.addEventListener('click', (e) => { if (!e.target.closest('.ph-tay, button')) cham(); });
+    const phim = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); boQua(); return; }
+      if ((e.key === ' ' || e.key === 'Enter') && !(document.activeElement && document.activeElement.closest('.ph-lop button, .ph-lop [role=button]'))) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) cham(); }
+    };
+    document.addEventListener('keydown', phim, true); window.addEventListener('resize', doCo); doCo(); vong = requestAnimationFrame(khung);
+    st.dong = async () => {
+      st.het = true; manDen(); if (T) T.het(); await new Promise((r) => setTimeout(r, giam.matches ? 60 : 850));
+      cancelAnimationFrame(vong); document.removeEventListener('keydown', phim, true); window.removeEventListener('resize', doCo); lop.remove(); document.body.classList.remove('tr-mo', 'phim-mo');
+      if (truoc && truoc.isConnected && truoc.focus) truoc.focus({ preventScroll: true });
+      const d = den; setTimeout(() => { if (den === d && !document.querySelector('.ph-lop')) goDen(); }, 220); // phim kế tiếp chiếu liền thì giữ màn đen
+    };
+    return st;
+  }
+
+  /* ---------- máy quay và các lớp tranh ---------- */
+  function veCanh(st, k, dt) {
+    k.t += dt; const c = k.c, m = c.may || [[0, 0.5, 0.5, 1]], t = giam.matches ? m[m.length - 1][0] : k.t;
+    let i = 0; while (i < m.length - 1 && t >= m[i + 1][0]) i++;
+    const a = m[i], b = m[Math.min(i + 1, m.length - 1)], p = a === b ? 1 : em(kep((t - a[0]) / (b[0] - a[0]), 0, 1));
+    let x = a[1] + (b[1] - a[1]) * p, y = a[2] + (b[2] - a[2]) * p, z = a[3] + (b[3] - a[3]) * p;
+    if (!giam.matches) { x += Math.sin(k.t * 0.42 + k.pha) * 0.0016; y += Math.cos(k.t * 0.33 + k.pha) * 0.0018; z += 0.0016 * k.t; } // tay máy hơi thở, hình không bao giờ chết cứng
+    let dx = 0, dy = 0; const r = st.rung; if (r && !giam.matches) { r.t -= dt; if (r.t <= 0) st.rung = null; else { const v = r.manh * (r.t / r.dai) ** 2; dx = (Math.random() - 0.5) * v; dy = (Math.random() - 0.5) * v; } }
+    const { w, h } = st.co, s = Math.max(w / W, h / H) * z, L = kep(w / 2 - x * W * s, w - W * s, 0), Tr = kep(h / 2 - y * H * s, h - H * s, 0);
+    k.may.style.transform = `translate(${(L + dx).toFixed(2)}px, ${(Tr + dy).toFixed(2)}px) scale(${s.toFixed(5)})`;
+    for (const o of k.lop) { // lớp gần thì trôi ngược hướng máy nhiều hơn lớp xa
+      const d = (o.d || 1) - 1, gx = (0.5 - x) * d * W, gy = (0.5 - y) * d * H * 0.6, tho = o.tho ? 1 + Math.sin(k.t * (o.nhip || 1.5) + k.pha) * o.tho : 1, zz = 1 + (z - 1) * d;
+      o.el.style.transform = `translate(${gx.toFixed(1)}px, ${gy.toFixed(1)}px) scale(${zz.toFixed(4)}, ${(zz * tho).toFixed(4)})`;
+    }
+    for (const o of k.den) o.el.style.opacity = ((o.to === undefined ? 0.75 : o.to) * (0.72 + 0.28 * Math.sin(k.t * (o.nhip || 2) + (o.lech || 0)))).toFixed(3);
+    while (k.moc.length && k.moc[0][0] <= k.t) { const [, ten, ...ts] = k.moc.shift(); if (VIEC[ten]) VIEC[ten](st, k, ...ts); }
+    if (c.moiKhung) c.moiKhung(st, k, dt);
+  }
+  // Các việc bấm giờ trong một cảnh quay
+  const VIEC = {
+    tieng(st, k, ten, to) { if (T) T.tieng(ten, { to }); },
+    not(st, k, nua, tu, den2, nhip = 380, to = 1) { const N = Truyen.NHAC[nua].slice(tu, den2); N.forEach((f, i) => { let con = i * nhip / 1000; const x = { nhip(dt) { con -= dt; if (con <= 0) { st.cho.delete(x); if (T) T.not(f, { to }); } }, cham() {}, huy() { st.cho.delete(x); } }; st.cho.add(x); }); },
+    nhac(st, k, ten, to, vao) { if (T) T.nhac(ten, { to, vao }); },
+    tatNhac(st, k, giay) { if (T) T.tatNhac(giay); },
+    im(st, k, giay) { if (T) T.im(giay); },
+    rung(st, k, manh, dai) { if (st.chop) st.rung = { manh, dai, t: dai }; },
+    loe(st, k, mau, giay = 0.5, to = 1) { const e = st.loeEl; if (!st.chop) { to = Math.min(to, 0.18); } e.style.transition = 'none'; e.style.background = mau; e.style.opacity = to; void e.offsetWidth; e.style.transition = `opacity ${giay}s ease-out`; e.style.opacity = 0; },
+    mua(st, k, huong, to = 1, giay = 1.5) { const r = st.roi; r.dich = { len: -1, dung: 0, xuong: 1 }[huong] ?? r.dich; r.dichTo = huong ? to : 0; r.sau = giay; if (T) T.mua(!huong || huong === 'dung' ? 0 : 0.55 * to, giay); },
+    muaNgay(st, k, huong, to = 1) { VIEC.mua(st, k, huong, to, 0.05); st.roi.huong = st.roi.dich; st.roi.to = st.roi.dichTo; },
+    lop(st, k, ten) { k.el.classList.add(ten); },
+    boLop(st, k, ten) { k.el.classList.remove(ten); },
+    vay(st, k, x, y, so = 14) { for (let i = 0; i < so; i++) st.hat.push(vayRi(k, x, y)); },
+    bui(st, k, x, y, so, mau) { for (let i = 0; i < so; i++) st.hat.push({ kieu: 'bui', k, x: (x + (Math.random() - 0.5) * 0.3) * W, y: (y + (Math.random() - 0.5) * 0.3) * H, vx: (Math.random() - 0.5) * 20, vy: -14 - Math.random() * 26, r: 1.5 + Math.random() * 3, t: 2 + Math.random() * 2.5, mau: mau || '#ffd28a' }); }
+  };
+  const vayRi = (k, x, y) => ({ kieu: 'vay', k, x: x * W + (Math.random() - 0.5) * 60, y: y * H + (Math.random() - 0.5) * 40, vx: (Math.random() - 0.5) * 120, vy: -40 - Math.random() * 120, r: 3 + Math.random() * 7, q: Math.random() * 6, t: 2.2, mau: ['#b0541f', '#8f3d17', '#c96f2e', '#6e2a10'][(Math.random() * 4) | 0] });
+
+  // Mưa: huong -1 = rơi ngược lên trời, 0 = đứng yên thành hạt, 1 = rơi xuống như mưa thường
+  function veMua(st, c, co, dt) {
+    const r = st.roi, w = co.w, h = co.h; c.setTransform(co.r, 0, 0, co.r, 0, 0); c.clearRect(0, 0, w, h);
+    const v = kep(dt / Math.max(0.05, (r.sau || 1.5) * 0.45), 0, 1); r.to += (r.dichTo - r.to) * v; r.huong += (r.dich - r.huong) * v;
+    if (r.to > 0.01) {
+      const n = Math.round((giam.matches ? 40 : 130) * Math.min(1.2, w / 900 + 0.35)); while (r.ds.length < n) r.ds.push({ x: Math.random(), y: Math.random(), z: 0.35 + Math.random() * 0.65 });
+      const dung = Math.abs(r.huong) < 0.08, nh = Math.abs(r.huong); c.lineCap = 'round';
+      for (const g of r.ds) {
+        if (!giam.matches) g.y += r.huong * g.z * g.z * 1.25 * dt; if (g.y < -0.08) { g.y = 1.08; g.x = Math.random(); } if (g.y > 1.08) { g.y = -0.08; g.x = Math.random(); }
+        const x = g.x * w, y = g.y * h, a = r.to * (0.18 + g.z * 0.5), day = Math.max(0, nh) * g.z * g.z * h * 0.055;
+        if (dung) { const k = (1.4 + g.z * 2.7) * h / 620; c.globalAlpha = a; c.fillStyle = '#9fd8ea'; c.beginPath(); c.ellipse(x, y, k, k * 1.18, 0, 0, 7); c.fill(); c.globalAlpha = Math.min(1, a * 1.7); c.fillStyle = '#fff'; c.beginPath(); c.arc(x - k * 0.32, y - k * 0.38, k * 0.34, 0, 7); c.fill(); } else { c.globalAlpha = a; c.strokeStyle = '#bfe6f2'; c.lineWidth = (0.7 + g.z * 1.5) * h / 720 + 0.3; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + day * Math.sign(r.huong) * -1 - (1 - nh) * 2); c.stroke(); }
+      }
+      c.globalAlpha = 1;
+    }
+    for (let i = st.hat.length - 1; i >= 0; i--) { // vảy rỉ, bụi sáng: bám theo tranh chứ không bám màn hình
+      const o = st.hat[i]; o.t -= dt; if (o.t <= 0 || !st.canh.includes(o.k)) { st.hat.splice(i, 1); continue; }
+      if (o.kieu === 'vay') { o.vy += 620 * dt; o.q += 5 * dt; } o.x += o.vx * dt; o.y += o.vy * dt;
+      const m = /translate\((-?[\d.]+)px, (-?[\d.]+)px\) scale\(([\d.]+)\)/.exec(o.k.may.style.transform); if (!m) continue; const s = +m[3], x = o.x * s + +m[1], y = o.y * s + +m[2];
+      c.save(); c.globalAlpha = Math.min(1, o.t); c.translate(x, y); c.fillStyle = o.mau; if (o.kieu === 'vay') { c.rotate(o.q); c.fillRect(-o.r * s, -o.r * s * 0.5, o.r * 2 * s, o.r * s); } else { c.shadowColor = o.mau; c.shadowBlur = 8; c.beginPath(); c.arc(0, 0, o.r * s, 0, 7); c.fill(); } c.restore();
+    }
+  }
+
+  /* ---------- diễn một cảnh quay ---------- */
+  async function dungCanh(st, c) {
+    const el = document.createElement('div'); el.className = 'ph-canh ' + (c.kieu || ''); el.innerHTML = '<div class="ph-may"></div>'; const may = el.firstChild;
+    if (c.anh) { const i = await st.doiViec(Promise.race([nap(c.anh), new Promise((r) => setTimeout(() => r(null), 6000))])); if (i) { const n = i.cloneNode(); n.className = 'ph-anh'; n.alt = ''; may.appendChild(n); } }
+    const k = { c, el, may, t: 0, pha: Math.random() * 6, lop: [], den: [], moc: (c.moc || []).slice().sort((a, b) => a[0] - b[0]) };
+    for (const o of c.lop || []) { const i = await st.doiViec(nap(o.anh)); if (!i) continue; const n = i.cloneNode(); n.className = 'ph-lp ' + (o.kieu || ''); n.alt = ''; n.style.cssText = `left:${o.x || 0}px;top:${o.y || 0}px;width:${o.w || W}px;transform-origin:${o.goc || '50% 100%'}`; may.appendChild(n); k.lop.push({ ...o, el: n }); }
+    for (const o of c.den || []) { const n = document.createElement('i'); n.className = 'ph-dom'; n.style.cssText = `left:${o.x - o.r}px;top:${o.y - o.r}px;width:${o.r * 2}px;height:${o.r * 2}px;--m:${o.mau || '255,176,72'}`; may.appendChild(n); k.den.push({ ...o, el: n }); }
+    if (c.html) may.insertAdjacentHTML('beforeend', c.html);
+    return k;
+  }
+  async function dienCanh(st, c, tiep) {
+    if (tiep && tiep.anh) nap(tiep.anh); const k = await dungCanh(st, c), vao = c.vao || 'cat', cu = st.canh.slice();
+    if (vao === 'den' && cu.length) { cu.forEach((x) => x.el.classList.add('ph-tat')); await st.doi(giam.matches ? 0.05 : 0.7); cu.forEach((x) => x.el.remove()); st.canh.length = 0; }
+    if (vao !== 'cat') k.el.classList.add('ph-an'); st.ds.appendChild(k.el); st.canh.push(k); veCanh(st, k, 0); if (c.mua !== undefined) VIEC.mua(st, k, c.mua, c.muaTo, c.muaSau);
+    if (vao !== 'cat') { void k.el.offsetWidth; k.el.classList.remove('ph-an'); }
+    const boCu = () => { cu.forEach((x) => { x.el.remove(); const i = st.canh.indexOf(x); if (i >= 0) st.canh.splice(i, 1); }); };
+    if (vao === 'mo') { let con = 1.1; const x = { nhip(dt) { con -= dt; if (con <= 0) { st.cho.delete(x); boCu(); } }, cham() {}, huy() { st.cho.delete(x); } }; st.cho.add(x); } else boCu();
+    if (den) goDen();
+    for (const d of c.loi || []) { const s = (d.o || 0) - k.t; if (s > 0) await st.doi(s, true); if (d.nghi) await st.doi(d.nghi / 1000, true); await noi(st, d); }
+    if (c.lam) await st.doiViec(window.PHIM_TAY[c.lam](st, k, api2));
+    const con = (c.giay || 0) - k.t; if (con > 0) await st.doi(con, true); if (c.sau) await st.doi(c.sau);
+  }
+  async function noi(st, d) { // một câu: hiện cả câu, đứng đủ lâu để đọc, chạm thì qua
+    const e = st.loi; e.innerHTML = `${TEN[d.ai] ? `<small data-ai="${d.ai}">${TEN[d.ai]}</small>` : ''}<span>${esc(d.chu)}</span>`; e.dataset.ai = d.ai; if (d.lam && VIEC[d.lam[0]]) VIEC[d.lam[0]](st, st.canh[st.canh.length - 1], ...d.lam.slice(1));
+    e.classList.add('hien'); await st.doi(d.giu || Math.max(2.2, 1.2 + d.chu.length * 0.055), true); e.classList.remove('hien'); await st.doi(0.22);
+  }
+  const api2 = { noi, nap, dungCanh, VIEC, W, H, duong, esc, em, kep, T }; // đồ nghề cho các đoạn tự tay làm
+
+  async function chay(ma) {
+    const F = window.PHIM_CANH && PHIM_CANH[ma]; if (!F) { goDen(); return; } if (T) T.mo();
+    manDen(); const st = moSan(F.ten); await Promise.race([Promise.all(F.canh.slice(0, 2).map((c) => c.anh && nap(c.anh))), new Promise((r) => setTimeout(r, 5000))]);
+    (async () => { for (const c of F.canh) { if (st.het) return; for (const a of [c.anh, ...(c.lop || []).map((l) => l.anh), ...(c.can || [])]) if (a) await nap(a); } })(); // tải dần các tranh sau
+    try { for (let i = 0; i < F.canh.length; i++) await dienCanh(st, F.canh[i], F.canh[i + 1]); } catch (e) { if (e !== BO) console.warn('Phim', ma, e); }
+    await st.dong(); for (const k in khoAnh) delete khoAnh[k]; // trả bộ nhớ, xem lại thì tải lại
+  }
+
+  /* ================= NHÌN QUANH MỘT TẤM TRANH =================
+     o = { anh, vao: [câu mở], mon: [{ten, x, y, r, chu: [câu]}], ra: [câu kết] }. Bấm đủ món thì hiện nút đi tiếp. */
+  async function nhinQuanh(o) {
+    if (T) T.mo(); manDen(); const st = moSan('Nhìn quanh chân cổng');
+    try {
+      const k = await dungCanh(st, { anh: o.anh, may: [[0, 0.5, 0.5, 1.02]], den: o.den || [] }); st.ds.appendChild(k.el); st.canh.push(k); VIEC.mua(st, k, 'len', 0.55, 0.5); goDen(); await st.doi(1.2);
+      for (const d of o.vao || []) await noi(st, d);
+      const da = new Set(), nut = document.createElement('button'); nut.type = 'button'; nut.className = 'ph-tiep'; nut.textContent = o.nut || 'Đi tiếp'; nut.hidden = true; st.lop.appendChild(nut); let ban = false;
+      st.nhacEl.textContent = 'Nhìn quanh xem. Chạm vào chỗ đang sáng.'; st.nhacEl.classList.add('hien');
+      for (const m of o.mon) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'ph-mon'; b.setAttribute('aria-label', m.ten); b.style.cssText = `left:${m.x - m.r}px;top:${m.y - m.r}px;width:${m.r * 2}px;height:${m.r * 2}px`; k.may.appendChild(b);
+        b.onclick = async () => {
+          if (ban || st.het) return; ban = true; st.nhacEl.classList.remove('hien'); if (T) T.tieng(m.tieng || 'giot', { to: 0.5 }); b.classList.add('da'); k.c.may = [[k.t, ...nay(k)], [k.t + 1.4, m.x / W, m.y / H, m.z || 1.5]];
+          try { for (const d of m.chu) await noi(st, d); da.add(m.ten); k.c.may = [[k.t, ...nay(k)], [k.t + 1.2, 0.5, 0.5, 1.02]]; if (da.size === o.mon.length) { nut.hidden = false; nut.focus({ preventScroll: true }); } } catch (e) { /* bỏ qua */ } ban = false;
+        };
+      }
+      await st.doiViec(new Promise((r) => { nut.onclick = r; })); nut.remove(); for (const d of o.ra || []) await noi(st, d);
+    } catch (e) { if (e !== BO) console.warn('Nhìn quanh', e); }
+    await st.dong();
+  }
+  const nay = (k) => { const m = k.c.may, t = k.t; let i = 0; while (i < m.length - 1 && t >= m[i + 1][0]) i++; const a = m[i], b = m[Math.min(i + 1, m.length - 1)], p = a === b ? 1 : em(kep((t - a[0]) / (b[0] - a[0]), 0, 1)); return [1, 2, 3].map((j) => a[j] + (b[j] - a[j]) * p); };
+
+  const api = { chay, nhinQuanh, toi, nhanh: 1 };
+  return api;
+})();

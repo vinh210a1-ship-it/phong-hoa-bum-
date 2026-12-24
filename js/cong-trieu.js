@@ -21,8 +21,8 @@
   const cho = (ms) => new Promise((r) => setTimeout(r, ms));
   const DU = 24;                                       // khung/giây tối thiểu để dùng cảnh 3D
   const GIU = 180000;                                  // đóng cổng rồi vẫn giữ cảnh 3 phút, vào lại là có ngay
-  const SAP = ['cuaSo', 'mat', 'dua', 'chon'];         // các bước truyện sắp ra cổng (html[data-tr-buoc])
-  const UONG = ['dua', 'che3'];                        // các bước Bá tước uống thuốc (che3 = chế gần đúng, uống thử một ngụm)
+  const SAP = ['cuaSo', 'vinh', 'dua'];         // các bước truyện sắp ra cổng (html[data-tr-buoc])
+  const UONG = ['dua', 'che3'];                        // các bước Bá tước uống thuốc (che3 = chế gần đúng, nếm thử một ngụm)
   // Ảnh thay thế: nền vắng người, và ô có Bá tước (lúc rỉ, lúc khỏi) đặt đúng chỗ đó. Số lấy từ goi-anh.py
   const ANH = { ngang: { w: 2376, h: 1080, x: 1106, y: 618, rong: 156, cao: 452 }, doc: { w: 1352, h: 1600, x: 554, y: 866, rong: 188, cao: 428 } };
 
@@ -122,7 +122,7 @@
   }
   function quay(lam = '') {
     const c = May.c, ai = lop ? lop.dataset.ai : '';
-    if (lop && lop.classList.contains('tr-chon')) { c.nhin('mat'); c.den('chon', 2.4); return; }
+    if (lop && lop.classList.contains('tr-chon')) { c.nhin('mat'); c.den('gap', 2.4); return; }
     if (tt.uong && tt.mua === 'len' && tt.cau < 3) { tt.uong = false; c.nhin('mat'); c.den('gap', 2.2); c.uong(); return; }
     if (lam) return; // nhin, yen, doi đã tự đặt máy quay
     if (ai === 'fe') c.nhin('mat'); else if (ai === 'lk') c.nhinLiko();
@@ -164,7 +164,7 @@
   TC.cong = {
     mo() {
       if (el) return;
-      const b = GOC.dataset.trBuoc; tt = { mua: b === 'chon' ? 'dung' : 'len', khoi: false, ngay: false, uong: UONG.includes(b), cau: 0, lam: '', net: 'trangTrong', noi: false }; // chon: ông uống rồi, mưa vẫn đang đứng đợi câu trả lời
+      const b = GOC.dataset.trBuoc; tt = { mua: 'len', khoi: false, ngay: false, uong: UONG.includes(b), cau: 0, lam: '', net: 'trangTrong', noi: false }; // chon: ông uống rồi, mưa vẫn đang đứng đợi câu trả lời
       el = document.createElement('div'); el.className = 'ct-canh' + (tt.mua === 'dung' ? ' cg-yen' : ''); el.setAttribute('aria-hidden', 'true'); el.innerHTML = `<div class="ct-anh"></div><div class="cg-mua">${TC.mua(giam.matches ? 20 : 90, 21)}</div>`;
       kieuAnh = ''; veKhungAnh(); document.body.appendChild(el);
       if (!lop && (lop = document.querySelector('.tr-lop'))) new MutationObserver((ds) => { if (ds.some((d) => d.attributeName === 'data-ai')) sangCau(); }).observe(lop, { attributes: true, attributeFilter: ['data-ai'] });

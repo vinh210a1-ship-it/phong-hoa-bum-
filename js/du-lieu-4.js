@@ -105,11 +105,11 @@ Object.assign(THUOC, {
     that: 'Có thật: nước trà nhạt màu đi khi vắt chanh vào, vì một số sắc tố của trà đổi màu theo độ chua. Kiến thức phổ thông, chưa ghi nguồn riêng.',
     noi: ['Trà chanh! Màu trà nhạt đi khi gặp chanh, em thấy chưa? Hóa học trong cốc trà đấy.'] },
   chuotTiHon: { ten: 'Thuốc Chuột Tí Hon', mau: '#d0f0ff', bh: ['tiHon', 'giongChuot'], bc: 'soHai', hiem: 4,
-    noi: ['Chít! Tôi vừa nhỏ vừa kêu chít! Liko đừng cầm tôi lên!', 'Đây là ngày tệ nhất đời tôi. Chít.'] },
+    noi: ['Chít! Tôi vừa nhỏ vừa kêu chít! Nhóc đừng cầm tôi lên!', 'Đây là ngày tệ nhất đời tôi. Chít.'] },
   nguoiKhong: { ten: 'Thuốc Không Trọng Lượng', mau: '#ff4f8b', bh: ['bay', 'tiHon'], bc: 'meMan', hiem: 4,
     noi: ['Tôi bé tí và đang bay như hạt bụi! Đừng ai hắt hơi nhé!'] },
   dauThan: { ten: 'Thuốc Đậu Thần', mau: '#5bc236', bh: ['khongLo', 'rauDai'], bc: 'ngacNhien', hiem: 5,
-    noi: ['Tôi mọc cao như cây đậu thần, râu dài tới thắt lưng! Liko, leo lên vai tôi xem!'] },
+    noi: ['Tôi mọc cao như cây đậu thần, râu dài tới thắt lưng! Nhóc, leo lên vai tôi xem!'] },
   meoKhongLo: { ten: 'Thuốc Mèo Khổng Lồ', mau: '#e6e0ff', bh: ['meoTai', 'khongLo'], bc: 'ngai', hiem: 5,
     noi: ['MEOOO... à không, ý tôi là: chào em. Bằng giọng con mèo to nhất thế giới.'] },
   disco: { ten: 'Thuốc Đêm Disco', mau: '#ff6bd5', bh: ['nhayMua', 'tocCauVong', 'phatSang'], bc: 'cuoiLon', hiem: 5,
@@ -125,7 +125,7 @@ Object.assign(THUOC, {
   thienThan: { ten: 'Thuốc Thiên Thần', mau: '#fff6a0', bh: ['bay', 'phatSang'], bc: 'meMan', hiem: 6,
     noi: ['Tôi có cánh và hào quang! Từ nay gọi tôi là Thiên thần Messi.'] },
   hocGia: { ten: 'Thuốc Đại Kiện Tướng', mau: '#e6f7ff', bh: ['thongMinh', 'rauDai'], bc: 'tuHao', hiem: 6,
-    noi: ['Tôi thấy trước 20 nước cờ! Liko, hôm nay thầy dạy em khai cuộc kiểu Messi!'] },
+    noi: ['Tôi thấy trước 20 nước cờ! Nhóc ơi, hôm nay thầy dạy em khai cuộc kiểu Messi!'] },
   sieuSao: { ten: 'Thuốc Siêu Sao Sân Cỏ', mau: '#ffd23f', bh: ['coBap', 'tocCauVong', 'phatSang'], bc: 'tuHao', hiem: 7,
     noi: ['Cơ bắp! Tóc cầu vồng! Hào quang! Khán đài đang gọi tên tôi: MESSI! MESSI!'] },
   rongBay: { ten: 'Thuốc Rồng Bay', mau: '#ff8a1f', bh: ['bay', 'rauDai', 'phatSang'], bc: 'bocHoa', hiem: 7,
@@ -133,15 +133,15 @@ Object.assign(THUOC, {
   phuongHoang: { ten: 'Thuốc Phượng Hoàng', mau: '#ff5a1f', bh: ['bay', 'phatSang', 'tocAfro', 'coBap'], bc: 'tuHao', hiem: 7,
     noi: ['Từ tro tàn tôi tái sinh! Mạnh hơn! Sáng hơn! Tóc to hơn!'] },
   thienHa: { ten: 'Thuốc Thiên Hà', mau: '#3b2fa8', bh: ['phatSang', 'khongLo', 'thongMinh'], bc: 'meMan', hiem: 7,
-    noi: ['Tôi to như thiên hà, sáng như sao, và hiểu cả vũ trụ. Trừ bài tập về nhà của Liko.'] },
+    noi: ['Tôi to như thiên hà, sáng như sao, và hiểu cả vũ trụ. Trừ bài tập về nhà của nhóc.'] },
   quayNguoc: { ten: 'Thuốc Quay Ngược Thời Gian', mau: '#c0c8d8', bh: ['tiHon', 'giongChuot', 'nhayMua'], bc: 'cuoiLon', hiem: 7,
-    noi: ['Tôi... thành trẻ con rồi! Liko ơi, chơi đá bóng với thầy không? Chít!'] },
+    noi: ['Tôi... thành trẻ con rồi! Nhóc ơi, chơi đá bóng với thầy không? Chít!'] },
   vuaPhaLuoi: { ten: 'Thuốc Vua Phá Lưới', mau: '#2ec4f1', bh: ['coBap', 'nhayMua', 'tocCauVong'], bc: 'cuoiLon', hiem: 7,
     noi: ['VÀOOOO! Tôi ăn mừng bàn thắng bằng điệu nhảy cơ bắp cầu vồng!'] },
   voCuc: { ten: 'Thuốc Vô Cực', mau: '#ffffff', bh: ['coBap', 'khongLo', 'bay', 'phatSang', 'tocCauVong', 'rauDai', 'meoTai', 'thongMinh'], bc: 'meMan', hiem: 8,
     noi: ['TẤT CẢ CÙNG LÚC! Tôi là thực thể hóa học tối thượng! Em... em đã làm được điều không tưởng!'] },
   huyenThoai: { ten: 'Thuốc Huyền Thoại Messi–Ronaldo', mau: '#ff2a4a', bh: ['coBap', 'bay', 'tocCauVong', 'phatSang', 'nhayMua'], bc: 'cuoiLon', hiem: 8,
-    noi: ['Messi và Ronaldo trong một lọ thuốc! Liko, hai thầy trò mình vô địch thiên hà rồi!'] }
+    noi: ['Messi và Ronaldo trong một lọ thuốc! Nhóc, hai thầy trò mình vô địch thiên hà rồi!'] }
 });
 Object.values(THUOC).forEach((t) => { if (!t.nhan) t.nhan = 'khongThat'; });
 
@@ -223,7 +223,7 @@ const LIKO_CHUYEN = [
   { hoi: 'Đánh cờ với anh không?', bc: 'vui', tra: ['Có! Bấm nút "Chơi cờ với Liko" nhé. Em không nương tay đâu!'] },
   { hoi: 'Em có sợ phòng lab không?', bc: 'soHai', tra: ['Hơi sợ. Hôm trước có tiếng BÙM từ phòng bên, em làm rơi cả quân hậu.', 'Không sợ! À... có. Một chút. Khi có khói tím.'] },
   { hoi: 'Kể chuyện vui đi Liko', bc: 'cuoiLon', tra: ['Tại sao quân mã đi hình chữ L? Vì nó Lười đi thẳng! Hi hi hi.', 'Hôm qua thầy uống nhầm thuốc tai mèo, cả buổi thầy kêu "meo". Em nhịn cười đau cả bụng!'] },
-  { hoi: 'Em có muốn thử thuốc không?', bc: 'vui', tra: ['Muốn! Nhưng chỉ thuốc trong game thôi nhé, ngoài đời không được uống linh tinh. Mẹ em dặn thế.', 'Có! Kéo lọ thuốc thả vào em là được. Thuốc thật trong phòng lab thì em không uống đâu.'] },
+  { hoi: 'Em có muốn thử thuốc không?', bc: 'vui', tra: ['Muốn! Nhưng chỉ thuốc trong game thôi nhé, ngoài đời không được uống linh tinh. Thầy dặn thế.', 'Có! Kéo lọ thuốc thả vào em là được. Thuốc thật trong phòng lab thì em không uống đâu.'] },
   { hoi: 'Tạm biệt Liko', bc: 'buon', tra: ['Anh đi rồi à? Mai quay lại chơi cờ với em nhé!', 'Tạm biệt! Nhớ mang bánh lần sau ạ!'] }
 ];
 const LIKO_KHAC = [

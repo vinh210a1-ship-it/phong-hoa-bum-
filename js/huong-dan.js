@@ -61,7 +61,7 @@ window.HuongDan = (() => {
     if (chon) { if (chon === nl(a)) c = b; else if (chon !== nl(b)) return null; } // đang tự thử cặp khác thì để yên
     return { id: 'nl-' + c, el: nl(c), chu: (chon ? 'Rồi chạm ' : 'Chạm ') + Phong.NL[c].ten };
   }
-  const coThuoc = () => Phong.TUI.find((m) => THUOC[m.thuoc] && !['dauPhuSuong', 'hoiAm'].includes(m.thuoc) && !THUOC[m.thuoc].bom); // đừng mời thầy uống chai để phủ đồng hồ hay chai của Bá tước
+  const coThuoc = () => Phong.TUI.find((m) => THUOC[m.thuoc] && !['dauPhuSuong', 'hoiAm'].includes(m.thuoc) && !THUOC[m.thuoc].bom); // đừng mời thầy uống chai để lau đồng hồ hay chai của Bá tước
   function thay() {
     if (Phong.phong !== 'gs') return khoMo('khoXuong') ? nutXong('khoXuong') : cua('gs', 'Đem thuốc sang cho thầy');
     const m = coThuoc();
@@ -79,16 +79,20 @@ window.HuongDan = (() => {
   let doiUong = 0; // vừa đưa thuốc: chờ uống xong mới báo tới, đừng chỉ tiếp
   const truyen = () => (window.Truyen ? window.Truyen.buoc() : 'cho');
   // Truyện đang chạy: chỉ phòng cần tới và chỗ bắt đầu, còn câu đố để người chơi tự giải
-  const CAM = { bien: ['Về lau biển tên hộp nhạc', 'Lau nhẹ thôi nhé'], ho: ['Đem mảnh giấy tới đèn bàn', 'Hơ cho ấm lên'], cuaSo: ['Đem thuốc tới cửa sổ', 'Một giọt là đủ'], mat: ['Sang Vịnh hỏi Bá tước', 'Một giọt là tới'], dua: ['Đem thuốc cho Bá tước', 'Bá tước đang đợi'] };
+  const CAM = { dung: ['Đem chai về lau đồng hồ', 'Lau giúp thầy nhé'], bien: ['Về lau biển tên hộp nhạc', 'Lau nhẹ thôi nhé'], cuaSo: ['Đem thuốc tới cửa sổ', 'Một giọt là đủ'], vinh: ['Quay lại Vịnh', 'Một giọt là tới'], dua2: ['Đem tờ giấy tới Cổng Triều', 'Đem tới bên ngọn đèn'], dua: ['Đem thuốc cho Bá tước', 'Bá tước đang đợi'] };
+  const VE = { chieu: 'Liko rủ bạn sang chơi', mua: 'Mưa còn rơi, về cứu đồ sắt', phim1: 'Có tiếng gõ cửa bên phòng thầy', phim2: 'Lá thư còn đang đọc dở', kim: 'Còn thiếu một món, hỏi thầy xem', phim3: 'Bá tước vừa uống xong', phim4: 'Bá tước còn đang đợi', phim5: 'Cánh cổng sắp gãy rồi', ve: 'Có người sang chơi nhà' }; // vào phòng thầy là chuyện tự chạy tiếp
+  let choiTu = 0; // buổi chiều: để người chơi tự ngó nghiêng một lúc rồi mới chỉ bàn cờ
   function theoTruyen(tr) {
     const ph = Phong.phong, o = (x) => ({ ...x, sau: true });
     if (tr === 'gs') return ph === 'gs' ? null : o(cua('gs', 'Thầy vừa kêu lên, sang xem!'));
+    if (tr === 'chieu' && ph === 'gs') {
+      const da = window.Truyen.S.da; choiTu = choiTu || performance.now();
+      return da.moiCo || performance.now() - choiTu > 25000 ? { id: 'co', el: $('banCoLk'), chu: 'Đánh cờ với Liko', sau: true } : null;
+    }
     if (tr === 'lab') return ph !== 'lab' ? o(cua('lab', 'Về lab hỏi mấy cái đinh')) : S.thay.chi || document.body.classList.contains('kho-mo') ? null : { id: 'chi', el: $('nChiToi'), chu: 'Bí thì bấm đây', khac: true };
     if (tr === 'xuong') return ph !== 'xuong' ? o(cua('xuong')) : S.da.che || khoMo('khoXuong') ? null : { id: 'tuX', el: $('nTuKhoX'), chu: 'Mở tủ nguyên liệu' };
-    if (tr === 'dung') return ph !== 'gs' ? (khoMo('khoXuong') ? nutXong('khoXuong') : o(cua('gs', 'Đem chai về phủ đồng hồ'))) : { id: 'chai', el: document.querySelector('.tr-chai'), chu: 'Phủ giúp thầy nhé', sau: true };
     if (tr === 'lab2' || tr === 'lab3') return ph !== 'lab' ? o(cua('lab', tr === 'lab2' ? 'Bột rỉ nằm trong lab' : 'Về lab hỏi cái đinh')) : S.thay.chi || document.body.classList.contains('kho-mo') ? null : { id: 'chi', el: $('nChiToi'), chu: 'Bí thì bấm đây', khac: true };
-    if (tr === 'mua' || tr === 'giay' || tr === 'chon') return ph === 'gs' ? null : o(cua('gs', { mua: 'Mưa còn rơi, về cứu đồ sắt', giay: 'Có gì đó trong nắp hộp nhạc', chon: 'Bá tước còn đợi câu trả lời' }[tr]));
-    if (tr === 'kim') return coThuoc() ? thay() : ph !== 'xuong' ? o(cua('xuong', 'Chế thêm thuốc cho thầy uống')) : null;
+    if (VE[tr]) return ph === 'gs' ? null : khoMo('khoXuong') ? nutXong('khoXuong') : o(cua('gs', VE[tr]));
     if (tr === 'muc' || tr === 'cheMua' || tr === 'che3') return ph !== 'xuong' ? o(cua('xuong')) : S.thay['tu-' + tr] || khoMo('khoXuong') ? null : { id: 'tu-' + tr, el: $('nTuKhoX'), chu: 'Mở tủ nguyên liệu', khac: true };
     if (CAM[tr]) return ph !== 'gs' ? (khoMo('khoXuong') ? nutXong('khoXuong') : o(cua('gs', CAM[tr][0]))) : { id: 'chai', el: document.querySelector('.tr-chai'), chu: CAM[tr][1], sau: true };
     return null;
@@ -105,7 +109,7 @@ window.HuongDan = (() => {
     if (document.body.classList.contains('kho-mo')) return null;
     const k = KHAC.find((x) => !S.thay[x.id] && (!x.p || x.p === Phong.phong) && (!x.khi || x.khi()));
     if (k) return { id: k.id, el: k.el(), chu: k.chu, vung: k.vung, khac: true };
-    return (tr === 'gs2' || tr === 'gs3') && Phong.phong !== 'gs' ? { ...cua('gs', tr === 'gs2' ? 'Hộp nhạc lại tự kêu kìa' : 'Có gì vừa rơi bên phòng thầy'), sau: true } : null;
+    return (tr === 'gs2' || tr === 'gs3') && Phong.phong !== 'gs' ? { ...cua('gs', tr === 'gs2' ? 'Phòng thầy sáng nay im quá' : 'Hỏi thầy giúp Bá tước'), sau: true } : null;
   }
 
   /* ---------- dấu chấm than ---------- */

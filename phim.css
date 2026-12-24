@@ -1,0 +1,34 @@
+/* PHÒNG HÓA BÙM! — BỘ CHẠY PHIM (js/phim.js, tiền tố ph-). Màn phim có hai dải đen; điện thoại dọc thì phim ở trên, lời ở dưới */
+.ph-den { position: fixed; inset: 0; z-index: 61; background: #000; opacity: 0; pointer-events: none; transition: opacity .8s; } .ph-den.hien { opacity: 1; pointer-events: auto; }
+.ph-lop { position: fixed; inset: 0; z-index: 60; background: #000; color: #f6ecd6; overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.ph-man { position: absolute; left: 0; right: 0; top: 8.5dvh; bottom: 8.5dvh; overflow: hidden; background: #000; }
+.ph-ds, .ph-canh, .ph-vien, .ph-hat, .ph-loe { position: absolute; inset: 0; } .ph-vien, .ph-hat, .ph-loe, .ph-mua { pointer-events: none; }
+.ph-canh { overflow: hidden; background: #000; transition: opacity 1s linear; } .ph-canh.ph-an { opacity: 0; } .ph-canh.ph-tat { opacity: 0; transition-duration: .65s; }
+.ph-may { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; will-change: transform; }
+.ph-anh { position: absolute; inset: 0; width: 1600px; height: 900px; display: block; } .ph-lp { position: absolute; display: block; height: auto; will-change: transform; } .ph-may img { -webkit-user-drag: none; pointer-events: none; }
+.ph-dom { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(var(--m), .95), rgba(var(--m), .35) 38%, transparent 70%); mix-blend-mode: screen; pointer-events: none; }
+.ph-mua { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ph-vien { background: radial-gradient(120% 105% at 50% 48%, transparent 52%, rgba(2, 3, 10, .62) 100%); }
+.ph-hat { opacity: .1; mix-blend-mode: overlay; background-size: 256px 256px; } .ph-loe { opacity: 0; }
+.ph-duoi { position: absolute; z-index: 3; left: 0; right: 0; bottom: max(2.2dvh, env(safe-area-inset-bottom)); display: grid; justify-items: center; padding: 0 22px; pointer-events: none; }
+.ph-loi, .ph-nhac { grid-area: 1 / 1; align-self: end; margin: 0; max-width: 900px; text-align: center; text-wrap: balance; opacity: 0; transition: opacity .2s; } .ph-loi.hien, .ph-nhac.hien { opacity: 1; }
+.ph-loi { font: 600 clamp(18px, 2.05vw, 27px)/1.38 var(--f-chu); text-shadow: 0 0 6px #000, 0 2px 3px #000, 0 0 18px rgba(0, 0, 0, .9); }
+.ph-loi small { display: block; margin-bottom: 1px; font: italic 700 clamp(14px, 1.3vw, 18px)/1.2 var(--f-to); color: #e6c47c; } .ph-loi small[data-ai="lk"] { color: #ffb3b3; } .ph-loi small[data-ai="fe"] { color: #f2a765; } .ph-loi small[data-ai="gs"] { color: #a9d4ff; }
+.ph-loi[data-ai="ke"] { font: italic 600 clamp(20px, 2.2vw, 29px)/1.35 var(--f-to); }
+.ph-nhac { font: 600 clamp(15px, 1.5vw, 19px)/1.4 var(--f-chu); color: #ffe6ac; text-shadow: 0 0 6px #000, 0 2px 3px #000; }
+.ph-qua { position: absolute; z-index: 5; top: max(10px, env(safe-area-inset-top)); right: 14px; min-height: 40px; padding: 6px 18px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, .35); background: rgba(0, 0, 0, .55); color: #fff; font: 600 14px/1 var(--f-chu); opacity: .5; cursor: pointer; transition: opacity .2s; } .ph-qua:is(:hover, :focus-visible) { opacity: 1; }
+.ph-tiep { position: absolute; z-index: 5; left: 50%; bottom: max(3dvh, env(safe-area-inset-bottom)); transform: translateX(-50%); min-height: 48px; padding: 10px 30px; border: 1px solid #5a3a12; border-radius: 24px; background: linear-gradient(180deg, #f3d99c, #bd8c42); color: #2a1a0e; font: 700 19px/1.1 var(--f-chu); cursor: pointer; animation: phNhich 1.6s ease-in-out infinite; } .ph-tiep[hidden] { display: none; }
+.ph-lop button:focus-visible { outline: 3px solid #fff0b8; outline-offset: 3px; }
+@keyframes phNhich { 50% { transform: translateX(-50%) translateY(-4px); } }
+/* nhìn quanh: chỗ bấm được */
+.ph-mon { position: absolute; border: 4px solid rgba(255, 240, 190, .9); border-radius: 50%; background: radial-gradient(circle, rgba(255, 226, 140, .28), transparent 68%); box-shadow: 0 0 34px rgba(255, 214, 120, .65), inset 0 0 24px rgba(255, 226, 150, .4); cursor: pointer; animation: phMon 1.7s ease-in-out infinite; } @keyframes phMon { 50% { transform: scale(1.09); opacity: .6; } }
+.ph-mon.da { border-color: rgba(255, 240, 190, .25); box-shadow: none; animation: none; background: none; }
+/* đoạn tự tay làm nằm trong tranh */
+.ph-tay { position: absolute; inset: 0; } .ph-tay .lr-gie { width: 300px; } .ph-tay .lr-gie img { filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .5)); }
+
+@media (max-aspect-ratio: 1/1) { /* cầm dọc */
+  .ph-man { top: 11dvh; bottom: 29dvh; } .ph-duoi { bottom: auto; top: 73dvh; } .ph-loi, .ph-nhac { align-self: start; }
+  .ph-loi { font-size: clamp(18px, 4.8vw, 25px); } .ph-loi small { font-size: clamp(15px, 3.9vw, 19px); } .ph-nhac { font-size: clamp(15px, 4.1vw, 20px); } .ph-tiep { bottom: 7dvh; }
+  .ph-tay .lr-gie { width: 380px; }
+}
+@media (prefers-reduced-motion: reduce) { .ph-mon, .ph-tiep { animation: none; } .ph-canh { transition-duration: .2s; } }

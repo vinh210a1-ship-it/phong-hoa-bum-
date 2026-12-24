@@ -111,23 +111,25 @@ const Phong = (() => {
       const pu = PHAN_UNG.find((p) => p.id === mon.pu);
       return { ten: 'Mẫu: ' + (pu ? pu.ten : '?'), mau: '#bfe9ff', nhan: '<span class="nhan-ct">CÓ THẬT</span>', phu: 'Phản ứng có thật, hiệu ứng game phóng đại', pu, hiem: 0 };
     }
+    if (mon.loai === 'vat') { const v = ARC1.kyVat[mon.vat]; return { ten: v.ten, mau: v.mau, nhan: '', phu: v.chu, hiem: 0, vat: true, hinh: v.hinh }; } // kỷ vật của cốt truyện: để ngắm, không đưa ai uống được
     const t = THUOC[mon.thuoc];
     if (t.bom) return { ten: t.ten, mau: t.mau, nhan: hiemHTML(t.hiem) + '<span class="nhan-kt">KHÔNG CÓ THẬT</span>', phu: 'Chỉ dùng ở Trạm thử nghiệm', t, hiem: t.hiem, bom: true };
     return { ten: t.ten, mau: t.mau, nhan: hiemHTML(t.hiem) + (t.nhan === 'that' ? '<span class="nhan-ct">CÓ THẬT</span>' : '<span class="nhan-kt">KHÔNG CÓ THẬT</span>'), phu: `${mon.g} g · độ mạnh ${MANH(mon.g).ten}${Array.isArray(t.bh) ? ' · biến hình kết hợp ' + t.bh.length : ''}`, t, hiem: t.hiem };
   }
+  const hinhMon = (d, id) => (d.vat ? `<span class="chai-thuoc tr-vat">${d.hinh}</span>` : chaiHTML(d.mau, id));
   const chaiHTML = (mau, id) => { const p = window.PX && PX.thuoc(id); return p ? `<img class="chai-thuoc px" src="${p}" alt="" draggable="false">` : `<span class="chai-thuoc" style="--m:${mau}"></span>`; };
   function veTui() {
     for (const [id, coDua] of [['tuiX', false], ['tuiGS', true]]) {
       const box = $(id); if (!box) continue;
       if (!TUI.length) { box.innerHTML = `<p class="tui-trong">Túi trống. ${coDua ? 'Pha thuốc ở Xưởng rồi mang sang đây.' : 'Thuốc pha xong nằm ở đây.'}</p>`; continue; }
-      box.innerHTML = TUI.map((m) => { const d = moTa(m); return `<div class="mon${d.bom ? ' mon-bom' : ''}" data-ma="${m.ma}">${chaiHTML(d.mau, m.thuoc)}<div class="mon-chu"><b>${d.ten}</b>${d.nhan}<small>${d.phu}</small></div>${d.bom ? `<span class="nut-dua"><button class="nut nho nut-tram" data-tram="${m.ma}"><i class="ic" data-ic="nam" aria-hidden="true"></i>Mang ra Trạm</button></span>` : coDua ? `<span class="nut-dua"><button class="nut nho" data-dua="${m.ma}">Đưa thầy</button>${window.CheTao ? `<button class="nut nho lk" data-dua-liko="${m.ma}">Đưa Liko</button>` : ''}</span>` : ''}</div>`; }).join('');
+      box.innerHTML = TUI.map((m) => { const d = moTa(m); return `<div class="mon${d.bom ? ' mon-bom' : ''}" data-ma="${m.ma}">${hinhMon(d, m.thuoc)}<div class="mon-chu"><b>${d.ten}</b>${d.nhan}<small>${d.phu}</small></div>${d.bom ? `<span class="nut-dua"><button class="nut nho nut-tram" data-tram="${m.ma}"><i class="ic" data-ic="nam" aria-hidden="true"></i>Mang ra Trạm</button></span>` : coDua && !d.vat ? `<span class="nut-dua"><button class="nut nho" data-dua="${m.ma}">Đưa thầy</button>${window.CheTao ? `<button class="nut nho lk" data-dua-liko="${m.ma}">Đưa Liko</button>` : ''}</span>` : ''}</div>`; }).join('');
       box.querySelectorAll('[data-tram]').forEach((b) => (b.onclick = () => (window.Tram ? window.Tram.mo({ tuTui: true }) : P.toast('Trạm thử nghiệm chưa mở.'))));
       if (coDua) {
         box.querySelectorAll('[data-dua]').forEach((b) => (b.onclick = () => duaThay(b.dataset.dua)));
         box.querySelectorAll('[data-dua-liko]').forEach((b) => (b.onclick = () => window.CheTao && window.CheTao.duaLiko(b.dataset.duaLiko)));
         box.querySelectorAll('.mon').forEach((el) => keo(el, {
           chiChuot: true,
-          batDau: (e) => bongKeo((() => { const m = TUI.find((t) => t.ma === el.dataset.ma); return chaiHTML(moTa(m).mau, m.thuoc); })(), e.clientX, e.clientY),
+          batDau: (e) => bongKeo((() => { const m = TUI.find((t) => t.ma === el.dataset.ma); return hinhMon(moTa(m), m.thuoc); })(), e.clientX, e.clientY),
           di: (x, y, g) => { dat(g, x, y); $('gsKhung').classList.toggle('nhan-do', trong($('gsKhung'), x, y)); const lk = $('likoKhung'); if (lk) lk.classList.toggle('nhan-do', trong(lk, x, y)); },
           tha: (x, y, g) => { g.remove(); $('gsKhung').classList.remove('nhan-do'); const lk = $('likoKhung'); if (lk) lk.classList.remove('nhan-do'); if (trong($('gsKhung'), x, y)) duaThay(el.dataset.ma); else if (lk && trong(lk, x, y) && window.CheTao) window.CheTao.duaLiko(el.dataset.ma); }
         }));
@@ -344,7 +346,7 @@ const Phong = (() => {
       X.noi = []; X.khuay = 0; veNoi(); X.ban = false; return;
     }
     // Cốt truyện: Thuốc Hồi Âm chế gần đúng thì có cảnh riêng, không tính là thuốc thất bại
-    if (!ct && window.Truyen && window.Truyen.ganDung(ids)) { AmThanh.phut(); P.toast('Gần đúng rồi! Đem cho Bá tước nếm thử xem.', 4000); X.noi = []; X.khuay = 0; veNoi(); X.ban = false; return; }
+    if (!ct && window.Truyen && window.Truyen.ganDung(ids)) { AmThanh.phut(); P.toast('Gần đúng rồi! Đem qua cho Bá tước nếm một ngụm xem.', 4000); X.noi = []; X.khuay = 0; veNoi(); X.ban = false; return; }
     const thuoc = ct ? ct.thuoc : 'thatBai';
     matNoi.lay(THUOC[thuoc]);
     const thieuLua = !ct && CONG_THUC.some((c) => c.can.length === bo.size && c.can.every((k) => bo.has(k)) && c.lua && !X.lua);
@@ -452,7 +454,7 @@ const Phong = (() => {
     ghiLog('ban', v); const k = boDau(v);
     if (window.CheTao && window.CheTao.dangNoiLiko()) { window.CheTao.hoiLiko(v, k); return; }
     su('chatVinh'); su('tu', k);
-    if (k.includes('ronaldo')) { setTimeout(() => noiGS(chon(['RONALDO?! Trong phòng này chỉ có MỘT huyền thoại thôi nhé!', 'Ai nhắc tên đó? Liko à? Thôi được, cậu ấy cũng... đá được. Một chút.']), 'bocHoa'), 350); return; }
+    if (k.includes('ronaldo')) { setTimeout(() => noiGS(chon(['RONALDO?! Trong phòng này chỉ có MỘT huyền thoại thôi nhé!', 'Ai nhắc tên đó? Nhóc nhà tôi xúi chứ gì? Thôi được, cậu ấy cũng... đá được. Một chút.']), 'bocHoa'), 350); return; }
     const c = TRO_CHUYEN.find((t) => t.tu.some((w) => k.includes(boDau(w))));
     setTimeout(() => { if (c) noiGS(chon(c.tra), c.bc); else { const t = chon(TRA_LOI_KHAC); noiGS(t.chu, t.bc); } }, 350);
   };
@@ -460,6 +462,7 @@ const Phong = (() => {
   let dangUong = false;
   async function duaThay(ma) {
     const mon = TUI.find((t) => t.ma === ma); if (!mon) return;
+    if (mon.loai === 'vat') { if (phongHienTai !== 'gs') diToi('gs'); noiGS(...ARC1.kyVat[mon.vat].thay); return; }
     if (mon.loai !== 'mau' && THUOC[mon.thuoc] && THUOC[mon.thuoc].bom) { if (phongHienTai !== 'gs') diToi('gs'); noiGS(TRAM.gsBom, 'soHai', { giu: 6000 }); return; }
     if (dangUong) { P.toast('Thầy đang bận "tận hưởng" món trước.'); return; }
     if (phongHienTai !== 'gs') diToi('gs');

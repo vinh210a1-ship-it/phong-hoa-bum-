@@ -344,7 +344,7 @@ window.CheTao = (() => {
     hetChu() { if (!dangGo) return false; clearInterval(goId); $('likoLoiChu').textContent = dangGo; dangGo = ''; LK.noi(false); return true; }
   });
   function noiLiko(chu, bc, o = {}) { // o.cho: lời tự bật, chờ thầy nói xong (js/luot-loi.js)
-    if (!LK) return;
+    if (!LK || (window.Truyen && window.Truyen.likoVang())) return; // cốt truyện: em đang ở với Bá tước, ghế trống
     if (o.log !== false) logLk('lk', chu);
     LuotLoi.noi('lk', () => hienLoiLK(chu, bc, o), o);
   }
@@ -393,10 +393,12 @@ window.CheTao = (() => {
     const mon = Phong.TUI.find((t) => t.ma === ma); if (!mon) return;
     if (Phong.phong !== 'gs') Phong.diToi('gs');
     if (dangAn) { P.toast('Liko đang bận "thưởng thức" món trước.'); return; }
+    if (window.Truyen && window.Truyen.likoVang()) return;
+    if (mon.loai === 'vat') { noiLiko(...ARC1.kyVat[mon.vat].liko); return; }
     const d = Phong.moTa(mon);
     logLk('ban', 'Đưa Liko: ' + d.ten);
     if (mon.loai !== 'mau' && THUOC[mon.thuoc] && THUOC[mon.thuoc].bom) { noiLiko(TRAM.lkBom, 'soHai', { giu: 6000 }); return; }
-    if (mon.loai === 'mau') { noiLiko('Không không! Đây là mẫu hóa chất thật, em không uống đâu! Mẹ em dặn hóa chất thật chỉ người lớn đeo kính, đeo găng mới được đụng.', 'soHai', { giu: 7000 }); return; }
+    if (mon.loai === 'mau') { noiLiko('Không không! Đây là mẫu hóa chất thật, em không uống đâu! Thầy dặn hóa chất thật chỉ người lớn đeo kính, đeo găng mới được đụng.', 'soHai', { giu: 7000 }); return; }
     const t = THUOC[mon.thuoc]; if (!t) return;
     dangAn = true; Phong.xoaTui(mon);
     noiLiko('Ực... ực... ực...', 'an', { log: false, giu: 1400 });

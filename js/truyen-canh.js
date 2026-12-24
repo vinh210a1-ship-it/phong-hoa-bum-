@@ -53,7 +53,7 @@ window.TruyenCanh = (() => {
         { ten: 'Dao thái bằng sắt', tt: 'sach', o: [502, 70, 68, 212], d: 'M514 140H556V262L536 276L514 262Z',
           hinh: `<path d="M528 80h16v62h-16Z" fill="#6a3a1c" ${V}/><circle cx="536" cy="96" r="3" fill="#e8c98a"/><circle cx="536" cy="124" r="3" fill="#e8c98a"/><path d="M514 140H556V240Q556 268 530 276Q514 262 514 244Z" ${SAT}/><path d="M521 150V248" stroke="#fff" stroke-width="3" opacity=".6"/>` }
       ] },
-    { ten: 'Phòng thầy', mau: ['#24366a', '#0c1024'], vao: 'Phòng thầy đây rồi. Ủa, thầy lau cái gì mà kỹ thế?', xong: 'Mưa ngừng rồi... Hết sạch rỉ luôn!',
+    { ten: 'Phòng thầy', mau: ['#24366a', '#0c1024'], vao: 'Phòng thầy đây rồi! Cứu cái ấm trước, thầy thương nó lắm!', xong: 'Mình thắng rồi!',
       nen: `<rect x="-900" y="360" width="2400" height="900" fill="#2b1a10"/><rect x="-900" y="354" width="2400" height="10" fill="#6a3220" stroke="${MUC}" stroke-width="2"/>
 <path d="M46 256V124A82 76 0 0 1 210 124V256Z" fill="#0a1530" stroke="#6a4322" stroke-width="10"/><circle cx="150" cy="116" r="22" fill="#f6ecd2"/><circle cx="143" cy="110" r="4" fill="#dccfa8"/><circle cx="157" cy="123" r="3" fill="#dccfa8"/><path d="M52 232q30-22 56-6t48-8 48 10v22H52Z" fill="#142450"/>
 <rect x="34" y="256" width="188" height="13" rx="2" fill="#7a4e28" stroke="${MUC}" stroke-width="2"/><rect x="424" y="196" width="150" height="11" rx="2" fill="#7a4e28" stroke="${MUC}" stroke-width="2"/><path d="M444 207v12M554 207v12" stroke="${MUC}" stroke-width="6"/>`,
