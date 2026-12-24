@@ -16,7 +16,7 @@
      may    đường máy quay [[giây, x, y, phóng]], x và y là điểm muốn nhìn vào, 0–1. Màn dọc của điện thoại chỉ thấy một phần bề ngang nên máy luôn bám theo điểm đó
      giay   dài tối thiểu; còn lời chưa nói hết thì cảnh tự dài ra
      loi    [{ai, chu, o, nghi}]: o = giây bắt đầu câu, nghi = nghỉ thêm sau câu trước (ms)
-     moc    [[giây, tên việc, ...tham số]]: tiếng, nhac, tatNhac, im, rung, loe, mua, song (sóng xung kích)... xem VIEC bên dưới
+     moc    [[giây, tên việc, ...tham số]]: tiếng, nhac, tatNhac, im, rung, loe, mua, song (sóng xung kích), tocDo (vạch tốc độ)... xem VIEC bên dưới
      le     [[x, y đầu, y cuối, cỡ, giây trễ]...]: giọt nước lăn xuống (nước mắt của Bá tước)
      bien   [y chân trời, y mép dưới]: mặt biển lấp lánh, nằm giữa nền và lớp nhân vật nên chỉ dùng cho cảnh có nv
      den    đốm sáng thở trên tranh [{x, y, r, mau, nhip}] · mua 'len' | 'dung' | 'xuong' | '' (muaMau 'ri' | 'nuoc' | 'nau' | 'den') · vao 'cat' | 'mo' | 'den' cách nối với cảnh trước
@@ -136,7 +136,9 @@ window.Phim = (() => {
     vay(st, k, x, y, so = 14) { for (let i = 0; i < so; i++) st.hat.push(vayRi(k, x, y)); },
     bui(st, k, x, y, so, mau) { for (let i = 0; i < so; i++) st.hat.push({ kieu: 'bui', k, x: (x + (Math.random() - 0.5) * 0.3) * W, y: (y + (Math.random() - 0.5) * 0.3) * H, vx: (Math.random() - 0.5) * 20, vy: -14 - Math.random() * 26, r: 1.5 + Math.random() * 3, t: 2 + Math.random() * 2.5, mau: mau || '#ffd28a' }); },
     // Sóng xung kích: ba vòng nối nhau lan ra từ một điểm, det < 1 = vòng nhìn nghiêng. Giọt nước đang đứng yên giữa trời bị hất nhẹ rồi về chỗ
-    song(st, k, x, y, to = 1, det = 1, mau = '#dff4ff') { if (giam.matches) return; for (let i = 0; i < 3; i++) st.hat.push({ kieu: 'song', k, x: x * W, y: y * H, vx: 0, vy: 0, t: 0.75 + i * 0.1, dai: 0.75, to: to * (1 - i * 0.22), det, mau }); st.roi.giat = { k, x: x * W, y: y * H, t: 0, manh: 46 * to }; }
+    song(st, k, x, y, to = 1, det = 1, mau = '#dff4ff') { if (giam.matches) return; for (let i = 0; i < 3; i++) st.hat.push({ kieu: 'song', k, x: x * W, y: y * H, vx: 0, vy: 0, t: 0.75 + i * 0.1, dai: 0.75, to: to * (1 - i * 0.22), det, mau }); st.roi.giat = { k, x: x * W, y: y * H, t: 0, manh: 46 * to }; },
+    // Vạch tốc độ kiểu truyện tranh, chụm về một điểm. Bật "Giảm chớp" thì các vạch đứng yên
+    tocDo(st, k, x, y, giay = 1, to = 1, mau = '#fff1dc') { if (!giam.matches) st.td = { k, x: x * W, y: y * H, t: giay, dai: giay, to, mau, ds: [], doi: 0 }; }
   };
   const vayRi = (k, x, y) => ({ kieu: 'vay', k, x: x * W + (Math.random() - 0.5) * 60, y: y * H + (Math.random() - 0.5) * 40, vx: (Math.random() - 0.5) * 120, vy: -40 - Math.random() * 120, r: 3 + Math.random() * 7, q: Math.random() * 6, t: 2.2, mau: ['#b0541f', '#8f3d17', '#c96f2e', '#6e2a10'][(Math.random() * 4) | 0] });
 
@@ -157,6 +159,14 @@ window.Phim = (() => {
         if (dung) { const k = (1.4 + g.z * 2.7) * h / 620; c.globalAlpha = a; c.fillStyle = mau[1]; c.beginPath(); c.ellipse(x, y, k, k * 1.18, 0, 0, 7); c.fill(); c.globalAlpha = Math.min(1, a * 1.7); c.fillStyle = mau[2]; c.beginPath(); c.arc(x - k * 0.32, y - k * 0.38, k * 0.34, 0, 7); c.fill(); } else { c.globalAlpha = a; c.strokeStyle = mau[0]; c.lineWidth = (0.7 + g.z * 1.5) * h / 720 + 0.3; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + day * Math.sign(r.huong) * -1 - (1 - nh) * 2); c.stroke(); }
       }
       c.globalAlpha = 1;
+    }
+    const V = st.td; if (V) {
+      V.t -= dt; V.doi -= dt; const m = V.t > 0 && st.canh.includes(V.k) && diem(V);
+      if (!m) st.td = null; else {
+        if (!V.ds.length || (V.doi <= 0 && st.chop)) { V.doi = 0.085; V.ds = Array.from({ length: 54 }, () => [Math.random() * 6.283, 0.36 + Math.random() * 0.5, 0.003 + Math.random() ** 3 * 0.022]); } // vẽ lại 12 lần một giây như phim hoạt hình
+        const R = Math.hypot(w, h), r0 = Math.max(w * 0.62, h) * 0.9; c.fillStyle = V.mau; c.globalAlpha = 0.6 * V.to * Math.min(1, V.t / 0.25, (V.dai - V.t) / 0.15 + 0.2); c.beginPath();
+        for (const [g, gan, day] of V.ds) { c.moveTo(m.x + Math.cos(g) * r0 * gan, m.y + Math.sin(g) * r0 * gan); c.lineTo(m.x + Math.cos(g - day) * R, m.y + Math.sin(g - day) * R); c.lineTo(m.x + Math.cos(g + day) * R, m.y + Math.sin(g + day) * R); c.closePath(); } c.fill(); c.globalAlpha = 1;
+      }
     }
     for (let i = st.hat.length - 1; i >= 0; i--) { // vảy rỉ, bụi sáng: bám theo tranh chứ không bám màn hình
       const o = st.hat[i]; o.t -= dt; if (o.t <= 0 || !st.canh.includes(o.k)) { st.hat.splice(i, 1); continue; }
