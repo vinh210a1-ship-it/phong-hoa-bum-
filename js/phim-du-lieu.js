@@ -21,8 +21,8 @@ window.PHIM_TAY = {};
     { anh: '1-2', giay: 5, may: [[0, 0.5, 0.35, 1.2], [6, 0.5, 0.75, 1.06]], moc: [[0.2, 'tieng', 'giay', 0.5], [1.1, 'tieng', 'giay', 0.6], [2.2, 'tieng', 'giay', 0.5]], loi: [fe('Trả lại cho ta.', 1)] },
     { anh: '1-3', giay: 6, may: [[0, 0.5, 0.45, 1.05], [7, 0.5, 0.42, 1.2]], moc: [[0, 'nhac', 'katabasis', 0.16, 0.6], [0.2, 'mua', 'len', 0.45, 0.8], [1.1, 'not', 0, 0, 5, 430, 0.75, 3]], loi: [fe('Bài đó.', 3.9)] },
     { anh: '1-4', giay: 4.6, may: [[0, 0.5, 0.5, 1], [4.6, 0.52, 0.5, 1.35]], mua: 'len', muaTo: 1.2, muaMau: 'ri', muaSau: 1, moc: [[0, 'nhac', 'katabasis', 1, 2.5], [0, 'tieng', 'gio', 0.8], [1.6, 'tieng', 'gio', 1], [1.2, 'rung', 5, 3.4]] },
-    { anh: '1-5', sau: '1-5b', can: ['1-5b'], tay: { x: 800, y: 330 }, lam: 'bungTay' }, // sau = bàn tay ngay sau tiếng búng
-    { anh: '1-6', giay: 9, may: [[0, 0.42, 0.5, 1.14], [9, 0.56, 0.5, 1.02]], mua: 'dung', muaTo: 0.7, muaMau: 'nuoc', muaSau: 0.05, moc: [[0.4, 'tieng', 'giot', 0.35], [6.5, 'nhac', 'origami', 0.5, 3]], loi: [gs('Ướt hết sách tôi mượn thư viện rồi.', 2.6)] },
+    { anh: '1-5', can: ['bung-0', 'bung-1', 'bung-2', 'bung-3', 'bung-4', 'bung-den'], tay: { x: 800, y: 509, trai: 713, tren: 93, rong: 627 }, lam: 'bungTay' },
+    { anh: '1-6', nv: { d: 1.1, tho: 0.003, nhip: 1.2, di: [230, 0, 0.2, 4.2, 8, 0.62] }, mat: [801, 153, 91, 42, [2.3, 5.7, 7.9]], noi: [829, 217, 42, 21], giay: 9, may: [[0, 0.46, 0.5, 1.14], [4.4, 0.55, 0.44, 1.05], [9, 0.55, 0.36, 1.3]], mua: 'dung', muaTo: 0.7, muaMau: 'nuoc', muaSau: 0.05, moc: [[0.4, 'tieng', 'giot', 0.35], [6.5, 'nhac', 'origami', 0.5, 3]], loi: [gs('Ướt hết sách tôi mượn thư viện rồi.', 2.6)] },
     { anh: '1-7', giay: 7.5, may: [[0, 0.62, 0.42, 1.25], [7.5, 0.5, 0.45, 1.04]], moc: [[0, 'tieng', 'vut', 0.7], [0.45, 'tieng', 'ket2', 0.8], [0.45, 'rung', 16, 0.5]], loi: [gs('Tay nghề được đấy.', 2), gs('Uống nước không?', 0, { nghi: 500 })] },
     { anh: '1-8', giay: 5.6, may: [[0, 0.5, 0.4, 1.02], [5.6, 0.5, 0.5, 1.18]], mua: 'dung', muaTo: 0.4, moc: [[0, 'nhac', 'origami', 0, 1.6], [0.5, 'tieng', 'buoc', 0.9], [0.5, 'rung', 10, 0.4], [2.2, 'tieng', 'ket', 1]] },
     { anh: '1-9', giay: 6, may: [[0, 0.5, 0.55, 1.22], [6, 0.5, 0.5, 1.04]], moc: [[0, 'tatNhac', 0.4]], loi: [lk('Thầy đừng đánh nữa!', 0.5), lk('Chú ấy đang khóc mà!', 0, { nghi: 250 })] },
@@ -31,19 +31,33 @@ window.PHIM_TAY = {};
     { anh: '1-12', giay: 10, vao: 'mo', may: [[0, 0.5, 0.5, 1.2], [10, 0.5, 0.5, 1]], mua: 'len', muaTo: 0.5, muaSau: 2, moc: [[7.6, 'tatNhac', 2.4]], loi: [gs('Nhóc chọn thì tôi nghe.', 3.6)] }
   ] };
 
-  // Khoảnh khắc búng tay: bão to nhất → búng → im bặt, hình đứng yên không màu → vòng sáng lan ra trả lại màu → tiếng trầm dội tới muộn → một giọt nước
+  // Khoảnh khắc búng tay: bão to nhất → búng → im bặt, hình đứng yên chỉ còn trắng đen → vòng sáng lan ra trả lại màu → tiếng trầm dội tới muộn → một giọt nước.
+  // tay = { x, y: chỗ hai đầu ngón chạm nhau, trai, tren, rong: khung đặt bàn tay }. Năm khung vẽ bung-0…4 (khép → vừa bật → xong), bung-den = khung cuối bản mực trắng đen
+  const BUNG = ['bung-0', 'bung-1', 'bung-2', 'bung-3', 'bung-4', 'bung-den'];
+  const nem = (c, x, y, g, r, dai, w) => { c.beginPath(); c.moveTo(x + Math.cos(g) * r, y + Math.sin(g) * r); c.lineTo(x + Math.cos(g - w) * dai, y + Math.sin(g - w) * dai); c.lineTo(x + Math.cos(g + w) * dai, y + Math.sin(g + w) * dai); c.fill(); };
+  const que = (c, x, y, g, r, dai, w) => { const o = (q, d) => [x + Math.cos(q) * d, y + Math.sin(q) * d]; c.beginPath(); c.moveTo(...o(g, r)); c.lineTo(...o(g - w, r + dai * 0.3)); c.lineTo(...o(g, r + dai)); c.lineTo(...o(g + w, r + dai * 0.3)); c.fill(); }; // nét ngắn nhọn hai đầu, quanh chỗ ngón tay vừa bật
+  const netTocDo = (c, x, y, so, r0, mau) => { for (let i = 0; i < so; i++) { c.fillStyle = mau[i % mau.length]; nem(c, x, y, Math.random() * 6.283, r0 * (1 + Math.random() * 0.7), 2200, 0.005 + Math.random() * 0.018); } }; // chùm nêm nhọn chĩa vào tâm
   TAY.bungTay = async (st, k, a) => {
-    const { x, y } = k.c.tay, T = a.T, V = a.VIEC, anh = k.may.querySelector('.ph-anh'), sau = await st.doiViec(a.nap(k.c.sau));
-    k.c.may = [[0, x / a.W, y / a.H, 1], [2.1, x / a.W, y / a.H, 1.55]]; V.mua(st, k, 'len', 1.4, 1.2); V.rung(st, k, 7, 2.2); if (T) { T.nhac('katabasis', { to: 1, vao: 1 }); T.tieng('gio', { to: 1 }); T.tieng('tim', { to: 0.9, tre: 0.3 }); T.tieng('tim', { to: 1, tre: 1.1 }); }
+    const { x, y, trai, tren, rong } = k.c.tay, { T, W, H, VIEC: V } = a, co = `left:${trai}px;top:${tren}px;width:${rong}px`, khung = (ten) => `<img alt="" src="${a.duong(ten)}" style="${co}">`, bang = `<canvas width="${W}" height="${H}"></canvas>`;
+    for (const t of BUNG) await st.doiViec(a.nap(t));
+    const o = document.createElement('div'); o.className = 'ph-bung'; o.innerHTML = `${bang}<div class="ph-ban">${BUNG.slice(0, 5).map(khung).join('')}</div><div class="ph-trang">${bang}${khung('bung-den')}</div>`; k.may.appendChild(o);
+    const [net, netDen] = [...o.querySelectorAll('canvas')].map((c) => c.getContext('2d')), ban = o.querySelector('.ph-ban'), trang = o.querySelector('.ph-trang'), doiKhung = (i) => [...ban.children].forEach((e, j) => e.classList.toggle('hien', j === i));
+    k.c.may = [[0, 0.56, 0.52, 1], [2.1, 0.555, 0.45, 1.25]]; V.mauMua(st, k, 'ri'); V.mua(st, k, 'len', 1.4, 1.2); V.rung(st, k, 7, 2.2); if (T) { T.nhac('katabasis', { to: 1, vao: 1 }); T.tieng('gio', { to: 1 }); T.tieng('tim', { to: 0.9, tre: 0.3 }); T.tieng('tim', { to: 1, tre: 1.1 }); }
+    let nhip = 0; doiKhung(0);
+    k.c.moiKhung = (_, __, dt) => { // bàn tay giơ lên rồi gồng, vẽ lại mười hai lần một giây như phim vẽ tay
+      nhip -= dt; if (nhip > 0) return; nhip = 1 / 12; const t = k.t, len = Math.max(0, 1 - t / 0.5) ** 3 * 760, run = 1.5 + 6 * Math.min(1, t / 2) ** 3, lech = () => ((Math.random() - 0.5) * run).toFixed(1);
+      ban.style.transform = `translate(${lech()}px, calc(${len.toFixed(0)}px + ${lech()}px))`; doiKhung(t < 1.35 ? 0 : t < 1.45 ? 1 : 2);
+      net.clearRect(0, 0, W, H); if (st.chop) netTocDo(net, x, y, 22 + 24 * t, 500 - 80 * t, ['rgba(165, 215, 255, .4)', 'rgba(14, 30, 78, .5)', 'rgba(255, 128, 50, .6)']);
+    };
     await st.doi(2);
-    if (T) { T.im(5); T.tieng('bung', { to: 1, tren: true }); T.tieng('ngan', { to: 1, tren: true, tre: 0.35 }); }
-    if (anh && sau) anh.src = sau.src; st.rung = null; k.yen = true; V.mauMua(st, k, st.chop ? 'xam' : 'nuoc'); V.muaNgay(st, k, 'dung', 1); if (T) T.mua(0, 0.01);
-    let mau = null; if (anh && st.chop) { mau = anh.cloneNode(); mau.style.clipPath = 'circle(0px)'; anh.classList.add('ph-xam'); anh.after(mau); }
-    await st.doi(1.2);
-    const vong = document.createElement('i'), t0 = k.t; vong.className = 'ph-vong'; vong.style.left = x + 'px'; vong.style.top = y + 'px'; k.may.appendChild(vong);
-    k.c.moiKhung = () => { const p = Math.min(1, (k.t - t0) / 1.2), r = 1900 * Math.pow(p, 1.7); if (mau) mau.style.clipPath = `circle(${r.toFixed(0)}px at ${x}px ${y}px)`; vong.style.transform = `translate(-50%, -50%) scale(${(r / 100).toFixed(3)})`; vong.style.opacity = (1 - p * 0.75).toFixed(2); if (p >= 1) { vong.remove(); V.mauMua(st, k, 'nuoc'); k.c.moiKhung = null; } };
+    if (T) { T.im(5); T.tieng('bung', { to: 1, tren: true }); T.tieng('ngan', { to: 1, tren: true, tre: 0.35 }); T.mua(0, 0.01); }
+    k.c.moiKhung = null; net.clearRect(0, 0, W, H); ban.style.transform = ''; st.rung = null; k.yen = true; doiKhung(3); V.mauMua(st, k, st.chop ? 'den' : 'nuoc'); V.muaNgay(st, k, 'dung', 1);
+    if (st.chop) { netTocDo(netDen, x, y, 84, 500, ['#07080f', '#07080f', '#6b7184']); for (let i = 0; i < 26; i++) { netDen.fillStyle = '#07080f'; que(netDen, x, y, i / 26 * 6.283 + Math.random() * 0.2, 165 + Math.random() * 60, 70 + Math.random() * 150, 0.016 + Math.random() * 0.01); } trang.classList.add('hien', 'am'); }
+    await st.doi(0.085); doiKhung(4); trang.classList.remove('am'); await st.doi(1.115);
+    const vong = document.createElement('i'), t0 = k.t; vong.className = 'ph-vong'; vong.style.left = x + 'px'; vong.style.top = y + 'px'; o.appendChild(vong);
+    k.c.moiKhung = () => { const p = Math.min(1, (k.t - t0) / 1.2), r = 1900 * Math.pow(p, 1.7); trang.style.webkitMaskImage = trang.style.maskImage = `radial-gradient(circle at ${x}px ${y}px, transparent ${r.toFixed(0)}px, #000 ${(r + 3).toFixed(0)}px)`; vong.style.transform = `translate(-50%, -50%) scale(${(r / 100).toFixed(3)})`; vong.style.opacity = (1 - p * 0.75).toFixed(2); if (p > 0.35) V.mauMua(st, k, 'nuoc'); if (p >= 1) { vong.remove(); trang.remove(); k.c.moiKhung = null; } };
     await st.doi(1.3); if (T) T.tieng('bum', { to: 1, tren: true }); V.rung(st, k, 16, 1.1);
-    await st.doi(1); if (T) T.tieng('giot', { to: 1, tren: true }); await st.doi(1.1); if (anh) anh.classList.remove('ph-xam');
+    await st.doi(1); if (T) T.tieng('giot', { to: 1, tren: true }); await st.doi(1.1);
   };
 
   /* ================= PHIM 2. "ĐỪNG CHỜ CON" ================= */
@@ -116,8 +130,8 @@ window.PHIM_TAY = {};
   const MAT_48 = [{ x: 706, y: 334, r: 104, nhip: 0.5, to: 0.3 }, { x: 944, y: 334, r: 104, nhip: 0.5, to: 0.3 }], RIA_48 = [612, 413, 431, 127]; // tranh 4-8: hai mắt kính của Bá tước sáng lên rồi dịu xuống theo nhịp thở; bộ ria
   /* ================= PHIM 3. "BẢY NĂM" ================= tranh khắc nâu, không lời, nhạc đứt giữa nốt */
   CUA_FILE[3] = { ten: 'Bảy năm', canh: [
-    { anh: '3-1', giay: 7.6, vao: 'mo', may: [[0, 0.5, 0.5, 1.02], [7.6, 0.5, 0.56, 1.14]], mua: 'len', muaTo: 0.2, muaMau: 'nau', muaSau: 0.3, moc: [[0, 'loe', '#fff3d6', 1.6, 0.9], [0, 'nhac', 'ky-uc', 0.5, 1.2]] },
-    { anh: '3-2', giay: 6.8, vao: 'mo', may: [[0, 0.45, 0.55, 1.12], [6.8, 0.55, 0.52, 1.03]], mua: '', moc: [[1.2, 'not', 0, 0, 7, 620, 0.8, 5]] },
+    { anh: '3-1', kieu: 'ph-xua', nv: { d: 1.06, tho: 0.002, nhip: 1 }, giay: 7.6, vao: 'mo', may: [[0, 0.41, 0.7, 1.42], [1.2, 0.41, 0.7, 1.42], [7.6, 0.49, 0.5, 1.02]], mua: 'len', muaTo: 0.2, muaMau: 'nau', muaSau: 0.3, moc: [[0, 'loe', '#fff3d6', 1.6, 0.9], [0, 'nhac', 'ky-uc', 0.5, 1.2]] },
+    { anh: '3-2', kieu: 'ph-xua', nv: { d: 1.06, tho: 0.003, nhip: 2.4 }, giay: 6.8, vao: 'mo', may: [[0, 0.36, 0.62, 1.4], [6.8, 0.5, 0.48, 1.03]], mua: '', moc: [[1.2, 'not', 0, 0, 7, 620, 0.8, 5]] },
     { anh: '3-3', giay: 6.8, vao: 'mo', may: [[0, 0.5, 0.62, 1.12], [6.8, 0.5, 0.42, 1.05]], moc: [[1.2, 'not', 1, 0, 7, 620, 0.8, 5]] },
     { anh: '3-4', giay: 7.4, vao: 'mo', may: [[0, 0.5, 0.5, 1.02], [7.4, 0.5, 0.5, 1.18]], moc: [[1.2, 'not', 0, 0, 7, 680, 0.8, 5]] },
     { anh: '3-5', giay: 6.6, vao: 'mo', may: [[0, 0.5, 0.6, 1.1], [6.6, 0.5, 0.42, 1.1]], moc: [[1, 'tieng', 'khac', 0.7], [2.7, 'tieng', 'khac', 0.7], [4.4, 'tieng', 'khac', 0.7], [1.6, 'not', 1, 0, 2, 420, 0.8, 5], [3.3, 'not', 1, 2, 4, 420, 0.8, 5], [5, 'not', 1, 4, 6, 420, 0.8, 5]] },
@@ -185,11 +199,11 @@ window.PHIM_TAY = {};
   const HUAN = '<svg class="ph-huan" viewBox="0 0 300 300" aria-hidden="true"><defs><linearGradient id="phMg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c9d2da"/><stop offset="1" stop-color="#8b97a5"/></linearGradient></defs><path d="M146 16L184 86L272 78L226 146L262 226L174 206L128 280L108 200L22 206L74 138L30 66L112 82Z" fill="url(#phMg)" stroke="#2b3340" stroke-width="7" stroke-linejoin="round"/><path d="M146 34L176 96L250 92M44 78L112 96" fill="none" stroke="#fff" stroke-width="5" opacity=".75" stroke-linecap="round"/><g fill="none" stroke="#3a4452" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M88 118V150M88 119Q104 116 102 126Q100 133 89 133Q106 134 104 143Q101 152 88 150M114 152L126 118L139 150M118 141H134M122 108L129 101"/><path d="M150 119H176M163 119V152M185 120V140Q187 152 197 150Q207 148 206 136V118M207 119Q214 116 212 109M190 160L190 160M222 150L222 150" transform="translate(-4 0)"/><path d="M106 166V188Q109 200 120 197Q129 194 128 182V165M128 167Q135 164 133 157M145 198L156 166Q168 164 166 176Q164 186 152 186M190 170Q176 166 173 182Q174 198 192 193"/></g></svg>';
   CUA_FILE[5] = { ten: 'Mưa đổi chiều', canh: [
     { anh: '5-1', giay: 6, vao: 'mo', may: [[0, 0.5, 0.5, 1.02], [6, 0.5, 0.42, 1.2]], mua: 'len', muaTo: 0.8, muaMau: 'nuoc', muaSau: 0.8, moc: [[0, 'tatNhac', 1], [0.8, 'tieng', 'nut', 0.8], [0.8, 'rung', 12, 0.5], [2.3, 'tieng', 'nut', 0.9], [2.3, 'rung', 14, 0.5], [3.4, 'tieng', 'nut', 1], [3.4, 'rung', 18, 0.6], [4.2, 'tieng', 'nut', 1], [4.2, 'rung', 20, 0.9]] },
-    { anh: '5-5', kieu: 'ph-dai', html: '<svg class="ph-dai-mg" viewBox="0 0 1600 900" aria-hidden="true"><path d="M640 432L800 420L806 470L646 484Z" fill="#dfe6ec" stroke="#2b3340" stroke-width="5" stroke-linejoin="round"/><path d="M654 446L792 434" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>', giay: 5, may: [[0, 0.5, 0.5, 1.04], [5, 0.5, 0.5, 1.1]], moc: [[0.5, 'tieng', 'lach', 0.8], [2.6, 'tieng', 'nut', 0.8], [2.6, 'rung', 10, 0.5]], loi: [ke('Dải magie ngắn quá. Không đủ.', 1.2)] },
+    { anh: '2-9', kieu: 'ph-dai', html: '<svg class="ph-dai-mg" viewBox="0 0 1600 900" aria-hidden="true"><path d="M604 340L772 322L779 384L611 403Z" fill="#dfe6ec" stroke="#2b3340" stroke-width="5" stroke-linejoin="round"/><path d="M620 354L762 339" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>', giay: 5, may: [[0, 0.46, 0.4, 1.2], [5, 0.48, 0.4, 1.32]], moc: [[0.5, 'tieng', 'lach', 0.8], [2.6, 'tieng', 'nut', 0.8], [2.6, 'rung', 10, 0.5]], loi: [ke('Dải magie ngắn quá. Không đủ.', 1.2)] },
     { anh: '5-2', giay: 6, vao: 'mo', may: [[0, 0.5, 0.45, 1.02], [8, 0.5, 0.5, 1.2]], mua: 'len', muaTo: 0.4, moc: [[0.6, 'nhac', 'hy-vong', 0.4, 3]], loi: [lk('Chữ này...', 1.6), lk('Xấu y chang chữ con.', 0, { nghi: 500 })] },
     { anh: '5-3', giay: 5.4, vao: 'mo', may: [[0, 0.5, 0.5, 1.04], [6, 0.5, 0.46, 1.14]], loi: [lk('Gắn vô đó là nó mòn mất đó chú.', 1.2)] },
     { anh: '5-4', giay: 8, vao: 'mo', may: [[0, 0.5, 0.42, 1.02], [9, 0.5, 0.4, 1.14]], loi: [fe('Bá tước thì ta làm đủ rồi.', 1.4), fe('Ta làm chú của con thôi.', 0, { nghi: 700 })] },
-    { anh: '5-5', may: [[0, 0.5, 0.5, 1.02]], cho: { x: 800, y: 450, r: 190 }, lam: 'ganHuan' },
+    { anh: '2-9', may: [[0, 0.5, 0.5, 1.03]], cho: { x: 800, y: 360, r: 175 }, lam: 'ganHuan' },
     { anh: '5-6', giay: 15, may: [[0, 0.5, 0.62, 1.22], [6, 0.5, 0.55, 1.12], [15, 0.5, 0.5, 1]], mua: 'len', muaTo: 0.9, muaMau: 'nuoc', muaSau: 0.05, moc: [[0, 'mua', 'dung', 0.9, 1.2], [4.2, 'mua', 'xuong', 0.9, 2.4], [2.4, 'nhac', 'hy-vong', 0.85, 1.6, 95.6]] },
     { anh: '5-7', giay: 10, vao: 'mo', may: [[0, 0.5, 0.5, 1.02], [10, 0.5, 0.42, 1.16]], mua: 'xuong', muaTo: 0.6, loi: [lk('Vậy là con về kịp nha chú!', 2)] }
   ] };

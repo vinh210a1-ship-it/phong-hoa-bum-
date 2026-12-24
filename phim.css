@@ -7,6 +7,7 @@
 .ph-may { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; will-change: transform; }
 .ph-anh { position: absolute; inset: 0; width: 1600px; height: 900px; display: block; } .ph-lp { position: absolute; display: block; height: auto; will-change: transform; } .ph-may img { -webkit-user-drag: none; pointer-events: none; }
 .ph-song { position: absolute; border-radius: 50%; background: linear-gradient(90deg, transparent, rgba(176, 216, 250, .75) 30% 70%, transparent); opacity: 0; animation: phSong 3.4s ease-in-out infinite; } @keyframes phSong { 0%, 100% { opacity: 0; transform: translateX(-16px) scaleX(.6); } 50% { opacity: .42; transform: translateX(12px); } } /* sóng lấp lánh */
+.ph-xua::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 52%, rgba(58, 34, 12, .42) 100%), #4a2c10; background-blend-mode: normal; opacity: .1; animation: phXua .9s steps(1) infinite; } @keyframes phXua { 0% { opacity: .08; } 22% { opacity: .14; } 38% { opacity: .07; } 61% { opacity: .12; } 80% { opacity: .05; } } /* phim cũ, sáng tối chập chờn */
 .ph-le { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 50% 100%; pointer-events: none; } .ph-le i { position: absolute; width: 15px; height: 22px; margin-left: -7px; border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%; background: radial-gradient(circle at 36% 62%, #fff 0 14%, rgba(196, 230, 252, .9) 34%, rgba(110, 170, 215, .75) 78%); box-shadow: 0 0 0 1.5px rgba(20, 40, 70, .55); opacity: 0; animation: phLe 3.4s cubic-bezier(.5, 0, .8, .6) infinite; }
 @keyframes phLe { 0% { opacity: 0; transform: scale(calc(var(--to) * .3)); } 16% { opacity: .95; transform: scale(var(--to)); } 34% { opacity: .95; transform: translateY(calc(var(--roi) * .1)) scale(var(--to)); } 78% { opacity: .9; transform: translateY(var(--roi)) scale(calc(var(--to) * .85)); } 84%, 100% { opacity: 0; transform: translateY(var(--roi)) scale(calc(var(--to) * .6)); } } /* nước mắt lăn trên sắt */
 .ph-run { animation: phRun 2.6s linear infinite; } @keyframes phRun { 0%, 30%, 62%, 100% { transform: none; } 4%, 12%, 20%, 70%, 78% { transform: translate(-1.8px, .8px) rotate(-.9deg); } 8%, 16%, 24%, 74%, 82% { transform: translate(1.4px, -.8px) rotate(.8deg); } } /* tay run */
@@ -31,7 +32,8 @@
 .ph-mon.da { border-color: rgba(255, 240, 190, .25); box-shadow: none; animation: none; background: none; }
 .ph-nhac small { display: block; margin-top: 3px; font: 500 clamp(13px, 1.1vw, 15px)/1.35 var(--f-chu); color: #d9c8a4; }
 /* PHIM 1, cú búng tay: hình mất màu, rồi một vòng sáng lan ra trả màu lại */
-.ph-xam { filter: grayscale(1) contrast(1.55) brightness(1.12); }
+.ph-bung, .ph-bung canvas, .ph-ban, .ph-trang { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; pointer-events: none; } .ph-trang { overflow: hidden; background: #f4f6fb; visibility: hidden; } .ph-trang.hien { visibility: visible; } .ph-trang.am { filter: invert(1); }
+.ph-bung img { position: absolute; } .ph-ban img { visibility: hidden; } .ph-ban img.hien { visibility: visible; } /* cú búng tay */
 .ph-vong { position: absolute; width: 200px; height: 200px; border-radius: 50%; border: 3px solid rgba(255, 250, 232, .95); box-shadow: 0 0 16px 5px rgba(255, 238, 190, .7), inset 0 0 14px 4px rgba(170, 220, 255, .55); pointer-events: none; }
 /* đoạn tự tay làm: nằm trong tranh (lau, gắn huân chương) hoặc nằm trên màn phim (tờ giấy) */
 .ph-tay { position: absolute; inset: 0; transition: opacity .5s; } .ph-tan { opacity: 0; }
@@ -60,4 +62,4 @@
   .ph-loi { font-size: clamp(18px, 4.8vw, 25px); } .ph-loi small { font-size: clamp(15px, 3.9vw, 19px); } .ph-nhac { font-size: clamp(15px, 4.1vw, 20px); } .ph-tiep { bottom: 7dvh; }
   .ph-lau .lr-gie { width: 1964px; } .ph-giup { bottom: 7dvh; } .ph-to { width: 96%; } .ph-het { font-size: 74px; }
 }
-@media (prefers-reduced-motion: reduce) { .ph-run, .ph-mon, .ph-ten, .ph-tiep, .ph-dich, .ph-dong.moi, .ph-thu, .ph-dai-mg { animation: none; } .ph-canh { transition-duration: .2s; } }
+@media (prefers-reduced-motion: reduce) { .ph-xua::after, .ph-run, .ph-mon, .ph-ten, .ph-tiep, .ph-dich, .ph-dong.moi, .ph-thu, .ph-dai-mg { animation: none; } .ph-canh { transition-duration: .2s; } }

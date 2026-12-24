@@ -7,10 +7,11 @@
    }
    Kịch bản quay của từng phim nằm ở phim-du-lieu.js (PHIM_CANH). Tranh ở phim/*.webp, cỡ chuẩn 1600 × 900, mọi tọa độ trong kịch bản quay tính theo cỡ đó.
    Mỗi cảnh quay:
-     anh    tên tranh · lop: các lớp cắt rời đặt trên tranh [{anh, x, y, w, d, tho, nhip, tat}], tat = giây lớp đó biến mất, d = gần hay xa (1 = dính vào tranh, lớn hơn = gần máy quay, trôi nhanh hơn), tho = biên độ thở (0.004 = nhô lên xuống bốn phần nghìn)
+     anh    tên tranh · lop: các lớp cắt rời đặt trên tranh [{anh, x, y, w, d, tho, nhip, tat, di}], tat = giây lớp đó biến mất, di = [lệch lúc đầu, lệch lúc cuối, giây đi, giây dừng, nhún mấy điểm ảnh, giây mỗi bước]: nhân vật bước ngang, d = gần hay xa (1 = dính vào tranh, lớn hơn = gần máy quay, trôi nhanh hơn), tho = biên độ thở (0.004 = nhô lên xuống bốn phần nghìn)
      nv     true hoặc {d, tho, nhip, goc}: nhân vật cắt rời khỏi nền, là file <anh>-nv.webp cùng cỡ, đặt đúng chỗ cũ; <anh>.webp khi đó chỉ còn nền
      mat    [x, y, rộng, cao, [giây chớp...]]: mí mắt khép, file <anh>-mat.webp gồm hai ô chồng dọc (khép nửa, khép hẳn). Mỗi mục là giây bắt đầu chớp, hoặc [giây, nhắm bao lâu]
      mieng  [x, y, rộng, cao, ai]: miệng khép, file <anh>-mieng.webp. Che lên miệng đang mở trong tranh; người đó (ai, thường là 'lk') nói thì miệng mấp máy
+     noi    [x, y, rộng, cao, ai]: ngược với mieng: miệng há, file <anh>-noi.webp, chỉ hiện từng nhịp lúc người đó (ai, thường là 'gs') nói; dùng khi tranh vẽ miệng ngậm
      ria    [x, y, rộng, cao, nhích]: bộ ria của Bá tước cắt rời, file <anh>-ria.webp, nhúc nhích lúc ông nói (nhích = mấy điểm ảnh, thường 3.5)
      may    đường máy quay [[giây, x, y, phóng]], x và y là điểm muốn nhìn vào, 0–1. Màn dọc của điện thoại chỉ thấy một phần bề ngang nên máy luôn bám theo điểm đó
      giay   dài tối thiểu; còn lời chưa nói hết thì cảnh tự dài ra
@@ -18,7 +19,7 @@
      moc    [[giây, tên việc, ...tham số]]: tiếng, nhac, tatNhac, im, rung, loe, mua, phim... xem VIEC bên dưới
      le     [[x, y đầu, y cuối, cỡ, giây trễ]...]: giọt nước lăn xuống (nước mắt của Bá tước)
      bien   [y chân trời, y mép dưới]: mặt biển lấp lánh, nằm giữa nền và lớp nhân vật nên chỉ dùng cho cảnh có nv
-     den    đốm sáng thở trên tranh [{x, y, r, mau, nhip}] · mua 'len' | 'dung' | 'xuong' | '' (muaMau 'ri' | 'nuoc' | 'nau') · vao 'cat' | 'mo' | 'den' cách nối với cảnh trước
+     den    đốm sáng thở trên tranh [{x, y, r, mau, nhip}] · mua 'len' | 'dung' | 'xuong' | '' (muaMau 'ri' | 'nuoc' | 'nau' | 'den') · vao 'cat' | 'mo' | 'den' cách nối với cảnh trước
      lam    tên một đoạn người chơi tự tay làm, trong PHIM_TAY
    Bật "Giảm chớp" (phb:giam-chop) thì bỏ lóe sáng, rung và đoạn trắng đen. Máy đặt giảm chuyển động thì máy quay đứng yên. */
 window.Phim = (() => {
@@ -93,12 +94,13 @@ window.Phim = (() => {
     const { w, h } = st.co, s = Math.max(w / W, h / H) * z, L = kep(w / 2 - x * W * s, w - W * s, 0), Tr = kep(h / 2 - y * H * s, h - H * s, 0);
     k.may.style.transform = `translate(${(L + dx).toFixed(2)}px, ${(Tr + dy).toFixed(2)}px) scale(${s.toFixed(5)})`;
     for (const o of k.lop) { // lớp gần thì trôi ngược hướng máy nhiều hơn lớp xa
-      const d = (o.d || 1) - 1, gx = (0.5 - x) * d * W, gy = (0.5 - y) * d * H * 0.6, tho = o.tho && !giam.matches ? 1 + Math.sin(k.t * (o.nhip || 1.5) + k.pha) * o.tho : 1, zz = 1 + (z - 1) * d;
-      o.el.style.transform = `translate(${gx.toFixed(1)}px, ${gy.toFixed(1)}px) scale(${zz.toFixed(4)}, ${(zz * tho).toFixed(4)})`;
+      const d = (o.d || 1) - 1, gx = (0.5 - x) * d * W, gy = (0.5 - y) * d * H * 0.6, tho = o.tho && !giam.matches ? 1 + Math.sin(k.t * (o.nhip || 1.5) + k.pha) * o.tho : 1, zz = 1 + (z - 1) * d; let bx = 0, by = 0;
+      if (o.di) { const [tu, toi, t0, t1, nhun = 7, buoc = 0.6] = o.di, q = giam.matches ? 1 : kep((k.t - t0) / (t1 - t0), 0, 1); bx = tu + (toi - tu) * (1 - (1 - q) ** 1.35); if (q > 0 && q < 1) by = -Math.abs(Math.sin((k.t - t0) / buoc * Math.PI)) * nhun * Math.min(1, (1 - q) * 6); }
+      o.el.style.transform = `translate(${(gx + bx).toFixed(1)}px, ${(gy + by).toFixed(1)}px) scale(${zz.toFixed(4)}, ${(zz * tho).toFixed(4)})`;
       if (o.tat !== undefined) o.el.style.visibility = k.t < o.tat ? '' : 'hidden';
     }
     if (k.le) k.le.style.transform = c.nv && k.lop[0] ? k.lop[0].el.style.transform : '';
-    if (k.mat || k.mieng || k.ria) veMat(st, k);
+    if (VA.some((v) => k[v])) veMat(st, k);
     for (const o of k.den) o.el.style.opacity = ((o.to === undefined ? 0.75 : o.to) * (0.72 + 0.28 * Math.sin(k.t * (o.nhip || 2) + (o.lech || 0)))).toFixed(3);
     while (k.moc.length && k.moc[0][0] <= k.t) { const [, ten, ...ts] = k.moc.shift(); if (VIEC[ten]) VIEC[ten](st, k, ...ts); }
     if (c.moiKhung) c.moiKhung(st, k, dt);
@@ -112,9 +114,10 @@ window.Phim = (() => {
       k.mat.style.transform = theo; k.mat.style.visibility = v < 0 ? 'hidden' : 'visible'; if (v >= 0) k.mat.style.backgroundPosition = `0 ${v * 100}%`;
     }
     if (k.mieng) { k.mieng.style.transform = theo; k.mieng.style.visibility = giam.matches || (noiDo(k.c.mieng[4] || 'lk') && MO[Math.floor(st.gio / 0.11) % MO.length]) ? 'hidden' : 'visible'; }
+    if (k.noi) { k.noi.style.transform = theo; k.noi.style.visibility = noiDo(k.c.noi[4] || 'gs') && MO[Math.floor(st.gio / 0.11) % MO.length] ? 'visible' : 'hidden'; }
     if (k.ria) { const len = noiDo('fe') ? MO[Math.floor(st.gio / 0.13) % MO.length] : 0; k.ria.style.transform = `${theo} translateY(${len ? -(k.c.ria[4] || 3.5) : 0}px)`; k.ria.style.visibility = len ? 'visible' : 'hidden'; }
   }
-  const MAU_MUA = { nuoc: ['#bfe6f2', '#9fd8ea', '#fff'], ri: ['#d9803c', '#b5622a', '#ffd2a0'], nau: ['#7a5230', '#7a5230', '#c9a878'], xam: ['#d6d6d6', '#b4b4b4', '#fff'] }; // [vệt, giọt, đốm sáng]
+  const MAU_MUA = { nuoc: ['#bfe6f2', '#9fd8ea', '#fff'], ri: ['#d9803c', '#b5622a', '#ffd2a0'], nau: ['#7a5230', '#7a5230', '#c9a878'], den: ['#23252e', '#23252e', '#fff'] }; // [vệt, giọt, đốm sáng]
   // Các việc bấm giờ trong một cảnh quay
   const VIEC = {
     tieng(st, k, ten, to, them) { if (T) T.tieng(ten, { to, ...them }); },
@@ -158,7 +161,7 @@ window.Phim = (() => {
 
   /* ---------- diễn một cảnh quay ---------- */
   const lopCua = (c) => [...(c.nv ? [{ anh: c.anh + '-nv', d: 1.1, tho: 0.004, nhip: 1.4, ...(c.nv === true ? {} : c.nv) }] : []), ...(c.lop || [])];
-  const VA = ['mat', 'mieng', 'ria']; // các miếng vá trên mặt nhân vật
+  const VA = ['mat', 'mieng', 'noi', 'ria']; // các miếng vá trên mặt nhân vật
   const canAnh = (c) => [c.anh, ...lopCua(c).map((l) => l.anh), ...VA.map((v) => c[v] && `${c.anh}-${v}`), ...(c.can || [])].filter(Boolean); // mọi file ảnh một cảnh cần
   async function dungCanh(st, c) {
     const el = document.createElement('div'); el.className = 'ph-canh ' + (c.kieu || ''); el.innerHTML = '<div class="ph-may"></div>'; const may = el.firstChild;

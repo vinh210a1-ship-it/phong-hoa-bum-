@@ -24,7 +24,7 @@ if (TIENG.size < 10) loi.push('không đọc được danh sách tiếng động
 let soCau = 0;
 for (const [ma, F] of Object.entries(s.PHIM_CANH)) F.canh.forEach((c, i) => {
   const o = `Phim ${ma}, cảnh ${i + 1} (${c.anh})`; anh(c.anh, o); if (c.nv) anh(c.anh + '-nv', o); for (const l of c.lop || []) anh(l.anh, o, null); for (const a of c.can || []) anh(a, o, null); anh(c.ri, o);
-  for (const [v, tang] of [['mat', 2], ['mieng', 1], ['ria', 1]]) if (c[v]) anh(`${c.anh}-${v}`, o, [c[v][2], c[v][3] * tang]); // miếng vá trên mặt: mí mắt có hai ô chồng dọc
+  for (const [v, tang] of [['mat', 2], ['mieng', 1], ['noi', 1], ['ria', 1]]) if (c[v]) anh(`${c.anh}-${v}`, o, [c[v][2], c[v][3] * tang]); // miếng vá trên mặt: mí mắt có hai ô chồng dọc
   if (c.lam && !s.PHIM_TAY[c.lam]) loi.push(`${o}: không có đoạn tự tay làm tên ${c.lam}`); if (!c.lam && !(c.giay > 0)) loi.push(`${o}: chưa ghi dài mấy giây`);
   for (const m of c.moc || []) {
     if (!VIEC.has(m[1])) loi.push(`${o}: không có việc tên ${m[1]}`); if (m[1] === 'tieng' && !TIENG.has(m[2])) loi.push(`${o}: không có tiếng ${m[2]}`);
