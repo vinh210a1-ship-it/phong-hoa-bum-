@@ -14,7 +14,8 @@ window.PHIM_TAY = {};
 
   /* ================= PHIM 1. "MƯA TRONG NHÀ" ================= */
   CUA_FILE[1] = { ten: 'Mưa trong nhà', canh: [
-    { anh: '1-0', giay: 4.2, vao: 'mo', may: [[0, 0.5, 0.5, 1.05], [4.2, 0.5, 0.5, 1.3]], mua: 'len', muaTo: 0.35, muaMau: 'ri', muaSau: 2,
+    { anh: '1-0', lop: [{ anh: '1-0-ri1', x: 0, y: 0, w: 1600, tu: 0.8 }, { anh: '1-0-ri2', x: 0, y: 0, w: 1600, tu: 2 }, { anh: '1-0-ri3', x: 0, y: 0, w: 1600, tu: 3 }], giay: 4.2, // rỉ lan dần trên ổ khóa
+      vao: 'mo', may: [[0, 0.51, 0.5, 1.05], [4.2, 0.51, 0.52, 1.4]], mua: 'len', muaTo: 0.35, muaMau: 'ri', muaSau: 2,
       moc: [[0, 'nhac', 'katabasis', 0.55, 2.5], [0.8, 'tieng', 'giay', 0.35], [2, 'tieng', 'giay', 0.5], [3.5, 'tieng', 'keng', 0.7]] },
     { anh: '1-1', den: [{ x: 923, y: 272, r: 95, nhip: 1.2, to: 0.34 }, { x: 1027, y: 256, r: 95, nhip: 1.2, to: 0.34 }], giay: 8,
       may: [[0, 0.6, 0.5, 1.03], [2.4, 0.61, 0.5, 1.05], [2.7, 0.63, 0.49, 1.12], [4, 0.63, 0.49, 1.14], [4.3, 0.64, 0.47, 1.22], [5.6, 0.64, 0.47, 1.24], [5.9, 0.65, 0.42, 1.36], [8, 0.65, 0.41, 1.42]], mua: 'len', muaTo: 1, muaMau: 'ri', muaSau: 0.6,
